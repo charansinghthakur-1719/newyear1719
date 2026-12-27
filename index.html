@@ -3,375 +3,601 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Our Story: Tower-Cliff → 2027</title>
+  <title>Tower-Cliff → 2027: For Poornima</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow: hidden; background: #0f172a;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden; background: #070b14;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f8fafc;
       touch-action: none;
     }
-    .font-serif-title { font-family: 'Playfair Display', Georgia, serif; }
+    .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
+
     #scene-canvas {
       position: fixed; inset: 0; width: 100%; height: 100%; display: block;
     }
-    /* Smooth glass card transitions between light and dark scenes */
-    .ui-surface {
-      transition: background-color 0.6s ease, color 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
+
+    /* Subtle Cinema Film Grain & Vignette */
+    .film-grain {
+      position: fixed; inset: 0; pointer-events: none; z-index: 12; opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
-    .ui-light {
-      background: rgba(255, 255, 255, 0.88);
+    .cinema-vignette {
+      position: fixed; inset: 0; pointer-events: none; z-index: 11;
+      background: radial-gradient(circle at center, transparent 52%, rgba(4, 7, 15, 0.58) 100%);
+    }
+
+    /* Glassmorphic Surfaces */
+    .glass-dark {
+      background: rgba(10, 15, 28, 0.68);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .glass-pill {
+      background: rgba(10, 15, 28, 0.52);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      color: #1e293b;
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      box-shadow: 0 12px 40px rgba(15, 23, 42, 0.14);
-    }
-    .ui-dark {
-      background: rgba(15, 23, 42, 0.76);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
     }
-    @keyframes floatUp {
-      0% { transform: translate(-50%, 0) scale(0.85); opacity: 0; }
-      18% { opacity: 1; transform: translate(-50%, -18px) scale(1); }
-      82% { opacity: 1; transform: translate(-50%, -56px) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -82px) scale(0.92); }
+
+    /* Scene Crossfade Veil */
+    #transition-veil {
+      position: fixed; inset: 0; z-index: 35; pointer-events: none;
+      background: #060a13; opacity: 0;
+      transition: opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .floating-ping {
-      position: fixed;
-      pointer-events: none;
-      animation: floatUp 3.2s ease-out forwards;
-      z-index: 25;
+
+    /* Caption Fade */
+    .caption-box {
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .caption-hidden { opacity: 0; transform: translateY(12px); }
+    .caption-visible { opacity: 1; transform: translateY(0); }
+
+    /* Floating Love Pings (Chapter 7) */
+    @keyframes floatPing {
+      0% { transform: translate(-50%, 10px) scale(0.8); opacity: 0; }
+      18% { opacity: 1; transform: translate(-50%, -14px) scale(1); }
+      82% { opacity: 1; transform: translate(-50%, -70px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -105px) scale(0.92); }
+    }
+    .love-ping {
+      position: fixed; pointer-events: none; z-index: 22;
+      animation: floatPing 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       white-space: nowrap;
     }
-    @keyframes softPulse {
-      0%, 100% { opacity: 0.65; }
-      50% { opacity: 1; }
+
+    /* Glowing Interactive Pulse Ring */
+    @keyframes ringPulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.65); }
+      70% { transform: scale(1.03); box-shadow: 0 0 0 18px rgba(251, 113, 133, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(251, 113, 133, 0); }
     }
-    .pulse-soft { animation: softPulse 2.2s ease-in-out infinite; }
-    /* Subtle scrollbar inside final letter on very small screens */
+    .pulse-ring { animation: ringPulse 2.2s infinite; }
+
+    /* Hold Progress Ring */
+    #hold-ring-progress {
+      transition: stroke-dashoffset 0.06s linear;
+    }
+
     .letter-scroll::-webkit-scrollbar { width: 4px; }
     .letter-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.28); border-radius: 999px; }
   </style>
 </head>
 <body>
-  <!-- Fullscreen 3D Canvas -->
+  <!-- Fullscreen 3D WebGL Canvas -->
   <canvas id="scene-canvas"></canvas>
 
-  <!-- Subtle Floating 2D Container for Stop 7 "I love you" Pings -->
+  <!-- Cinema Post-Process Overlays -->
+  <div class="cinema-vignette"></div>
+  <div class="film-grain"></div>
+  <div id="transition-veil"></div>
+
+  <!-- Floating 2D Layer for Chapter 7 "I love you" Pings -->
   <div id="ping-layer" class="fixed inset-0 pointer-events-none z-20 overflow-hidden"></div>
 
-  <!-- Minimal Top Bar -->
-  <header class="fixed top-0 left-0 right-0 z-30 p-3 sm:p-4 flex items-center justify-between gap-2 pointer-events-none">
-    <div id="top-pill" class="ui-surface ui-light pointer-events-auto rounded-2xl px-3.5 py-2 flex items-center gap-2.5 max-w-[66vw]">
-      <div class="w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0 pulse-soft"></div>
-      <div class="truncate">
-        <h1 class="text-xs sm:text-sm font-semibold leading-tight truncate">Tower-Cliff → 2027</h1>
-        <p id="scene-subtitle" class="text-[10px] sm:text-xs opacity-70 leading-tight truncate">1/9 · Orientation</p>
+  <!-- ===================================================================== -->
+  <!-- TITLE / PRELOADER SCREEN                                              -->
+  <!-- ===================================================================== -->
+  <div id="title-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#070b14] via-[#0d1424] to-[#070b14] transition-opacity duration-1000">
+    <div class="max-w-md space-y-5">
+      <p class="text-[11px] uppercase tracking-[0.32em] text-amber-200/80 font-medium">
+        March 2024 — January 2027
+      </p>
+      <h1 class="font-editorial text-5xl sm:text-6xl font-semibold tracking-tight text-white leading-[1.08]">
+        Tower-Cliff <span class="text-rose-300 italic font-normal">to</span> 2027
+      </h1>
+      <p class="font-editorial italic text-xl sm:text-2xl text-slate-300/90">
+        For Poornima
+      </p>
+      <p class="text-xs sm:text-sm text-slate-400 leading-relaxed pt-1">
+        Put on your earphones if you can. Drag gently to look around as our story plays.
+      </p>
+      <div class="pt-4">
+        <button id="begin-btn" class="pulse-ring px-8 py-3.5 rounded-full bg-gradient-to-r from-rose-400 to-amber-300 text-slate-950 font-semibold text-sm tracking-wide shadow-xl active:scale-95 transition">
+          Begin Our Story
+        </button>
       </div>
     </div>
+  </div>
 
-    <div class="flex items-center gap-2 pointer-events-auto">
-      <!-- Sound Toggle (OFF by default) -->
-      <button id="sound-btn" aria-label="Toggle Sound" class="ui-surface ui-light rounded-2xl w-10 h-10 flex items-center justify-center active:scale-95 transition">
-        <svg id="sound-off-icon" class="w-4 h-4 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
-        </svg>
-        <svg id="sound-on-icon" class="w-4 h-4 text-rose-500 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
-        </svg>
-      </button>
+  <!-- ===================================================================== -->
+  <!-- TOP EDITORIAL CHAPTER HEADER                                          -->
+  <!-- ===================================================================== -->
+  <header id="top-hud" class="fixed top-0 left-0 right-0 z-30 p-4 sm:p-5 flex items-start justify-between pointer-events-none opacity-0 transition-opacity duration-700">
+    <div class="glass-pill rounded-2xl px-4 py-2 pointer-events-auto">
+      <div id="chapter-date" class="text-[10px] uppercase tracking-[0.22em] text-amber-200/85 font-semibold">March 2024</div>
+      <div id="chapter-title" class="font-editorial text-lg sm:text-xl text-white leading-tight">Orientation</div>
+    </div>
 
-      <!-- Chapter Menu Button -->
-      <button id="menu-btn" aria-label="Chapters" class="ui-surface ui-light rounded-2xl h-10 px-3 flex items-center gap-1.5 text-xs font-medium active:scale-95 transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
-        </svg>
-        <span class="hidden sm:inline">Chapters</span>
-      </button>
+    <!-- Bus Clock (Visible only in Chapter 4) -->
+    <div id="bus-clock" class="hidden glass-pill rounded-full px-4 py-1.5 text-xs font-mono tracking-[0.2em] text-sky-200 border border-sky-300/25">
+      12:00 AM
+    </div>
+
+    <!-- Subtle Sky Tap Hint (Visible in Chapter 9) -->
+    <div id="sky-hint" class="hidden glass-pill rounded-full px-3.5 py-1.5 text-[11px] text-amber-200/90">
+      Tap sky for fireworks ✨
     </div>
   </header>
 
-  <!-- Chapter Progress Dots -->
-  <div id="progress-bar" class="fixed top-16 sm:top-18 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-full ui-surface ui-light pointer-events-auto"></div>
-
-  <!-- Optional Bus Clock Badge (Shown only on Stop 4) -->
-  <div id="bus-clock" class="fixed top-24 left-1/2 -translate-x-1/2 z-30 hidden ui-surface ui-dark rounded-full px-4 py-1.5 text-xs font-mono tracking-widest text-amber-200 border border-amber-300/20">
-    12:00 AM
-  </div>
-
-  <!-- Hint Badge for Drag-to-Orbit -->
-  <div id="orbit-hint" class="fixed top-28 right-4 z-20 pointer-events-none hidden sm:flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full ui-surface ui-light opacity-75">
-    <span>Drag to look around</span>
-  </div>
-
-  <!-- Chapter Jump Drawer -->
-  <div id="chapter-drawer" class="fixed inset-0 z-50 hidden bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="ui-surface ui-light rounded-3xl w-full max-w-md max-h-[82vh] overflow-y-auto p-5">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <h2 class="font-serif-title text-xl font-semibold">Our Chapters</h2>
-          <p class="text-xs opacity-65">Tap any memory to visit it in 3D</p>
-        </div>
-        <button id="close-menu-btn" class="w-9 h-9 rounded-full bg-slate-500/10 flex items-center justify-center text-sm font-semibold active:scale-95">✕</button>
-      </div>
-      <div id="chapter-list" class="space-y-2"></div>
+  <!-- ===================================================================== -->
+  <!-- CINEMATIC NARRATION / DIALOGUE & TACTILE INTERACTION OVERLAY          -->
+  <!-- ===================================================================== -->
+  <section id="story-overlay" class="fixed bottom-20 sm:bottom-24 left-0 right-0 z-30 px-4 flex flex-col items-center pointer-events-none opacity-0 transition-opacity duration-700">
+    <!-- Tactile Interactive Prompt (Only shown at the 4 key moments) -->
+    <div id="interactive-prompt" class="hidden mb-4 pointer-events-auto flex flex-col items-center gap-2">
+      <button id="interactive-btn" class="relative flex items-center gap-3 px-6 py-3 rounded-full glass-dark border border-rose-300/40 text-white text-xs sm:text-sm font-semibold tracking-wide pulse-ring active:scale-95 transition">
+        <svg id="hold-ring-svg" class="hidden w-6 h-6 -rotate-90" viewBox="0 0 36 36">
+          <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="3"></circle>
+          <circle id="hold-ring-progress" cx="18" cy="18" r="15" fill="none" stroke="#fda4af" stroke-width="3" stroke-dasharray="94.2" stroke-dashoffset="94.2" stroke-linecap="round"></circle>
+        </svg>
+        <span id="interactive-btn-label">Tap to Continue</span>
+      </button>
     </div>
-  </div>
 
-  <!-- Bottom Dialogue Card -->
-  <section id="dialogue-wrap" class="fixed bottom-0 left-0 right-0 z-30 p-3 sm:p-5 flex justify-center pointer-events-none">
-    <div id="dialogue-card" class="ui-surface ui-light pointer-events-auto w-full max-w-xl rounded-3xl p-4 sm:p-5 cursor-pointer select-none">
-      <!-- Speaker Row -->
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <span id="speaker-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-600">
-          Narrator
-        </span>
-        <span id="line-counter" class="text-[11px] opacity-55 font-medium">1 / 2</span>
+    <!-- Editorial Caption Card -->
+    <div id="caption-card" class="caption-box caption-hidden glass-dark rounded-3xl px-5 py-4 sm:px-7 sm:py-5 max-w-xl w-full text-center pointer-events-auto">
+      <div id="speaker-tag" class="hidden mb-1.5 text-[10px] uppercase tracking-[0.24em] font-semibold text-rose-300">
+        Charan
       </div>
-
-      <!-- Typing Dialogue Text -->
-      <p id="dialogue-text" class="text-sm sm:text-[15px] leading-relaxed min-h-[3.2rem] font-normal"></p>
-
-      <!-- Interactive Choice Buttons (Dynamic) -->
-      <div id="choice-row" class="mt-3 flex flex-wrap gap-2 hidden"></div>
-
-      <!-- Controls -->
-      <div class="mt-4 flex items-center justify-between gap-2 pt-2 border-t border-current/10">
-        <button id="prev-btn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-current/5 hover:bg-current/10 active:scale-95 transition disabled:opacity-30">
-          ← Prev
-        </button>
-        <div class="flex items-center gap-2">
-          <button id="next-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500 text-white shadow-sm hover:bg-rose-600 active:scale-95 transition">
-            Next →
-          </button>
-        </div>
-      </div>
+      <p id="caption-text" class="font-editorial text-lg sm:text-[22px] leading-snug text-white/95 font-medium"></p>
     </div>
   </section>
 
-  <!-- Final New Year 2027 Letter Overlay (Stop 9 Finale) -->
-  <div id="letter-modal" class="fixed inset-0 z-40 hidden flex items-center justify-center p-4 bg-slate-950/35 backdrop-blur-[3px]">
-    <div class="ui-surface ui-dark rounded-3xl w-full max-w-lg max-h-[84vh] flex flex-col p-6 sm:p-7 border border-white/15">
+  <!-- ===================================================================== -->
+  <!-- SLEEK UNOBTRUSIVE BOTTOM HUD BAR                                      -->
+  <!-- ===================================================================== -->
+  <footer id="bottom-hud" class="fixed bottom-0 left-0 right-0 z-30 p-3 sm:p-4 flex justify-center pointer-events-none opacity-0 transition-opacity duration-700">
+    <div class="glass-pill pointer-events-auto rounded-full px-3 py-1.5 flex items-center gap-2 sm:gap-3 max-w-full">
+      <!-- Play / Pause Auto-Story -->
+      <button id="play-pause-btn" aria-label="Play or Pause" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white active:scale-95 transition">
+        <svg id="icon-pause" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+        <svg id="icon-play" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+
+      <!-- 9-Chapter Timeline Dots -->
+      <div id="timeline-dots" class="flex items-center gap-1.5 px-1"></div>
+
+      <!-- Music / SFX Toggle -->
+      <button id="audio-btn" aria-label="Toggle Music" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-amber-200 active:scale-95 transition">
+        <svg id="icon-audio-on" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+        <svg id="icon-audio-off" class="w-3.5 h-3.5 hidden opacity-50" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+        </svg>
+      </button>
+
+      <!-- Optional Voice Narration (Web Speech API, OFF by default) -->
+      <button id="voice-btn" aria-label="Toggle Voice Narration" title="Voice Narration (Off)" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 active:scale-95 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3zM19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/>
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- FINAL 2027 NEW YEAR LETTER MODAL                                      -->
+  <!-- ===================================================================== -->
+  <div id="letter-modal" class="fixed inset-0 z-40 hidden flex items-center justify-center p-4 bg-slate-950/35 backdrop-blur-[4px]">
+    <div class="glass-dark rounded-3xl w-full max-w-lg max-h-[84vh] flex flex-col p-6 sm:p-8 border border-white/15">
       <div class="text-center mb-4">
-        <span class="inline-block text-[10px] uppercase tracking-[0.22em] text-amber-300/90 font-semibold mb-1.5">Happy New Year 2027</span>
-        <h2 class="font-serif-title text-2xl sm:text-3xl font-semibold text-white">For Poornima</h2>
+        <span class="inline-block text-[10px] uppercase tracking-[0.28em] text-amber-200/90 font-semibold mb-1.5">Happy New Year 2027</span>
+        <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-white">For Poornima</h2>
       </div>
-      <div class="letter-scroll overflow-y-auto pr-1 space-y-3.5 text-sm sm:text-[15px] leading-relaxed text-slate-100/95">
-        <p>Last New Year, I typed you a small note and sent it to you. This time, while you are away on vacation, I wanted to build you a little world you could walk through—from the room where we sat diagonally across from each other in March 2024, all the way up to the top of the stairs.</p>
-        <p>You are calm, composed, grounded, and the most patient human I have ever met. You stand firmly for what matters, yet you treat everyone around you with quiet love, fairness, and respect. I still fall for the little things—your wavy hair, your big eyes, and the steady warmth you carry everywhere.</p>
-        <p>We had our share of fear on that dark Diwali bus ride, and plenty of fights and hard talks on those curved benches. Still, you stayed.</p>
-        <p class="pt-1 font-medium text-amber-100 border-l-2 border-amber-300/60 pl-3.5">
+      <div class="letter-scroll overflow-y-auto pr-1.5 space-y-3.5 text-sm sm:text-[15px] leading-relaxed text-slate-200/95">
+        <p>Last year I typed you a small note and sent it to you. This year, even while you are away on vacation, I wanted to build you our world—from the conference room where we sat diagonally across from each other in March 2024, all the way up to the top of the stairs.</p>
+        <p>You are calm, composed, grounded, and the most patient human I have ever come across. You stand firmly for what matters, yet you treat everyone around you with quiet love, equality, and respect.</p>
+        <p>From that pitch-dark Diwali bus ride to our laughs, our fights, and our quiet talks on those curved benches—you never stopped being my safe place.</p>
+        <p class="pt-1.5 font-editorial text-lg sm:text-xl italic text-amber-100 border-l-2 border-rose-300/70 pl-4 leading-snug">
           "Thank you for being with me when no one else was. Thank you for standing by me when it felt like the whole world was against me. I genuinely don't know where I'd be today if it weren't for you. Happy New Year 2027, Poornima."
         </p>
-        <p class="text-right font-serif-title italic text-rose-200 text-lg pt-1">— Charan</p>
+        <p class="text-right font-editorial italic text-rose-200 text-2xl pt-1">— Charan</p>
       </div>
-      <div class="mt-5 pt-4 border-t border-white/10 flex flex-wrap gap-2 justify-center">
-        <button id="watch-fireworks-btn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 text-white active:scale-95 transition">
-          Watch Fireworks
+      <div class="mt-5 pt-4 border-t border-white/10 flex flex-wrap gap-2.5 justify-center">
+        <button id="hide-letter-btn" class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white/12 hover:bg-white/20 text-white active:scale-95 transition">
+          Hide Card / Watch Fireworks
         </button>
-        <button id="replay-btn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white active:scale-95 transition">
-          Replay From Start
+        <button id="replay-story-btn" class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-gradient-to-r from-rose-400 to-amber-300 text-slate-950 active:scale-95 transition">
+          Replay Story
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Minimal Floating Button to Re-open Letter While Watching Fireworks -->
-  <button id="reopen-letter-btn" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 hidden ui-surface ui-dark rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold text-amber-200 border border-amber-300/30 active:scale-95 transition">
-    Read 2027 Letter Again
+  <!-- Floating Re-open Letter Pill when Watching Fireworks -->
+  <button id="show-letter-btn" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 hidden glass-dark rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold text-amber-200 border border-amber-300/30 active:scale-95 transition">
+    Read 2027 Letter
   </button>
 
   <script>
     // =========================================================================
-    // 1. STORY DATA — Exact 9-Stop Sequence for Charan & Poornima
+    // 1. PROCEDURAL WEB AUDIO API SOUNDTRACK & SFX ENGINE (ZERO EXTERNAL FILES)
     // =========================================================================
-    const STORY_CHAPTERS = [
-      {
-        id: 'orientation',
-        title: 'Orientation',
-        date: 'March 2024',
-        dark: false,
-        camPos: [0.6, 5.2, 10.6],
-        camLook: [0, 1.4, -0.5],
-        lines: [
-          { speaker: 'Narrator', text: 'March 2024. Orientation day inside a big conference room—14 new joiners, fresh notebooks, and zero clue what the future held.' },
-          { speaker: 'Narrator', text: 'Look across the table. Charan and Poornima are sitting diagonally opposite each other. Neither knew they were about to land on the same team.' },
-          { speaker: 'Charan', text: 'Just another first day at work… until somehow, you became my favorite part of it.' }
-        ]
-      },
-      {
-        id: 'team_floor',
-        title: 'Same Team',
-        date: 'April 2024',
-        dark: false,
-        camPos: [4.2, 3.8, 7.6],
-        camLook: [0, 1.2, 0],
-        lines: [
-          { speaker: 'Narrator', text: 'Same team. Same work. It started with regular floor chit-chat and team banter across nearby desks.' },
-          { speaker: 'Poornima', text: 'Calm, composed, focused on her screen—quietly treating everyone with warmth and respect.' },
-          { speaker: 'Charan', text: 'Slowly, the group conversations narrowed down until I just wanted to talk to you.' }
-        ]
-      },
-      {
-        id: 'courtyard',
-        title: 'Tower-Cliff',
-        date: 'Mid 2024',
-        dark: false,
-        camPos: [0.5, 4.2, 14.5],
-        camLook: [0, 3.5, -4],
-        lines: [
-          { speaker: 'Narrator', text: 'Tower-Cliff, Madhapur. The twin cream-and-white glass towers, the skybridge above, white blossoms lining the wide paved walk.' },
-          { speaker: 'Charan', text: 'That is when I started asking you out—breaks, lunches, dinners, and walks right here.' },
-          {
-            speaker: 'Charan',
-            text: 'We were still just colleagues on paper, getting closer one walk at a time.',
-            choices: [
-              { label: 'Grab a break together', reply: 'Somehow a ten-minute break always turned into our favorite hour.' },
-              { label: 'Walk the courtyard again', reply: 'Same paved path, same white flowers—still our favorite loop.' }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'bus_night',
-        title: 'The Bus Night',
-        date: 'Sep 2024 · 12–3 AM',
-        dark: true,
-        camPos: [-0.8, 1.85, 5.1],
-        camLook: [0.8, 1.4, -0.5],
-        lines: [
-          { speaker: 'Narrator', text: 'Diwali holidays. The first real time apart. Night bus on a dark highway—12:00 AM to 3:00 AM.' },
-          { speaker: 'Chat', text: 'Charan: "I really miss you. This quiet ride feels way too long without our usual breaks."' },
-          { speaker: 'Chat', text: 'Poornima: "At home everything is so strict… caste, expectations, everything. I am scared—what if it doesn’t work?"' },
-          { speaker: 'Narrator', text: 'Pitch dark inside the bus, just the phone screen lighting Charan’s face. Both of them crying quietly in the chat—without even using the word "love" yet.' },
-          {
-            speaker: 'Charan',
-            text: 'Even without saying it out loud, that night we knew we didn’t want to lose each other.',
-            choices: [
-              { label: 'Stay on the chat till 3 AM', reply: 'Three hours felt like ten minutes. That phone glow kept us close all night.' }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'return_walk',
-        title: 'Holding Hands',
-        date: 'Post-Diwali 2024',
-        dark: false,
-        camPos: [0, 2.3, 8.2],
-        camLook: [0, 1.5, -1.5],
-        lines: [
-          { speaker: 'Narrator', text: 'After Diwali, returning to Tower-Cliff felt completely different. Golden light, familiar towers, closer steps.' },
-          { speaker: 'Charan', text: 'Same lunches, dinners, and courtyard walks—except now we knew we couldn’t do without each other.' },
-          { speaker: 'Narrator', text: 'And quietly, on those walks, they started holding hands.' }
-        ]
-      },
-      {
-        id: 'bench_curve',
-        title: 'The Bench',
-        date: 'Dec 2024',
-        dark: false,
-        camPos: [5.5, 3.0, 9.2],
-        camLook: [0, 1.1, 0],
-        lines: [
-          { speaker: 'Narrator', text: 'The curved paver lane behind the building. Metal railings, coral flowers, leafy trees, parked bikes, and the benches.' },
-          { speaker: 'Charan', text: 'During one ordinary office break in December 2024, I casually slipped "love you" into a random sentence. Not even a proper proposal.' },
-          { speaker: 'Poornima', text: '"Nobody tells I love you in this stupid way :D"' },
-          { speaker: 'Narrator', text: 'It wasn’t scripted or fancy—it was honest, funny, and unmistakably theirs.' }
-        ]
-      },
-      {
-        id: 'desk_pings',
-        title: 'The Next Day',
-        date: 'Dec 2024',
-        dark: false,
-        camPos: [0.5, 3.1, 7.2],
-        camLook: [0, 1.3, -0.3],
-        lines: [
-          { speaker: 'Narrator', text: 'They walked back to their desks like normal colleagues pretending to work.' },
-          { speaker: 'Charan', text: 'The very next day? Barely any work happened. We just kept sending each other "I love you" over and over.' },
-          { speaker: 'Poornima', text: 'Tiny quiet pings across the floor—our favorite secret.' }
-        ]
-      },
-      {
-        id: 'stairwell',
-        title: 'Steel Stairs',
-        date: '2025 – 2026',
-        dark: true,
-        camPos: [5.2, 3.2, 11.2],
-        camLook: [0, 2.2, 0],
-        lines: [
-          { speaker: 'Narrator', text: 'The tall exterior steel emergency stairwell—cross-braced beams climbing straight up against the cream wall.' },
-          { speaker: 'Charan', text: 'It wasn’t always easy. We had plenty of fights, hard discussions, and misunderstandings back on those curved benches.' },
-          { speaker: 'Poornima', text: 'She stayed patient, grounded, and firm when it mattered—never losing her kindness or composure.' },
-          {
-            speaker: 'Narrator',
-            text: 'Tap to climb higher—up to the quiet top landing where every hug made the heavy days disappear.',
-            choices: [
-              { label: 'Climb to the top landing ↑', reply: 'Step by step, holding hands all the way up.' }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'finale',
-        title: '2027 Finale',
-        date: 'New Year 2027',
-        dark: true,
-        camPos: [0, 3.0, 9.6],
-        camLook: [0, 2.2, -1],
-        lines: [
-          { speaker: 'Narrator', text: 'Top landing, midnight sky. Last New Year, I typed you a small note. This year—even while you are away on vacation—you deserved a whole world.' },
-          {
-            speaker: 'Charan',
-            text: 'Thank you for standing by me when it felt like the whole world was against me. Ready for your 2027 letter?',
-            choices: [
-              { label: 'Open New Year 2027 Letter', action: 'openLetter' }
-            ]
-          }
-        ]
+    class AudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.master = null;
+        this.reverbSend = null;
+        this.enabled = true;
+        this.currentMood = 'office';
+        this.chordTimer = null;
+        this.busNodes = null;
+        this.step = 0;
       }
-    ];
 
-    // =========================================================================
-    // 2. OPTIONAL WEB AUDIO API (OFF BY DEFAULT)
-    // =========================================================================
-    let soundEnabled = false;
-    let audioCtx = null;
-    function ensureAudio() {
-      if (!audioCtx) {
+      init() {
+        if (this.ctx) {
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          return;
+        }
         const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) audioCtx = new AC();
+        if (!AC) return;
+        this.ctx = new AC();
+
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this.enabled ? 0.55 : 0.0;
+        this.master.connect(this.ctx.destination);
+
+        // Lush Stereo Delay/Reverb Bus
+        const delay = this.ctx.createDelay(1.0);
+        delay.delayTime.value = 0.38;
+        const fb = this.ctx.createGain();
+        fb.gain.value = 0.42;
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 1800;
+
+        this.reverbSend = this.ctx.createGain();
+        this.reverbSend.gain.value = 0.45;
+        this.reverbSend.connect(delay);
+        delay.connect(lp);
+        lp.connect(fb);
+        fb.connect(delay);
+        lp.connect(this.master);
+
+        this.startMusicLoop();
       }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    }
-    function playChime(freq = 523.25, dur = 0.18, vol = 0.04) {
-      if (!soundEnabled || !audioCtx) return;
-      try {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(); osc.stop(audioCtx.currentTime + dur);
-      } catch (e) {}
+
+      setEnabled(on) {
+        this.enabled = on;
+        if (this.master && this.ctx) {
+          this.master.gain.setTargetAtTime(on ? 0.55 : 0.0, this.ctx.currentTime, 0.15);
+        }
+      }
+
+      playFeltNote(freq, dur = 2.4, vol = 0.11, delaySec = 0) {
+        if (!this.ctx || !this.enabled) return;
+        const t = this.ctx.currentTime + delaySec;
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc1.type = 'triangle';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, t);
+        osc2.frequency.setValueAtTime(freq * 2, t);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1100, t);
+        filter.frequency.exponentialRampToValueAtTime(340, t + dur);
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(vol, t + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.master);
+        gain.connect(this.reverbSend);
+
+        osc1.start(t); osc2.start(t);
+        osc1.stop(t + dur + 0.05); osc2.stop(t + dur + 0.05);
+      }
+
+      playPadSwell(freqs, dur = 4.5, vol = 0.035) {
+        if (!this.ctx || !this.enabled) return;
+        const t = this.ctx.currentTime;
+        freqs.forEach((f) => {
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(f, t);
+          filter.type = 'lowpass';
+          filter.frequency.value = 520;
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(vol, t + dur * 0.4);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(filter); filter.connect(gain);
+          gain.connect(this.master); gain.connect(this.reverbSend);
+          osc.start(t); osc.stop(t + dur + 0.1);
+        });
+      }
+
+      playPingChime() {
+        if (!this.ctx || !this.enabled) return;
+        this.playFeltNote(880, 0.7, 0.09, 0);
+        this.playFeltNote(1174.66, 0.9, 0.07, 0.09);
+      }
+
+      playPhoneTick() {
+        if (!this.ctx || !this.enabled) return;
+        this.playFeltNote(523.25, 0.25, 0.06, 0);
+      }
+
+      playFireworkBurst() {
+        if (!this.ctx || !this.enabled) return;
+        const t = this.ctx.currentTime;
+        // Soft crackle noise burst
+        const bufferSize = this.ctx.sampleRate * 0.55;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(650 + Math.random() * 500, t);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+        noise.connect(bp); bp.connect(g); g.connect(this.master); g.connect(this.reverbSend);
+        noise.start(t);
+      }
+
+      setBusAmbience(active) {
+        if (!this.ctx) return;
+        if (active && !this.busNodes) {
+          const t = this.ctx.currentTime;
+          // Deep diesel engine hum
+          const osc = this.ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.value = 54;
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 115;
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.065, t + 1.4);
+          osc.connect(lp); lp.connect(g); g.connect(this.master);
+          osc.start(t);
+
+          // Soft highway rain/wind shimmer
+          const bufLen = this.ctx.sampleRate * 2;
+          const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) d[i] = Math.random() * 2 - 1;
+          const rain = this.ctx.createBufferSource();
+          rain.buffer = buf; rain.loop = true;
+          const rbp = this.ctx.createBiquadFilter();
+          rbp.type = 'bandpass'; rbp.frequency.value = 950; rbp.Q.value = 0.8;
+          const rg = this.ctx.createGain();
+          rg.gain.setValueAtTime(0.0001, t);
+          rg.gain.linearRampToValueAtTime(0.028, t + 1.5);
+          rain.connect(rbp); rbp.connect(rg); rg.connect(this.master);
+          rain.start(t);
+
+          this.busNodes = { osc, rain, g, rg };
+        } else if (!active && this.busNodes) {
+          const t = this.ctx.currentTime;
+          const { osc, rain, g, rg } = this.busNodes;
+          g.gain.setTargetAtTime(0.0001, t, 0.35);
+          rg.gain.setTargetAtTime(0.0001, t, 0.35);
+          setTimeout(() => {
+            try { osc.stop(); rain.stop(); } catch (e) {}
+          }, 900);
+          this.busNodes = null;
+        }
+      }
+
+      setMood(mood) {
+        this.currentMood = mood;
+        this.setBusAmbience(mood === 'bus');
+      }
+
+      startMusicLoop() {
+        const progressions = {
+          office: [[261.63, 329.63, 392.00, 493.88], [174.61, 220.00, 261.63, 329.63], [220.00, 261.63, 329.63, 392.00], [196.00, 246.94, 293.66, 392.00]],
+          bus: [[220.00, 261.63, 329.63], [174.61, 220.00, 261.63], [146.83, 174.61, 220.00], [164.81, 207.65, 246.94]],
+          golden: [[293.66, 369.99, 440.00, 554.37], [246.94, 293.66, 369.99, 440.00], [196.00, 246.94, 293.66, 369.99], [220.00, 277.18, 329.63, 440.00]],
+          finale: [[261.63, 329.63, 392.00, 523.25], [220.00, 261.63, 329.63, 493.88], [174.61, 220.00, 261.63, 392.00], [196.00, 246.94, 329.63, 392.00]]
+        };
+
+        const tick = () => {
+          const prog = progressions[this.currentMood] || progressions.office;
+          const chord = prog[this.step % prog.length];
+          this.step++;
+          if (this.currentMood === 'finale') {
+            this.playPadSwell(chord.map(f => f * 0.5), 4.6, 0.032);
+          }
+          chord.forEach((f, idx) => {
+            this.playFeltNote(f, 3.2, this.currentMood === 'bus' ? 0.075 : 0.095, idx * 0.24);
+          });
+        };
+        tick();
+        this.chordTimer = setInterval(tick, 3400);
+      }
     }
 
+    const audio = new AudioEngine();
+
     // =========================================================================
-    // 3. THREE.JS CORE SETUP (Optimized for Pixel Phone, Crisp DPR ≤ 2)
+    // 2. PROCEDURAL CANVAS TEXTURE FACTORY (ZERO FLAT PLASTIC SURFACES)
+    // =========================================================================
+    const TextureFactory = {
+      interlockPaver() {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#9a9389'; ctx.fillRect(0, 0, 512, 512);
+        const cols = 8, rows = 12, cw = 512 / cols, ch = 512 / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let col = 0; col < cols; col++) {
+            const x = ((col * cw) + (r % 2) * (cw * 0.5)) % 512;
+            const y = r * ch;
+            const shade = 195 + ((r * 13 + col * 29) % 28);
+            ctx.fillStyle = `rgb(${shade}, ${shade - 6}, ${shade - 14})`;
+            ctx.fillRect(x + 2, y + 2, cw - 4, ch - 4);
+            ctx.fillStyle = 'rgba(255,255,255,0.08)';
+            ctx.fillRect(x + 2, y + 2, cw - 4, 3);
+          }
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(6, 6);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      },
+
+      towerFacade(wallHex, glassTop, glassBot, bands = 7) {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = wallHex; ctx.fillRect(0, 0, 512, 512);
+        const bh = 512 / bands;
+        for (let i = 0; i < bands; i++) {
+          const y = i * bh;
+          // Architectural concrete seam
+          ctx.fillStyle = 'rgba(0,0,0,0.07)'; ctx.fillRect(0, y, 512, 3);
+          // Glass curtain band
+          const gy = y + bh * 0.24, gh = bh * 0.54;
+          const grad = ctx.createLinearGradient(0, gy, 512, gy + gh);
+          grad.addColorStop(0, glassTop);
+          grad.addColorStop(0.55, glassBot);
+          grad.addColorStop(1, glassTop);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, gy, 512, gh);
+          // Diagonal sky reflection highlight
+          ctx.fillStyle = 'rgba(255,255,255,0.14)';
+          ctx.beginPath();
+          ctx.moveTo(60, gy); ctx.lineTo(150, gy); ctx.lineTo(95, gy + gh); ctx.lineTo(10, gy + gh);
+          ctx.fill();
+          // Mullions
+          ctx.fillStyle = 'rgba(15,23,42,0.45)';
+          for (let x = 0; x < 512; x += 64) ctx.fillRect(x, gy, 3, gh);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      },
+
+      woodGrain(base = '#7c5539', dark = '#5e3d26') {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = base; ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 90; i++) {
+          ctx.strokeStyle = i % 2 === 0 ? dark : 'rgba(255,230,200,0.09)';
+          ctx.lineWidth = 1 + Math.random() * 3;
+          ctx.beginPath();
+          const y = Math.random() * 512;
+          ctx.moveTo(0, y);
+          ctx.bezierCurveTo(170, y + (Math.random() - 0.5) * 18, 340, y + (Math.random() - 0.5) * 18, 512, y);
+          ctx.stroke();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      },
+
+      busFabric() {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#141e33'; ctx.fillRect(0, 0, 256, 256);
+        for (let y = 0; y < 256; y += 6) {
+          for (let x = 0; x < 256; x += 6) {
+            ctx.fillStyle = (x + y) % 12 === 0 ? 'rgba(96,165,250,0.08)' : 'rgba(255,255,255,0.03)';
+            ctx.fillRect(x, y, 3, 3);
+          }
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 3);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      },
+
+      brushedSteel() {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#64748b'; ctx.fillRect(0, 0, 256, 256);
+        for (let y = 0; y < 256; y += 2) {
+          ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.08})`;
+          ctx.fillRect(0, y, 256, 1);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      },
+
+      welcomeScreen() {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 512, 256);
+        g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#1e293b');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 256);
+        ctx.strokeStyle = 'rgba(251,113,133,0.45)'; ctx.lineWidth = 3; ctx.strokeRect(16, 16, 480, 224);
+        ctx.fillStyle = '#fde68a'; ctx.font = '600 18px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('MARCH 2024 · ORIENTATION DAY', 256, 86);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px Georgia, serif';
+        ctx.fillText('Welcome to Tower-Cliff', 256, 138);
+        ctx.fillStyle = 'rgba(226,232,240,0.65)'; ctx.font = '16px sans-serif';
+        ctx.fillText('Madhapur, Hyderabad', 256, 182);
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      },
+
+      bokehSprite() {
+        const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+        const ctx = c.getContext('2d');
+        const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+        g.addColorStop(0, 'rgba(255,255,255,1)');
+        g.addColorStop(0.35, 'rgba(255,255,255,0.65)');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+        return new THREE.CanvasTexture(c);
+      }
+    };
+
+    // =========================================================================
+    // 3. THREE.JS RENDERER, SCENE, LIGHTING & SHARED MATERIALS
     // =========================================================================
     const canvas = document.getElementById('scene-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -379,182 +605,159 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
     renderer.outputEncoding = THREE.sRGBEncoding;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xeef2f7);
-    scene.fog = new THREE.Fog(0xeef2f7, 18, 48);
+    scene.background = new THREE.Color(0x070b14);
+    scene.fog = new THREE.FogExp2(0x070b14, 0.022);
 
-    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 140);
-    camera.position.set(0.6, 5.2, 10.6);
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(0, 4.5, 11);
 
-    // Lighting rig (morphed smoothly per chapter)
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+    // Dynamic Lighting Rig
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
     scene.add(ambientLight);
-    const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0xcbd5e1, 0.55);
+    const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.5);
     scene.add(hemiLight);
-    const dirLight = new THREE.DirectionalLight(0xfff7ed, 0.9);
-    dirLight.position.set(10, 18, 12);
+    const dirLight = new THREE.DirectionalLight(0xfff4e6, 1.0);
+    dirLight.position.set(12, 20, 14);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(1024, 1024);
     dirLight.shadow.camera.near = 1;
-    dirLight.shadow.camera.far = 45;
-    dirLight.shadow.camera.left = -16;
-    dirLight.shadow.camera.right = 16;
-    dirLight.shadow.camera.top = 16;
-    dirLight.shadow.camera.bottom = -16;
+    dirLight.shadow.camera.far = 55;
+    dirLight.shadow.camera.left = -18;
+    dirLight.shadow.camera.right = 18;
+    dirLight.shadow.camera.top = 18;
+    dirLight.shadow.camera.bottom = -18;
     scene.add(dirLight);
 
-    // =========================================================================
-    // 4. PROCEDURAL CANVAS TEXTURES (Zero External Assets)
-    // =========================================================================
-    function makePaverTexture(base = '#d6d1c8', alt = '#c2bab0', line = '#a69e94', cols = 8, rows = 8) {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = line; ctx.fillRect(0, 0, 512, 512);
-      const cw = 512 / cols, ch = 512 / rows;
-      for (let r = 0; r < rows; r++) {
-        for (let col = 0; col < cols; col++) {
-          const offset = (r % 2) * (cw * 0.5);
-          ctx.fillStyle = (r + col) % 3 === 0 ? alt : base;
-          ctx.fillRect((col * cw + offset) % 512 + 2, r * ch + 2, cw - 4, ch - 4);
-        }
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(5, 5);
-      return tex;
-    }
+    // Shared Textured Materials
+    const texPaver = TextureFactory.interlockPaver();
+    const texCreamTower = TextureFactory.towerFacade('#ede2d2', '#1e3a5f', '#3b6d96', 7);
+    const texWhiteTower = TextureFactory.towerFacade('#f1f5f9', '#172e4d', '#335c85', 8);
+    const texWood = TextureFactory.woodGrain();
+    const texBusFabric = TextureFactory.busFabric();
+    const texSteel = TextureFactory.brushedSteel();
+    const texBokeh = TextureFactory.bokehSprite();
 
-    function makeTowerFacadeTexture(wallColor = '#e8dfd1', glassColor = '#284560', bands = 6) {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = wallColor; ctx.fillRect(0, 0, 512, 512);
-      const bh = 512 / bands;
-      for (let i = 0; i < bands; i++) {
-        const y = i * bh + bh * 0.25;
-        const grad = ctx.createLinearGradient(0, y, 512, y + bh * 0.52);
-        grad.addColorStop(0, glassColor);
-        grad.addColorStop(0.5, '#3b6487');
-        grad.addColorStop(1, glassColor);
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, y, 512, bh * 0.52);
-        // Subtle vertical mullions
-        ctx.fillStyle = 'rgba(255,255,255,0.18)';
-        for (let x = 0; x < 512; x += 64) ctx.fillRect(x, y, 3, bh * 0.52);
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      return tex;
-    }
-
-    function makeWelcomeScreenTexture() {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 512, 256);
-      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4; ctx.strokeRect(14, 14, 484, 228);
-      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('Welcome', 256, 102);
-      ctx.fillStyle = '#fda4af'; ctx.font = '600 24px sans-serif';
-      ctx.fillText('March 2024 Orientation', 256, 148);
-      ctx.fillStyle = 'rgba(248,250,252,0.55)'; ctx.font = '16px sans-serif';
-      ctx.fillText('Tower-Cliff · Madhapur', 256, 192);
-      return new THREE.CanvasTexture(c);
-    }
-
-    const paverTex = makePaverTexture('#d8d2c7', '#c7bfb3', '#b0a79a', 8, 8);
-    const creamTowerTex = makeTowerFacadeTexture('#ece1d0', '#294866', 6);
-    const whiteTowerTex = makeTowerFacadeTexture('#f1f5f9', '#1e3a5f', 7);
-    const woodMat = new THREE.MeshStandardMaterial({ color: 0x8b6547, roughness: 0.72 });
-    const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.5 });
-    const steelBlueMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.42, metalness: 0.65 });
+    const matWood = new THREE.MeshStandardMaterial({ map: texWood, roughness: 0.55 });
+    const matDarkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.38, metalness: 0.65 });
+    const matSteel = new THREE.MeshStandardMaterial({ map: texSteel, roughness: 0.42, metalness: 0.72 });
 
     // =========================================================================
-    // 5. STYLIZED 3D CHARACTER BUILDERS (Charan & Poornima)
+    // 4. SCULPTED ARTICULATED 3D CHARACTERS (CHARAN & POORNIMA)
     // =========================================================================
-    function createPerson({ skin = 0xe8be9e, hair = 0x1f1916, shirt = 0x3b82f6, pants = 0x1e293b, wavyHair = false, height = 1.0, seated = false } = {}) {
+    function createCharacter({ skin, hair, shirt, pants, wavyHair = false, height = 1.0, seated = false }) {
       const g = new THREE.Group();
-      const skinM = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.65 });
-      const hairM = new THREE.MeshStandardMaterial({ color: hair, roughness: 0.8 });
-      const shirtM = new THREE.MeshStandardMaterial({ color: shirt, roughness: 0.7 });
+      const skinM = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.6 });
+      const hairM = new THREE.MeshStandardMaterial({ color: hair, roughness: 0.75 });
+      const shirtM = new THREE.MeshStandardMaterial({ color: shirt, roughness: 0.65 });
       const pantsM = new THREE.MeshStandardMaterial({ color: pants, roughness: 0.75 });
+
+      const bodyGroup = new THREE.Group();
+      g.add(bodyGroup);
 
       // Legs
       if (!seated) {
-        const legGeo = new THREE.CylinderGeometry(0.1, 0.09, 0.68, 12);
-        const l1 = new THREE.Mesh(legGeo, pantsM); l1.position.set(-0.12, 0.34, 0); l1.castShadow = true;
-        const l2 = new THREE.Mesh(legGeo, pantsM); l2.position.set(0.12, 0.34, 0); l2.castShadow = true;
-        g.add(l1, l2);
-        g.userData.leftLeg = l1; g.userData.rightLeg = l2;
+        const legGeo = new THREE.CylinderGeometry(0.095, 0.075, 0.72, 14);
+        const lL = new THREE.Mesh(legGeo, pantsM); lL.position.set(-0.11, 0.36, 0); lL.castShadow = true;
+        const lR = new THREE.Mesh(legGeo, pantsM); lR.position.set(0.11, 0.36, 0); lR.castShadow = true;
+        bodyGroup.add(lL, lR);
+        g.userData.leftLeg = lL; g.userData.rightLeg = lR;
       } else {
-        const thighGeo = new THREE.BoxGeometry(0.19, 0.16, 0.42);
-        const t1 = new THREE.Mesh(thighGeo, pantsM); t1.position.set(-0.12, 0.52, 0.14);
-        const t2 = new THREE.Mesh(thighGeo, pantsM); t2.position.set(0.12, 0.52, 0.14);
-        g.add(t1, t2);
+        const thighGeo = new THREE.CylinderGeometry(0.095, 0.085, 0.44, 12);
+        const tL = new THREE.Mesh(thighGeo, pantsM); tL.rotation.x = Math.PI / 2; tL.position.set(-0.11, 0.48, 0.16);
+        const tR = new THREE.Mesh(thighGeo, pantsM); tR.rotation.x = Math.PI / 2; tR.position.set(0.11, 0.48, 0.16);
+        const calfGeo = new THREE.CylinderGeometry(0.08, 0.07, 0.44, 12);
+        const cL = new THREE.Mesh(calfGeo, pantsM); cL.position.set(-0.11, 0.24, 0.35);
+        const cR = new THREE.Mesh(calfGeo, pantsM); cR.position.set(0.11, 0.24, 0.35);
+        bodyGroup.add(tL, tR, cL, cR);
       }
 
-      const torsoY = seated ? 0.92 : 1.02;
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.2, 0.68, 14), shirtM);
+      const torsoY = seated ? 0.88 : 1.04;
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.68, 16), shirtM);
       torso.position.y = torsoY; torso.castShadow = true;
-      g.add(torso);
+      bodyGroup.add(torso);
 
-      // Arms
-      const armGeo = new THREE.CylinderGeometry(0.065, 0.06, 0.54, 10);
-      const aL = new THREE.Mesh(armGeo, shirtM); aL.position.set(-0.28, torsoY - 0.02, 0); aL.rotation.z = 0.12;
-      const aR = new THREE.Mesh(armGeo, shirtM); aR.position.set(0.28, torsoY - 0.02, 0); aR.rotation.z = -0.12;
-      g.add(aL, aR);
+      // Shoulders
+      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 10), shirtM);
+      sh.scale.set(1.25, 0.52, 0.85); sh.position.y = torsoY + 0.28;
+      bodyGroup.add(sh);
 
-      // Head
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 18), skinM);
-      head.position.y = torsoY + 0.56; head.castShadow = true;
-      g.add(head);
+      // Articulated Arms
+      const armGeo = new THREE.CylinderGeometry(0.058, 0.048, 0.56, 12);
+      const armLPivot = new THREE.Group(); armLPivot.position.set(-0.25, torsoY + 0.25, 0);
+      const aL = new THREE.Mesh(armGeo, shirtM); aL.position.y = -0.26; aL.castShadow = true;
+      const handL = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), skinM); handL.position.y = -0.55;
+      armLPivot.add(aL, handL); bodyGroup.add(armLPivot);
 
-      // Hair
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.255, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), hairM);
-      cap.position.y = torsoY + 0.59;
-      g.add(cap);
+      const armRPivot = new THREE.Group(); armRPivot.position.set(0.25, torsoY + 0.25, 0);
+      const aR = new THREE.Mesh(armGeo, shirtM); aR.position.y = -0.26; aR.castShadow = true;
+      const handR = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), skinM); handR.position.y = -0.55;
+      armRPivot.add(aR, handR); bodyGroup.add(armRPivot);
+
+      g.userData.armL = armLPivot;
+      g.userData.armR = armRPivot;
+
+      // Head Group
+      const headGroup = new THREE.Group();
+      headGroup.position.y = torsoY + 0.56;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 20), skinM);
+      head.scale.set(0.96, 1.04, 0.96); head.castShadow = true;
+      headGroup.add(head);
+
+      // Hair Cap
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.235, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), hairM);
+      hairCap.position.y = 0.03; headGroup.add(hairCap);
 
       if (wavyHair) {
-        const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 0.24), hairM);
-        backHair.position.set(0, torsoY + 0.38, -0.14);
-        const waveL = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), hairM);
-        waveL.position.set(-0.2, torsoY + 0.36, -0.02);
-        const waveR = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), hairM);
-        waveR.position.set(0.2, torsoY + 0.36, -0.02);
-        g.add(backHair, waveL, waveR);
+        // Flowing sculpted wavy hair for Poornima
+        const back = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.27, 0.56, 16), hairM);
+        back.position.set(0, -0.2, -0.1); headGroup.add(back);
+        [-0.18, 0.18].forEach((x) => {
+          const wave1 = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), hairM);
+          wave1.position.set(x, -0.14, -0.02);
+          const wave2 = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), hairM);
+          wave2.position.set(x * 1.08, -0.32, -0.06);
+          headGroup.add(wave1, wave2);
+        });
       }
 
-      // Expressive gentle eyes
+      // Expressive Eyes
       const eyeM = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-      const eL = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), eyeM);
-      const eR = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), eyeM);
-      eL.position.set(-0.08, torsoY + 0.56, 0.22);
-      eR.position.set(0.08, torsoY + 0.56, 0.22);
-      g.add(eL, eR);
+      const eL = new THREE.Mesh(new THREE.SphereGeometry(wavyHair ? 0.026 : 0.022, 10, 10), eyeM);
+      const eR = new THREE.Mesh(new THREE.SphereGeometry(wavyHair ? 0.026 : 0.022, 10, 10), eyeM);
+      eL.position.set(-0.075, 0.01, 0.2);
+      eR.position.set(0.075, 0.01, 0.2);
+      headGroup.add(eL, eR);
 
+      bodyGroup.add(headGroup);
+      g.userData.head = headGroup;
+      g.userData.body = bodyGroup;
       g.scale.setScalar(height);
       return g;
     }
 
-    const createCharan = (seated = false) => createPerson({ skin: 0xd9a782, hair: 0x171412, shirt: 0x3b6ea5, pants: 0x1e293b, wavyHair: false, height: 1.06, seated });
-    const createPoornima = (seated = false) => createPerson({ skin: 0xe9c2a2, hair: 0x1c1412, shirt: 0xf4b6c2, pants: 0x334155, wavyHair: true, height: 0.96, seated });
+    const createCharan = (seated = false) => createCharacter({ skin: 0xd8a37e, hair: 0x171412, shirt: 0x3b6ea5, pants: 0x1e293b, wavyHair: false, height: 1.06, seated });
+    const createPoornima = (seated = false) => createCharacter({ skin: 0xe9c2a2, hair: 0x191210, shirt: 0xf4b6c2, pants: 0x334155, wavyHair: true, height: 0.96, seated });
 
-    function createTree(flowerColor = 0xffffff, scale = 1) {
+    function createTree(flowerColor = 0xffffff, scale = 1.0) {
       const g = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 1.5, 10), new THREE.MeshStandardMaterial({ color: 0x5c4632, roughness: 0.9 }));
-      trunk.position.y = 0.75; trunk.castShadow = true;
-      g.add(trunk);
-      const leafM = new THREE.MeshStandardMaterial({ color: 0x3f7d4c, roughness: 0.85 });
-      [[0, 2.0, 0, 1.05], [-0.55, 1.75, 0.3, 0.75], [0.55, 1.8, -0.25, 0.78]].forEach(([x, y, z, r]) => {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 1.6, 10), new THREE.MeshStandardMaterial({ color: 0x523e2d, roughness: 0.9 }));
+      trunk.position.y = 0.8; trunk.castShadow = true; g.add(trunk);
+      const leafM = new THREE.MeshStandardMaterial({ color: 0x346b42, roughness: 0.85 });
+      [[0, 2.1, 0, 1.1], [-0.6, 1.85, 0.35, 0.78], [0.6, 1.9, -0.3, 0.82]].forEach(([x, y, z, r]) => {
         const crown = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), leafM);
         crown.position.set(x, y, z); crown.castShadow = true; g.add(crown);
       });
       if (flowerColor) {
         const flM = new THREE.MeshBasicMaterial({ color: flowerColor });
-        for (let i = 0; i < 14; i++) {
-          const fl = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), flM);
-          const a = (i / 14) * Math.PI * 2;
-          fl.position.set(Math.cos(a) * 0.78, 1.85 + Math.sin(i * 2) * 0.45, Math.sin(a) * 0.72);
+        for (let i = 0; i < 16; i++) {
+          const fl = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), flM);
+          const a = (i / 16) * Math.PI * 2;
+          fl.position.set(Math.cos(a) * 0.82, 1.95 + Math.sin(i * 2.3) * 0.48, Math.sin(a) * 0.76);
           g.add(fl);
         }
       }
@@ -563,657 +766,876 @@
     }
 
     // =========================================================================
-    // 6. BUILD ALL 9 DISTINCT 3D DIORAMA SCENES
+    // 5. BUILD ALL 9 ARCHITECTURAL 3D SCENES
     // =========================================================================
     const sceneGroups = {};
-    const animators = {};
+    const sceneAnimators = {};
+    const sceneRefs = {};
 
     function registerScene(id, group, animateFn) {
       group.visible = false;
       scene.add(group);
       sceneGroups[id] = group;
-      if (animateFn) animators[id] = animateFn;
+      if (animateFn) sceneAnimators[id] = animateFn;
     }
 
-    // --- STOP 1: Orientation Conference Room ---
-    (function buildOrientation() {
+    // --- CHAPTER 1: ORIENTATION CONFERENCE ROOM ---
+    (function buildCh1() {
       const g = new THREE.Group();
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 18), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 }));
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 20), new THREE.MeshStandardMaterial({ color: 0xdce3ec, roughness: 0.75 }));
       floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; g.add(floor);
 
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(20, 6.5, 0.3), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.9 }));
-      backWall.position.set(0, 3.25, -6.5); g.add(backWall);
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(22, 7.5, 0.3), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.88 }));
+      backWall.position.set(0, 3.75, -7); g.add(backWall);
 
-      // Welcome Screen
-      const screen = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.2, 0.14), new THREE.MeshBasicMaterial({ map: makeWelcomeScreenTexture() }));
-      screen.position.set(0, 3.1, -6.28); g.add(screen);
+      // Floor-to-ceiling sunlit window on right
+      const winGlass = new THREE.Mesh(new THREE.PlaneGeometry(14, 6.5), new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.55 }));
+      winGlass.rotation.y = -Math.PI / 2; winGlass.position.set(9.5, 3.4, -0.5); g.add(winGlass);
 
-      // Long Conference Table
-      const table = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.18, 3.2), woodMat);
+      // Presentation screen
+      const screen = new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.4, 0.14), new THREE.MeshBasicMaterial({ map: TextureFactory.welcomeScreen() }));
+      screen.position.set(0, 3.3, -6.78); g.add(screen);
+
+      // Long polished conference table
+      const table = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.18, 3.4), matWood);
       table.position.set(0, 0.88, -0.5); table.castShadow = true; table.receiveShadow = true; g.add(table);
-      [[-3.6, -1.6], [3.6, -1.6], [-3.6, 0.6], [3.6, 0.6]].forEach(([x, z]) => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.88, 0.22), darkMetalMat);
+      [[-4.2, -1.7], [4.2, -1.7], [-4.2, 0.7], [4.2, 0.7]].forEach(([x, z]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.88, 0.22), matDarkMetal);
         leg.position.set(x, 0.44, z); g.add(leg);
       });
 
-      // 14 New Joiners seated (Charan & Poornima highlighted DIAGONALLY)
-      const colors = [0x64748b, 0x94a3b8, 0x475569, 0x6b7280, 0x57534e, 0x52525b];
+      // 14 New Joiners — Charan (back-left) & Poornima (front-right) DIAGONAL
+      const palette = [0x475569, 0x64748b, 0x334155, 0x57534e, 0x4b5563];
       for (let i = 0; i < 7; i++) {
-        const x = -3.9 + i * 1.3;
-        // Back row
+        const x = -4.2 + i * 1.4;
         const isCharan = i === 1;
-        const pBack = isCharan ? createCharan(true) : createPerson({ shirt: colors[i % colors.length], seated: true, height: 0.95 });
-        pBack.position.set(x, 0.18, -2.55); pBack.rotation.y = 0; g.add(pBack);
-        // Front row
+        const pB = isCharan ? createCharan(true) : createCharacter({ skin: 0xd9a782, hair: 0x1e1b18, shirt: palette[i % palette.length], pants: 0x1e293b, seated: true, height: 0.96 });
+        pB.position.set(x, 0.16, -2.65); g.add(pB);
+
         const isPoornima = i === 5;
-        const pFront = isPoornima ? createPoornima(true) : createPerson({ shirt: colors[(i + 2) % colors.length], seated: true, height: 0.92, wavyHair: i % 2 === 0 });
-        pFront.position.set(x, 0.18, 1.55); pFront.rotation.y = Math.PI; g.add(pFront);
+        const pF = isPoornima ? createPoornima(true) : createCharacter({ skin: 0xe6be9e, hair: 0x1e1b18, shirt: palette[(i + 2) % palette.length], pants: 0x1e293b, wavyHair: i % 2 === 0, seated: true, height: 0.94 });
+        pF.position.set(x, 0.16, 1.65); pF.rotation.y = Math.PI; g.add(pF);
 
         if (isCharan || isPoornima) {
-          const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.58, 24), new THREE.MeshBasicMaterial({ color: 0xfb7185, side: THREE.DoubleSide }));
-          ring.rotation.x = -Math.PI / 2;
-          ring.position.set(x, 0.03, isCharan ? -2.55 : 1.55);
-          g.add(ring);
+          const halo = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.56, 32), new THREE.MeshBasicMaterial({ color: 0xfb7185, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+          halo.rotation.x = -Math.PI / 2; halo.position.set(x, 0.03, isCharan ? -2.65 : 1.65); g.add(halo);
         }
       }
 
-      // Soft diagonal connecting glow beam
-      const lineGeo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(-2.6, 1.15, -2.5),
-        new THREE.Vector3(2.6, 1.15, 1.5)
-      ]);
-      const diagLine = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.65 }));
-      g.add(diagLine);
+      // Soft curved golden-rose light arc connecting their diagonal seats
+      const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-2.8, 1.35, -2.5), new THREE.Vector3(0, 2.5, -0.5), new THREE.Vector3(2.8, 1.35, 1.5));
+      const arcGeo = new THREE.TubeGeometry(curve, 32, 0.025, 8, false);
+      const arcMat = new THREE.MeshBasicMaterial({ color: 0xfda4af, transparent: true, opacity: 0.75 });
+      const arc = new THREE.Mesh(arcGeo, arcMat);
+      g.add(arc);
 
-      registerScene('orientation', g, (t) => {
-        diagLine.material.opacity = 0.4 + Math.sin(t * 2.5) * 0.28;
+      registerScene('ch1', g, (t) => {
+        arcMat.opacity = 0.45 + Math.sin(t * 2.2) * 0.3;
       });
     })();
 
-    // --- STOP 2 & 7: Office Team Floor / Next-Day Desk Pings ---
-    function buildOfficeFloor(id, warmer) {
+    // --- CHAPTER 2 & 7: MODERN OFFICE FLOOR (TEAM BANTER & NEXT-DAY PINGS) ---
+    function buildOfficeScene(id, isPingScene) {
       const g = new THREE.Group();
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 18), new THREE.MeshStandardMaterial({ color: warmer ? 0xf5efe6 : 0xe5e7eb, roughness: 0.85 }));
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 20), new THREE.MeshStandardMaterial({ color: isPingScene ? 0xf3ece4 : 0xe2e8f0, roughness: 0.8 }));
       floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; g.add(floor);
 
-      const deskMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
-      const screenMat = new THREE.MeshBasicMaterial({ color: warmer ? 0xfda4af : 0x38bdf8 });
-
-      function addDesk(x, z, rotY = 0) {
+      const deskMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
+      const monColor = isPingScene ? 0xfda4af : 0x38bdf8;
+      function addDesk(x, z) {
         const d = new THREE.Group();
-        const top = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.1, 1.05), deskMat); top.position.y = 0.82; top.castShadow = true; d.add(top);
-        const mon = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.56, 0.06), darkMetalMat); mon.position.set(0, 1.25, -0.25); d.add(mon);
-        const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.48), screenMat); scr.position.set(0, 1.25, -0.215); d.add(scr);
-        d.position.set(x, 0, z); d.rotation.y = rotY; g.add(d);
+        const top = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.09, 1.1), deskMat); top.position.y = 0.82; top.castShadow = true; d.add(top);
+        const legL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.82, 0.9), matDarkMetal); legL.position.set(-1.0, 0.41, 0); d.add(legL);
+        const legR = legL.clone(); legR.position.x = 1.0; d.add(legR);
+        const mon = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.56, 0.05), matDarkMetal); mon.position.set(0, 1.24, -0.28); d.add(mon);
+        const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.48), new THREE.MeshBasicMaterial({ color: monColor })); scr.position.set(0, 1.24, -0.25); d.add(scr);
+        d.position.set(x, 0, z); g.add(d);
       }
 
-      addDesk(-1.5, -0.8); addDesk(1.5, -0.8);
-      addDesk(-4.4, -0.8); addDesk(4.4, -0.8);
-      g.add(createTree(null, 0.55));
-      g.children[g.children.length - 1].position.set(-5.8, 0, -3.5);
+      addDesk(-1.55, -0.8); addDesk(1.55, -0.8);
+      addDesk(-4.6, -0.8); addDesk(4.6, -0.8);
+      const plant = createTree(null, 0.55); plant.position.set(-6.4, 0, -3.2); g.add(plant);
 
-      const c = createCharan(true); c.position.set(-1.5, 0.16, 0.0); c.rotation.y = warmer ? 0.55 : Math.PI; g.add(c);
-      const p = createPoornima(true); p.position.set(1.5, 0.16, 0.0); p.rotation.y = warmer ? -0.55 : Math.PI; g.add(p);
+      const charan = createCharan(true); charan.position.set(-1.55, 0.16, 0.05); charan.rotation.y = isPingScene ? 0.55 : Math.PI; g.add(charan);
+      const poornima = createPoornima(true); poornima.position.set(1.55, 0.16, 0.05); poornima.rotation.y = isPingScene ? -0.55 : Math.PI; g.add(poornima);
 
-      // Teammates nearby
-      const tm1 = createPerson({ shirt: 0x64748b, seated: true, height: 0.94 }); tm1.position.set(-4.4, 0.16, 0.0); tm1.rotation.y = Math.PI; g.add(tm1);
-      const tm2 = createPerson({ shirt: 0x94a3b8, seated: true, height: 0.93, wavyHair: true }); tm2.position.set(4.4, 0.16, 0.0); tm2.rotation.y = Math.PI; g.add(tm2);
+      const tm1 = createCharacter({ skin: 0xd9a782, hair: 0x1e1b18, shirt: 0x64748b, pants: 0x1e293b, seated: true, height: 0.95 });
+      tm1.position.set(-4.6, 0.16, 0.05); tm1.rotation.y = Math.PI; g.add(tm1);
+      const tm2 = createCharacter({ skin: 0xe6be9e, hair: 0x1e1b18, shirt: 0x94a3b8, pants: 0x1e293b, wavyHair: true, seated: true, height: 0.93 });
+      tm2.position.set(4.6, 0.16, 0.05); tm2.rotation.y = Math.PI; g.add(tm2);
+
+      // Ambient floating chat particles
+      const pCount = 36;
+      const pGeo = new THREE.BufferGeometry();
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 6;
+        pPos[i * 3 + 1] = 1.4 + Math.random() * 2.2;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 2;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pts = new THREE.Points(pGeo, new THREE.PointsMaterial({ map: texBokeh, color: isPingScene ? 0xfb7185 : 0x7dd3fc, size: 0.24, transparent: true, opacity: 0.75, depthWrite: false }));
+      g.add(pts);
 
       registerScene(id, g, (t) => {
-        c.position.y = 0.16 + Math.sin(t * 2) * 0.02;
-        p.position.y = 0.16 + Math.sin(t * 2 + 1) * 0.02;
+        charan.userData.head.rotation.y = Math.sin(t * 1.1) * 0.18;
+        poornima.userData.head.rotation.y = -Math.sin(t * 1.1) * 0.18;
+        const arr = pts.geometry.attributes.position.array;
+        for (let i = 0; i < pCount; i++) {
+          arr[i * 3 + 1] += 0.005;
+          if (arr[i * 3 + 1] > 3.8) arr[i * 3 + 1] = 1.3;
+        }
+        pts.geometry.attributes.position.needsUpdate = true;
       });
     }
-    buildOfficeFloor('team_floor', false);
-    buildOfficeFloor('desk_pings', true);
+    buildOfficeScene('ch2', false);
+    buildOfficeScene('ch7', true);
 
-    // --- STOP 3 & 5: Tower-Cliff Twin Towers Courtyard ---
-    function buildCourtyard(id, holdingHands) {
+    // --- CHAPTER 3 & 5: TOWER-CLIFF COURTYARD (DAYLIGHT & GOLDEN HOUR HOLDING HANDS) ---
+    function buildCourtyard(id, isGolden) {
       const g = new THREE.Group();
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(44, 44), new THREE.MeshStandardMaterial({ map: paverTex, roughness: 0.9 }));
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(52, 52), new THREE.MeshStandardMaterial({ map: texPaver, roughness: 0.85 }));
       ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
 
       // Left Tower (Cream glass-banded)
-      const leftTower = new THREE.Mesh(new THREE.BoxGeometry(7.5, 16, 7), new THREE.MeshStandardMaterial({ map: creamTowerTex, roughness: 0.45 }));
-      leftTower.position.set(-5.8, 8, -7.5); leftTower.castShadow = true; g.add(leftTower);
+      const leftTower = new THREE.Mesh(new THREE.BoxGeometry(8.2, 18, 7.5), new THREE.MeshStandardMaterial({ map: texCreamTower, roughness: 0.4 }));
+      leftTower.position.set(-6.2, 9, -8.5); leftTower.castShadow = true; g.add(leftTower);
 
-      // Right Tower (White curved-feel horizontal glass bands)
-      const rightTower = new THREE.Mesh(new THREE.BoxGeometry(7.5, 20, 7), new THREE.MeshStandardMaterial({ map: whiteTowerTex, roughness: 0.4 }));
-      rightTower.position.set(5.4, 10, -8.5); rightTower.castShadow = true; g.add(rightTower);
+      // Right Tower (White horizontal glass bands)
+      const rightTower = new THREE.Mesh(new THREE.BoxGeometry(8.2, 22, 7.5), new THREE.MeshStandardMaterial({ map: texWhiteTower, roughness: 0.38 }));
+      rightTower.position.set(5.8, 11, -9.2); rightTower.castShadow = true; g.add(rightTower);
 
-      // Skybridge / White Trellis Canopy high above
-      const bridge = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.55, 2.2), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 }));
-      bridge.position.set(-0.2, 11.4, -7.6); g.add(bridge);
+      // Overhead Skybridge / White Trellis Canopy
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.55, 2.4), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 }));
+      bridge.position.set(-0.2, 12.2, -8.5); g.add(bridge);
       for (let i = -2; i <= 2; i++) {
-        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 2.6), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
-        rib.position.set(-0.2 + i * 0.9, 11.75, -7.6); g.add(rib);
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 2.8), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+        rib.position.set(-0.2 + i * 0.95, 12.6, -8.5); g.add(rib);
       }
 
-      // Lush green shrubs & plumeria white blossom trees
-      [[-5.5, -2.5, 1.05], [-3.2, -3.2, 0.8], [4.5, -3.0, 1.0], [6.5, -1.2, 1.1], [-7.5, 1.2, 0.9]].forEach(([x, z, s]) => {
+      // Plumeria white-flowering shrubs & trees
+      [[-5.8, -3.2, 1.15], [-3.3, -3.8, 0.85], [4.6, -3.4, 1.05], [6.9, -1.5, 1.15], [-7.8, 0.8, 0.95]].forEach(([x, z, s]) => {
         const tr = createTree(0xffffff, s); tr.position.set(x, 0, z); g.add(tr);
       });
 
-      // Charan & Poornima
-      const c = createCharan(false); const p = createPoornima(false);
-      if (holdingHands) {
-        c.position.set(-0.42, 0, 1.2); c.rotation.y = 0.25;
-        p.position.set(0.42, 0, 1.2); p.rotation.y = -0.25;
-      } else {
-        c.position.set(-0.95, 0, 1.4); c.rotation.y = 0.45;
-        p.position.set(0.95, 0, 1.4); p.rotation.y = -0.45;
-      }
-      g.add(c, p);
+      const charan = createCharan(false);
+      const poornima = createPoornima(false);
+      charan.position.set(isGolden ? -0.95 : -0.75, 0, 1.4);
+      poornima.position.set(isGolden ? 0.95 : 0.75, 0, 1.4);
+      g.add(charan, poornima);
 
-      // Drifting white petals
-      const petalGeo = new THREE.BufferGeometry();
-      const petalCount = 70;
-      const pos = new Float32Array(petalCount * 3);
-      for (let i = 0; i < petalCount; i++) {
-        pos[i * 3] = (Math.random() - 0.5) * 16;
-        pos[i * 3 + 1] = Math.random() * 8;
-        pos[i * 3 + 2] = (Math.random() - 0.5) * 12;
+      // Golden heart/hand glow for Chapter 5
+      let handGlow = null;
+      if (isGolden) {
+        handGlow = new THREE.PointLight(0xfde68a, 0, 4.5);
+        handGlow.position.set(0, 1.05, 1.4);
+        g.add(handGlow);
+        sceneRefs.ch5 = { charan, poornima, handGlow, holdProgress: 0 };
       }
-      petalGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      const petals = new THREE.Points(petalGeo, new THREE.PointsMaterial({ color: holdingHands ? 0xfde68a : 0xffffff, size: 0.14, transparent: true, opacity: 0.85 }));
-      g.add(petals);
+
+      // Drifting petals / golden dust motes
+      const count = 90;
+      const pGeo = new THREE.BufferGeometry();
+      const pos = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 18;
+        pos[i * 3 + 1] = Math.random() * 9;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 14;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const pts = new THREE.Points(pGeo, new THREE.PointsMaterial({ map: texBokeh, color: isGolden ? 0xfde68a : 0xffffff, size: isGolden ? 0.24 : 0.18, transparent: true, opacity: 0.85, depthWrite: false }));
+      g.add(pts);
 
       registerScene(id, g, (t) => {
-        const arr = petals.geometry.attributes.position.array;
-        for (let i = 0; i < petalCount; i++) {
-          arr[i * 3 + 1] -= 0.012;
-          arr[i * 3] += Math.sin(t + i) * 0.004;
-          if (arr[i * 3 + 1] < 0) arr[i * 3 + 1] = 8;
+        const arr = pts.geometry.attributes.position.array;
+        for (let i = 0; i < count; i++) {
+          arr[i * 3 + 1] -= isGolden ? 0.006 : 0.012;
+          arr[i * 3] += Math.sin(t + i) * 0.005;
+          if (arr[i * 3 + 1] < 0) arr[i * 3 + 1] = 9;
         }
-        petals.geometry.attributes.position.needsUpdate = true;
-        c.position.y = Math.abs(Math.sin(t * 2.2)) * 0.04;
-        p.position.y = Math.abs(Math.sin(t * 2.2 + 0.6)) * 0.04;
+        pts.geometry.attributes.position.needsUpdate = true;
+
+        // Subtle walking gait
+        if (!isGolden) {
+          charan.userData.leftLeg.rotation.x = Math.sin(t * 3.2) * 0.25;
+          charan.userData.rightLeg.rotation.x = -Math.sin(t * 3.2) * 0.25;
+          poornima.userData.leftLeg.rotation.x = Math.sin(t * 3.2 + 0.4) * 0.25;
+          poornima.userData.rightLeg.rotation.x = -Math.sin(t * 3.2 + 0.4) * 0.25;
+        } else {
+          const p = sceneRefs.ch5.holdProgress;
+          charan.position.x = THREE.MathUtils.lerp(-0.95, -0.34, p);
+          poornima.position.x = THREE.MathUtils.lerp(0.95, 0.34, p);
+          charan.userData.armR.rotation.z = THREE.MathUtils.lerp(0, 0.55, p);
+          poornima.userData.armL.rotation.z = THREE.MathUtils.lerp(0, -0.55, p);
+          handGlow.intensity = p * 2.6;
+        }
       });
     }
-    buildCourtyard('courtyard', false);
-    buildCourtyard('return_walk', true);
+    buildCourtyard('ch3', false);
+    buildCourtyard('ch5', true);
 
-    // --- STOP 4: Diwali Holidays & Pitch-Dark Bus Night (12–3 AM) ---
-    (function buildBusNight() {
+    // --- CHAPTER 4: FULL 3D OVERNIGHT BUS INTERIOR (12:00 AM – 3:00 AM) ---
+    (function buildCh4Bus() {
       const g = new THREE.Group();
-      // Bus interior shell cutaway
-      const shellMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
-      const backPanel = new THREE.Mesh(new THREE.BoxGeometry(10, 4.4, 0.25), shellMat); backPanel.position.set(0, 2.2, 2.2); g.add(backPanel);
-      const busFloor = new THREE.Mesh(new THREE.BoxGeometry(10, 0.2, 4.8), shellMat); busFloor.position.set(0, 0.1, 0); g.add(busFloor);
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(10, 0.25, 4.8), shellMat); roof.position.set(0, 4.3, 0); g.add(roof);
-      // Window frame
-      const sill = new THREE.Mesh(new THREE.BoxGeometry(10, 1.15, 0.28), new THREE.MeshStandardMaterial({ color: 0x1e293b })); sill.position.set(0, 0.72, -1.65); g.add(sill);
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.4, 0.95), new THREE.MeshStandardMaterial({ color: 0x1e293b })); seat.position.set(-0.3, 0.85, -0.7); g.add(seat);
+      const cabin = new THREE.Group();
+      g.add(cabin);
 
-      // Charan at window seat with glowing phone
-      const charan = createCharan(true); charan.position.set(-0.25, 0.22, -0.45); charan.rotation.y = 0.2; g.add(charan);
-      const phone = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.3, 0.03), new THREE.MeshBasicMaterial({ color: 0xbae6fd }));
-      phone.position.set(-0.08, 1.25, 0.18); phone.rotation.x = -0.35; g.add(phone);
-      const phoneLight = new THREE.PointLight(0x7dd3fc, 2.4, 5.5);
-      phoneLight.position.set(-0.08, 1.32, 0.38); g.add(phoneLight);
+      const shellMat = new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.85 });
+      const seatMat = new THREE.MeshStandardMaterial({ map: texBusFabric, roughness: 0.9 });
 
-      // Passing highway streetlights outside the window
-      const streaks = [];
-      for (let i = 0; i < 14; i++) {
-        const isWarm = i % 3 !== 0;
-        const st = new THREE.Mesh(new THREE.BoxGeometry(isWarm ? 1.8 : 0.9, 0.08, 0.08), new THREE.MeshBasicMaterial({ color: isWarm ? 0xfbbf24 : 0xe2e8f0 }));
-        st.position.set(-14 + i * 2.4, 2.2 + (i % 2) * 0.6, -4.8 - (i % 3) * 1.2);
-        g.add(st); streaks.push(st);
+      // Floor, Roof, Right Wall, Overhead Luggage Rack
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(12, 0.2, 5.2), shellMat); floor.position.set(0, 0, 0); cabin.add(floor);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(12, 0.25, 5.2), shellMat); roof.position.set(0, 3.8, 0); cabin.add(roof);
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(12, 3.8, 0.2), shellMat); backWall.position.set(0, 1.9, 2.5); cabin.add(backWall);
+      const rack = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.12, 1.1), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 }));
+      rack.position.set(0, 2.95, -1.55); cabin.add(rack);
+
+      // Left Window Wall with Sill, Pillars & Reflective Glass
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(12, 1.1, 0.24), shellMat); sill.position.set(0, 0.65, -2.2); cabin.add(sill);
+      const topFrame = new THREE.Mesh(new THREE.BoxGeometry(12, 0.6, 0.24), shellMat); topFrame.position.set(0, 3.5, -2.2); cabin.add(topFrame);
+      [-4.2, -1.4, 1.4, 4.2].forEach((x) => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.3, 0.24), shellMat); pillar.position.set(x, 2.25, -2.2); cabin.add(pillar);
+      });
+      const glass = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 2.2), new THREE.MeshPhysicalMaterial({ color: 0x1e293b, transparent: true, opacity: 0.22, roughness: 0.1, metalness: 0.2 }));
+      glass.position.set(0, 2.25, -2.18); cabin.add(glass);
+
+      // Rows of Upholstered Bus Seats
+      for (let row = -3; row <= 3; row += 1.65) {
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.45, 0.9), seatMat); base.position.set(row, 0.45, -1.45);
+        const back = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.35, 0.9), seatMat); back.position.set(row - 0.36, 1.05, -1.45);
+        cabin.add(base, back);
       }
 
-      registerScene('bus_night', g, (t) => {
-        streaks.forEach((st, idx) => {
-          st.position.x -= 0.18;
-          if (st.position.x < -14) st.position.x = 16;
-          st.position.y = 2.0 + (idx % 2) * 0.65;
+      // Charan sitting by the window seat in pitch darkness with glowing smartphone
+      const charan = createCharan(true);
+      charan.position.set(0.05, 0.25, -1.35);
+      charan.rotation.y = Math.PI / 2;
+      cabin.add(charan);
+
+      const phone = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.28, 0.16), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
+      phone.position.set(0.58, 1.24, -1.35); phone.rotation.z = 0.32;
+      cabin.add(phone);
+
+      const phoneLight = new THREE.PointLight(0x7dd3fc, 2.6, 4.8);
+      phoneLight.position.set(0.45, 1.35, -1.28);
+      cabin.add(phoneLight);
+
+      // Scrolling Outside Night Highway: Orange Streetlights, Guardrail & Silhouetted Trees
+      const highwayGroup = new THREE.Group();
+      g.add(highwayGroup);
+      const roadObjects = [];
+      for (let i = 0; i < 14; i++) {
+        const x = -22 + i * 3.8;
+        const lamp = new THREE.Group();
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 4.5, 6), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+        pole.position.y = 1.8; lamp.add(pole);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfb923c }));
+        bulb.position.y = 3.8; lamp.add(bulb);
+        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: texBokeh, color: 0xfb923c, transparent: true, opacity: 0.75 }));
+        glow.scale.set(2.2, 2.2, 1); glow.position.y = 3.8; lamp.add(glow);
+        lamp.position.set(x, -0.4, -6.5);
+        highwayGroup.add(lamp);
+        roadObjects.push(lamp);
+
+        // Silhouetted highway tree
+        const tr = new THREE.Mesh(new THREE.ConeGeometry(1.1, 3.8, 7), new THREE.MeshBasicMaterial({ color: 0x060a14 }));
+        tr.position.set(x + 1.9, 1.2, -9.2);
+        highwayGroup.add(tr);
+        roadObjects.push(tr);
+      }
+
+      registerScene('ch4', g, (t) => {
+        // Subtle bus suspension sway
+        cabin.position.y = Math.sin(t * 5.2) * 0.022 + Math.sin(t * 11.4) * 0.008;
+        cabin.rotation.z = Math.sin(t * 2.1) * 0.006;
+        phoneLight.intensity = 2.3 + Math.sin(t * 3.8) * 0.35;
+
+        roadObjects.forEach((obj) => {
+          obj.position.x -= 0.24;
+          if (obj.position.x < -24) obj.position.x = 28;
         });
-        phoneLight.intensity = 2.1 + Math.sin(t * 3.5) * 0.35;
       });
     })();
 
-    // --- STOP 6: Curved Bench Lane ("The Stupid Way") ---
-    (function buildBenchCurve() {
+    // --- CHAPTER 6: CURVED BENCH LANE ("THE STUPID WAY") ---
+    (function buildCh6Bench() {
       const g = new THREE.Group();
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map: paverTex, roughness: 0.9 }));
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshStandardMaterial({ map: texPaver, roughness: 0.85 }));
       ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
 
-      // Low curved garden bed with coral flowers
-      const bed = new THREE.Mesh(new THREE.TorusGeometry(6.5, 0.65, 8, 28, Math.PI * 0.75), new THREE.MeshStandardMaterial({ color: 0x365314, roughness: 0.95 }));
-      bed.rotation.x = Math.PI / 2; bed.rotation.z = -Math.PI * 0.15; bed.position.set(1.5, 0.12, -3.5); g.add(bed);
+      // Curved low garden bed with coral flowers
+      const bed = new THREE.Mesh(new THREE.TorusGeometry(7.2, 0.72, 8, 32, Math.PI * 0.78), new THREE.MeshStandardMaterial({ color: 0x2d4a1e, roughness: 0.95 }));
+      bed.rotation.x = Math.PI / 2; bed.rotation.z = -Math.PI * 0.12; bed.position.set(1.6, 0.14, -3.8); g.add(bed);
       const coralM = new THREE.MeshBasicMaterial({ color: 0xfb7185 });
-      for (let i = 0; i < 18; i++) {
-        const a = -0.3 + i * 0.11;
+      for (let i = 0; i < 22; i++) {
+        const a = -0.25 + i * 0.1;
         const fl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), coralM);
-        fl.position.set(1.5 + Math.cos(a) * 6.4, 0.42, -3.5 + Math.sin(a) * 6.4);
-        g.add(fl);
+        fl.position.set(1.6 + Math.cos(a) * 7.1, 0.45, -3.8 + Math.sin(a) * 7.1); g.add(fl);
       }
 
-      // Metal Railing along the curve edge
-      for (let i = 0; i < 12; i++) {
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.15, 8), darkMetalMat);
-        post.position.set(-7 + i * 1.4, 0.58, -5.2); g.add(post);
+      // Dark metal railings overlooking trees & distant water
+      for (let i = 0; i < 13; i++) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.2, 8), matDarkMetal);
+        post.position.set(-7.5 + i * 1.4, 0.6, -5.5); g.add(post);
       }
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(16, 0.08, 0.08), darkMetalMat);
-      rail.position.set(0.7, 1.12, -5.2); g.add(rail);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(17.5, 0.08, 0.08), matDarkMetal);
+      rail.position.set(0.8, 1.15, -5.5); g.add(rail);
 
-      // Office Bench
-      const benchSeat = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.14, 0.85), woodMat); benchSeat.position.set(0, 0.58, 0.1); benchSeat.castShadow = true; g.add(benchSeat);
-      const benchBack = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.65, 0.12), woodMat); benchBack.position.set(0, 0.98, -0.28); g.add(benchBack);
-      [-1.25, 1.25].forEach((x) => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.58, 0.72), darkMetalMat); leg.position.set(x, 0.29, 0.1); g.add(leg);
+      // Distant water shimmer beyond railing
+      const lake = new THREE.Mesh(new THREE.PlaneGeometry(36, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.5, transparent: true, opacity: 0.45 }));
+      lake.rotation.x = -Math.PI / 2; lake.position.set(-4, -0.35, -16); g.add(lake);
+
+      // Cozy Wooden Bench
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 0.88), matWood); seat.position.set(0, 0.58, 0.1); seat.castShadow = true; g.add(seat);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.68, 0.12), matWood); back.position.set(0, 1.0, -0.3); g.add(back);
+      [-1.3, 1.3].forEach((x) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.58, 0.74), matDarkMetal); leg.position.set(x, 0.29, 0.1); g.add(leg);
       });
 
-      // Stylized parked motorcycles along the left edge
-      [-5.2, -3.9, -2.7].forEach((x) => {
+      // Parked motorbikes neatly along the left edge
+      [-5.6, -4.3, -3.0].forEach((x) => {
         const bike = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.52, 1.15), darkMetalMat); body.position.y = 0.58; bike.add(body);
-        const w1 = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.08, 6, 12), new THREE.MeshStandardMaterial({ color: 0x0f172a })); w1.position.set(0, 0.3, -0.45); w1.rotation.y = Math.PI / 2; bike.add(w1);
-        const w2 = w1.clone(); w2.position.z = 0.45; bike.add(w2);
-        bike.position.set(x, 0, -2.6); bike.rotation.y = 0.45; g.add(bike);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.52, 1.18), matDarkMetal); body.position.y = 0.58; bike.add(body);
+        const w1 = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.08, 6, 12), new THREE.MeshStandardMaterial({ color: 0x0f172a })); w1.position.set(0, 0.3, -0.46); w1.rotation.y = Math.PI / 2; bike.add(w1);
+        const w2 = w1.clone(); w2.position.z = 0.46; bike.add(w2);
+        bike.position.set(x, 0, -2.8); bike.rotation.y = 0.45; g.add(bike);
       });
 
-      // Curved glass dome glimpse in the background
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(5.5, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.32, roughness: 0.2 }));
-      dome.position.set(-10.5, 0, -14); g.add(dome);
+      [[-5.0, -5.8, 1.2], [5.8, -4.8, 1.15]].forEach(([x, z, s]) => { const t = createTree(0xffffff, s); t.position.set(x, 0, z); g.add(t); });
 
-      // Trees
-      [[-4.5, -5.5, 1.15], [5.8, -4.5, 1.1]].forEach(([x, z, s]) => { const t = createTree(0xffffff, s); t.position.set(x, 0, z); g.add(t); });
+      const charan = createCharan(true); charan.position.set(-0.56, 0.12, 0.16); charan.rotation.y = 0.38; g.add(charan);
+      const poornima = createPoornima(true); poornima.position.set(0.56, 0.12, 0.16); poornima.rotation.y = -0.38; g.add(poornima);
 
-      // Charan & Poornima seated on the bench
-      const c = createCharan(true); c.position.set(-0.58, 0.12, 0.16); c.rotation.y = 0.35; g.add(c);
-      const p = createPoornima(true); p.position.set(0.58, 0.12, 0.16); p.rotation.y = -0.35; g.add(p);
-
-      registerScene('bench_curve', g, (t) => {
-        c.position.y = 0.12 + Math.sin(t * 2) * 0.015;
-        p.position.y = 0.12 + Math.sin(t * 2 + 0.8) * 0.015;
+      registerScene('ch6', g, (t) => {
+        charan.userData.head.rotation.y = 0.25 + Math.sin(t * 1.4) * 0.08;
+        poornima.userData.head.rotation.y = -0.25 - Math.sin(t * 1.4) * 0.08;
       });
     })();
 
-    // --- STOP 8: Exterior Steel Cross-Braced Emergency Stairwell ---
-    (function buildStairwell() {
+    // --- CHAPTER 8: EXTERIOR STEEL EMERGENCY STAIRWELL ---
+    (function buildCh8Stairwell() {
       const g = new THREE.Group();
-      // Cream building wall behind steel stairs
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(11, 18, 1.2), new THREE.MeshStandardMaterial({ color: 0xe8d5b7, roughness: 0.85 }));
-      wall.position.set(-2.5, 9, -2.5); g.add(wall);
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(12, 22, 1.4), new THREE.MeshStandardMaterial({ color: 0xe7d6bd, roughness: 0.85 }));
+      wall.position.set(-2.8, 10, -2.6); g.add(wall);
 
-      // Vertical Steel Columns
-      const colCoords = [[-1.6, 0.6], [1.6, 0.6], [-1.6, -1.6], [1.6, -1.6]];
-      colCoords.forEach(([x, z]) => {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.24, 15.5, 0.24), steelBlueMat);
-        col.position.set(x, 7.75, z); col.castShadow = true; g.add(col);
+      // 4 Tall Vertical Steel Columns
+      [[-1.7, 0.7], [1.7, 0.7], [-1.7, -1.7], [1.7, -1.7]].forEach(([x, z]) => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.24, 17, 0.24), matSteel);
+        col.position.set(x, 8.5, z); col.castShadow = true; g.add(col);
       });
 
-      // Platforms & X-Bracing levels
+      // 4 Levels with Cross X-Bracing & Railings
       for (let lvl = 0; lvl < 4; lvl++) {
-        const y = lvl * 3.2;
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.16, 2.4), steelBlueMat);
-        deck.position.set(0, y + 0.08, -0.5); g.add(deck);
-        // Cross X-braces on front face
+        const y = lvl * 3.4;
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.18, 2.6), matSteel);
+        deck.position.set(0, y + 0.09, -0.5); g.add(deck);
         if (lvl < 3) {
-          const b1 = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.12, 0.12), steelBlueMat);
-          b1.position.set(0, y + 1.65, 0.62); b1.rotation.z = 0.78; g.add(b1);
+          const b1 = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.12, 0.12), matSteel);
+          b1.position.set(0, y + 1.75, 0.72); b1.rotation.z = 0.78; g.add(b1);
           const b2 = b1.clone(); b2.rotation.z = -0.78; g.add(b2);
         }
-        // Railings
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.08, 0.08), steelBlueMat);
-        rail.position.set(0, y + 1.15, 0.62); g.add(rail);
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.08, 0.08), matSteel);
+        rail.position.set(0, y + 1.18, 0.72); g.add(rail);
       }
 
-      const c = createCharan(false); c.position.set(-0.42, 3.36, -0.4); c.rotation.y = 0.35; g.add(c);
-      const p = createPoornima(false); p.position.set(0.42, 3.36, -0.4); p.rotation.y = -0.35; g.add(p);
+      // Charan & Poornima on Top Landing (Embrace / Hug Pose)
+      const charan = createCharan(false); charan.position.set(-0.26, 10.38, -0.45); charan.rotation.y = 0.75;
+      charan.userData.armR.rotation.x = -0.65; charan.userData.armL.rotation.x = -0.45;
+      const poornima = createPoornima(false); poornima.position.set(0.26, 10.38, -0.45); poornima.rotation.y = -0.75;
+      poornima.userData.armL.rotation.x = -0.65; poornima.userData.armR.rotation.x = -0.45;
+      g.add(charan, poornima);
 
-      registerScene('stairwell', g, (t) => {
-        c.position.y = 3.36 + Math.abs(Math.sin(t * 1.8)) * 0.03;
-        p.position.y = 3.36 + Math.abs(Math.sin(t * 1.8 + 0.5)) * 0.03;
+      registerScene('ch8', g, (t) => {
+        charan.position.y = 10.38 + Math.sin(t * 1.6) * 0.015;
+        poornima.position.y = 10.38 + Math.sin(t * 1.6 + 0.4) * 0.015;
       });
     })();
 
-    // --- STOP 9: Top Landing + Starry Sky + 3D Fireworks ---
-    const fireworkBursts = [];
-    (function buildFinale() {
+    // --- CHAPTER 9: TOP LANDING → 2027 STARRY SKY & MULTI-STAGE 3D FIREWORKS ---
+    const fireworks = [];
+    let spawnFireworkFn = null;
+    (function buildCh9Finale() {
       const g = new THREE.Group();
-      // Open top steel landing
-      const topDeck = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.32, 4.4), steelBlueMat);
+      const topDeck = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.34, 4.6), matSteel);
       topDeck.position.set(0, 0, 0); g.add(topDeck);
-      const railBack = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.1, 0.1), steelBlueMat); railBack.position.set(0, 1.15, -2.1); g.add(railBack);
-      [-2.8, 0, 2.8].forEach((x) => {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.15, 0.12), steelBlueMat); post.position.set(x, 0.58, -2.1); g.add(post);
+      const railBack = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.1, 0.1), matSteel); railBack.position.set(0, 1.18, -2.2); g.add(railBack);
+      [-3.0, 0, 3.0].forEach((x) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.18, 0.12), matSteel); post.position.set(x, 0.59, -2.2); g.add(post);
       });
 
-      // Charan & Poornima standing close in a quiet hug
-      const c = createCharan(false); c.position.set(-0.28, 0.16, 0.15); c.rotation.y = 0.65; g.add(c);
-      const p = createPoornima(false); p.position.set(0.28, 0.16, 0.15); p.rotation.y = -0.65; g.add(p);
+      const charan = createCharan(false); charan.position.set(-0.28, 0.17, 0.1); charan.rotation.y = 0.65;
+      charan.userData.armR.rotation.x = -0.5;
+      const poornima = createPoornima(false); poornima.position.set(0.28, 0.17, 0.1); poornima.rotation.y = -0.65;
+      poornima.userData.armL.rotation.x = -0.5;
+      g.add(charan, poornima);
 
-      // Twinkling Starfield
-      const starGeo = new THREE.BufferGeometry();
-      const sCount = 260;
+      // Deep Starfield
+      const sCount = 360;
+      const sGeo = new THREE.BufferGeometry();
       const sPos = new Float32Array(sCount * 3);
       for (let i = 0; i < sCount; i++) {
-        sPos[i * 3] = (Math.random() - 0.5) * 60;
-        sPos[i * 3 + 1] = 2 + Math.random() * 26;
-        sPos[i * 3 + 2] = -10 - Math.random() * 28;
+        sPos[i * 3] = (Math.random() - 0.5) * 75;
+        sPos[i * 3 + 1] = 2 + Math.random() * 32;
+        sPos[i * 3 + 2] = -12 - Math.random() * 36;
       }
-      starGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
-      const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xf8fafc, size: 0.18, transparent: true, opacity: 0.9 }));
+      sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+      const stars = new THREE.Points(sGeo, new THREE.PointsMaterial({ map: texBokeh, color: 0xf8fafc, size: 0.28, transparent: true, opacity: 0.9, depthWrite: false }));
       g.add(stars);
 
-      // Firework pool
-      function spawnFirework() {
-        const count = 48;
+      spawnFireworkFn = (xOverride) => {
+        const count = 64;
         const geo = new THREE.BufferGeometry();
         const pos = new Float32Array(count * 3);
         const vel = [];
-        const cx = (Math.random() - 0.5) * 14;
-        const cy = 5 + Math.random() * 6.5;
-        const cz = -9 - Math.random() * 8;
-        const palette = [0xfde68a, 0xfda4af, 0x93c5fd, 0xffffff, 0xfb923c];
-        const col = palette[Math.floor(Math.random() * palette.length)];
+        const cx = xOverride !== undefined ? xOverride : (Math.random() - 0.5) * 16;
+        const cy = 5.5 + Math.random() * 6.5;
+        const cz = -10 - Math.random() * 8;
+        const colors = [0xfde68a, 0xfda4af, 0x93c5fd, 0xffffff, 0xfb923c];
+        const col = colors[Math.floor(Math.random() * colors.length)];
         for (let i = 0; i < count; i++) {
           pos[i * 3] = cx; pos[i * 3 + 1] = cy; pos[i * 3 + 2] = cz;
           const theta = Math.random() * Math.PI * 2;
           const phi = Math.acos(2 * Math.random() - 1);
-          const sp = 0.06 + Math.random() * 0.12;
+          const sp = 0.06 + Math.random() * 0.14;
           vel.push(new THREE.Vector3(Math.sin(phi) * Math.cos(theta) * sp, Math.sin(phi) * Math.sin(theta) * sp, Math.cos(phi) * sp));
         }
         geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        const mat = new THREE.PointsMaterial({ color: col, size: 0.24, transparent: true, opacity: 1 });
+        const mat = new THREE.PointsMaterial({ map: texBokeh, color: col, size: 0.42, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending });
         const pts = new THREE.Points(geo, mat);
         g.add(pts);
-        fireworkBursts.push({ pts, vel, life: 1.0 });
-        playChime(280 + Math.random() * 220, 0.22, 0.02);
-      }
+        fireworks.push({ pts, vel, life: 1.0 });
+        audio.playFireworkBurst();
+      };
 
       let lastBurst = 0;
-      registerScene('finale', g, (t) => {
-        if (t - lastBurst > 1.15) {
-          spawnFirework();
+      registerScene('ch9', g, (t) => {
+        if (t - lastBurst > 1.25) {
+          spawnFireworkFn();
           lastBurst = t;
         }
-        for (let i = fireworkBursts.length - 1; i >= 0; i--) {
-          const fw = fireworkBursts[i];
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+          const fw = fireworks[i];
           const arr = fw.pts.geometry.attributes.position.array;
           for (let j = 0; j < fw.vel.length; j++) {
             arr[j * 3] += fw.vel[j].x;
             arr[j * 3 + 1] += fw.vel[j].y;
             arr[j * 3 + 2] += fw.vel[j].z;
             fw.vel[j].y -= 0.0022;
+            fw.vel[j].multiplyScalar(0.985);
           }
           fw.pts.geometry.attributes.position.needsUpdate = true;
-          fw.life -= 0.012;
+          fw.life -= 0.011;
           fw.pts.material.opacity = Math.max(0, fw.life);
           if (fw.life <= 0) {
             g.remove(fw.pts);
             fw.pts.geometry.dispose();
             fw.pts.material.dispose();
-            fireworkBursts.splice(i, 1);
+            fireworks.splice(i, 1);
           }
         }
       });
     })();
 
     // =========================================================================
-    // 7. STATE, UI CONTROLS, TYPING ENGINE & TOUCH DRAG-TO-ORBIT
+    // 6. AUTO-FLOWING 9-CHAPTER STORY SCRIPT & 4 TACTILE INTERACTIVE MOMENTS
     // =========================================================================
-    let currentChapterIdx = 0;
-    let currentLineIdx = 0;
-    let typingTimer = null;
-    let isTyping = false;
-    let fullText = '';
-    let pingInterval = null;
+    const CHAPTERS = [
+      {
+        id: 'ch1', title: 'Orientation', date: 'March 2024', mood: 'office',
+        bg: 0xe6edf5, fog: 0.018, amb: 0.65, dir: 1.0,
+        camStart: [1.5, 5.6, 11.4], camEnd: [-0.8, 4.6, 9.6], look: [0, 1.3, -0.5],
+        beats: [
+          { text: 'March 2024. Orientation day inside a big sunlit conference room—14 new joiners, fresh notebooks, and zero clue what lay ahead.', dur: 5400 },
+          { text: 'Sitting diagonal across the table from each other—neither of us knowing we would land on the same team, let alone become each other’s whole world.', dur: 5800 }
+        ]
+      },
+      {
+        id: 'ch2', title: 'Same Team, Same Floor', date: 'April 2024', mood: 'office',
+        bg: 0xe8eef4, fog: 0.02, amb: 0.65, dir: 0.95,
+        camStart: [4.8, 3.9, 8.2], camEnd: [0.4, 2.7, 6.2], look: [0, 1.2, -0.3],
+        beats: [
+          { text: 'Same team. Same work. It began as casual floor chit-chat and team banter across nearby desks.', dur: 4800 },
+          { speaker: 'Charan', text: 'Slowly, the group conversations narrowed down until all I looked forward to was talking directly to you.', dur: 5200 }
+        ]
+      },
+      {
+        id: 'ch3', title: 'Tower-Cliff Courtyard', date: 'Mid 2024', mood: 'office',
+        bg: 0xdbeafe, fog: 0.015, amb: 0.72, dir: 1.1,
+        camStart: [1.2, 4.6, 15.2], camEnd: [-0.6, 2.6, 9.8], look: [0, 2.8, -3.5],
+        beats: [
+          { text: 'Tower-Cliff, Madhapur. Twin glass-banded towers, white blossoms, and the wide paved walkway.', dur: 4800 },
+          { speaker: 'Charan', text: 'I broke the ice—asking you out for breaks, lunches, and dinners. Somewhere between those courtyard walks, we stopped being just colleagues.', dur: 6000 }
+        ]
+      },
+      {
+        id: 'ch4', title: 'The Midnight Bus', date: 'Sep 2024 · 12–3 AM', mood: 'bus',
+        bg: 0x040711, fog: 0.032, amb: 0.16, dir: 0.08,
+        camStart: [1.3, 1.65, 1.45], camEnd: [1.15, 1.55, 0.95], look: [-0.1, 1.25, -1.35],
+        beats: [
+          { text: 'Diwali holidays. The first time we were pulled apart. Pitch dark inside a night bus—only my phone screen lighting my face.', dur: 5400, clock: '12:00 AM' },
+          { speaker: 'Chat', text: 'Charan: "I really miss you. This quiet ride feels way too long without our usual breaks."', dur: 5000, clock: '12:55 AM', interactive: 'busPhone' },
+          { speaker: 'Chat', text: 'Poornima: "At home everything is so strict… caste, expectations. I am scared—what if it doesn’t work?"', dur: 5600, clock: '1:50 AM' },
+          { text: 'Both of us crying silently in the dark from 12 to 3 AM—confessing how much we missed each other without even saying the word "love" yet.', dur: 6000, clock: '3:00 AM' }
+        ]
+      },
+      {
+        id: 'ch5', title: 'Holding Hands', date: 'Post-Diwali 2024', mood: 'golden',
+        bg: 0xfde2c4, fog: 0.016, amb: 0.72, dir: 1.15,
+        camStart: [0.4, 2.5, 9.2], camEnd: [0, 2.0, 6.4], look: [0, 1.35, 1.2],
+        beats: [
+          { text: 'Returning from Diwali, we knew we could not live without each other. Same lunches, dinners, and golden courtyard walks—now closer than ever.', dur: 5600 },
+          { speaker: 'Charan', text: 'And quietly, right here, we started holding hands.', dur: 4400, interactive: 'holdHand' }
+        ]
+      },
+      {
+        id: 'ch6', title: 'The Curved Bench Lane', date: 'December 2024', mood: 'golden',
+        bg: 0xfde8d0, fog: 0.016, amb: 0.72, dir: 1.05,
+        camStart: [5.6, 3.2, 9.4], camEnd: [1.8, 2.2, 6.2], look: [0, 1.15, 0],
+        beats: [
+          { text: 'The curved interlock-paver lane behind Tower-Cliff. Metal railings, coral flowers, parked bikes, and our benches.', dur: 5000 },
+          { speaker: 'Charan', text: 'During one ordinary office break in December 2024, I casually slipped "love you" into a random sentence—not even a proper proposal.', dur: 5800 },
+          { speaker: 'Poornima', text: '"Nobody tells I love you in this stupid way :D"', dur: 5000 }
+        ]
+      },
+      {
+        id: 'ch7', title: 'Back at the Desks', date: 'The Next Day', mood: 'office',
+        bg: 0xf3ebe2, fog: 0.018, amb: 0.72, dir: 0.95,
+        camStart: [0.8, 3.1, 7.6], camEnd: [-0.4, 2.6, 6.4], look: [0, 1.3, -0.3],
+        beats: [
+          { text: 'We walked back to our desks pretending to look busy at our laptops.', dur: 4200 },
+          { speaker: 'Charan', text: 'The whole next day, barely any work happened—we just kept sending each other "I love you" across the floor.', dur: 5400, interactive: 'loveWave' }
+        ]
+      },
+      {
+        id: 'ch8', title: 'The Steel Stairwell', date: '2025 – 2026', mood: 'finale',
+        bg: 0x172038, fog: 0.02, amb: 0.45, dir: 0.55,
+        camStart: [5.4, 3.2, 11.4], camEnd: [3.2, 11.4, 6.2], look: [0, 8.8, -0.5],
+        beats: [
+          { text: 'The tall exterior cross-braced steel stairwell. We had plenty of fights, hard talks, and misunderstandings back on those curved benches.', dur: 5800 },
+          { text: 'Through every heavy day, you stayed patient, grounded, and firm—climbing with me up to the quiet top landing where every hug made it all okay.', dur: 6200 }
+        ]
+      },
+      {
+        id: 'ch9', title: '2027 Finale', date: 'New Year 2027', mood: 'finale',
+        bg: 0x060b18, fog: 0.014, amb: 0.36, dir: 0.35,
+        camStart: [0.8, 2.4, 7.2], camEnd: [0, 3.2, 10.6], look: [0, 2.6, -2.5],
+        beats: [
+          { text: 'Last year I typed you a small note. This year—even while you are away on vacation—I wanted to build you our world.', dur: 5600 },
+          { speaker: 'Charan', text: 'Happy New Year 2027, Poornima. Tap anywhere in the sky to launch fireworks—and here is my letter for you.', dur: 4600, openLetterAtEnd: true }
+        ]
+      }
+    ];
 
-    // Gentle camera orbit offsets from touch/mouse drag
-    let dragActive = false;
-    let lastX = 0, lastY = 0;
-    let orbitYaw = 0, orbitPitch = 0;
-    const targetCamPos = new THREE.Vector3();
-    const targetCamLook = new THREE.Vector3();
+    // =========================================================================
+    // 7. STORY ENGINE, INTERACTIVE GESTURES & HUD CONTROLS
+    // =========================================================================
+    let chIdx = 0, beatIdx = 0;
+    let isPlaying = true;
+    let isPausedForInteraction = false;
+    let voiceEnabled = false;
+    let beatTimer = null;
+    let sceneElapsed = 0;
+    let pingTimer = null;
+
+    // Camera targets + subtle thumb parallax
+    const camPosStart = new THREE.Vector3();
+    const camPosEnd = new THREE.Vector3();
+    const camLookTarget = new THREE.Vector3();
     const currentLook = new THREE.Vector3();
+    let parallaxX = 0, parallaxY = 0;
+    let dragging = false, lastPX = 0, lastPY = 0;
 
     canvas.addEventListener('pointerdown', (e) => {
-      dragActive = true; lastX = e.clientX; lastY = e.clientY;
+      dragging = true; lastPX = e.clientX; lastPY = e.clientY;
+      // Chapter 9 Interactive Moment (d): Tap sky for extra 3D fireworks
+      if (CHAPTERS[chIdx].id === 'ch9' && spawnFireworkFn) {
+        const nx = ((e.clientX / window.innerWidth) - 0.5) * 16;
+        spawnFireworkFn(nx);
+      }
     });
     window.addEventListener('pointermove', (e) => {
-      if (!dragActive) return;
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
-      lastX = e.clientX; lastY = e.clientY;
-      orbitYaw = Math.max(-0.9, Math.min(0.9, orbitYaw - dx * 0.005));
-      orbitPitch = Math.max(-0.35, Math.min(0.45, orbitPitch + dy * 0.004));
+      if (!dragging) return;
+      parallaxX = Math.max(-1.6, Math.min(1.6, parallaxX - (e.clientX - lastPX) * 0.008));
+      parallaxY = Math.max(-0.8, Math.min(0.8, parallaxY + (e.clientY - lastPY) * 0.006));
+      lastPX = e.clientX; lastPY = e.clientY;
     });
-    window.addEventListener('pointerup', () => { dragActive = false; });
+    window.addEventListener('pointerup', () => { dragging = false; });
 
-    // UI refs
-    const topPill = document.getElementById('top-pill');
-    const progressBar = document.getElementById('progress-bar');
-    const soundBtn = document.getElementById('sound-btn');
-    const menuBtn = document.getElementById('menu-btn');
-    const dialogueCard = document.getElementById('dialogue-card');
-    const sceneSubtitle = document.getElementById('scene-subtitle');
-    const speakerBadge = document.getElementById('speaker-badge');
-    const lineCounter = document.getElementById('line-counter');
-    const dialogueText = document.getElementById('dialogue-text');
-    const choiceRow = document.getElementById('choice-row');
-    const prevBtn = document.getElementById('prev-btn');
-    const nextBtn = document.getElementById('next-btn');
+    // UI Elements
+    const veil = document.getElementById('transition-veil');
+    const captionCard = document.getElementById('caption-card');
+    const speakerTag = document.getElementById('speaker-tag');
+    const captionText = document.getElementById('caption-text');
+    const chapterDate = document.getElementById('chapter-date');
+    const chapterTitle = document.getElementById('chapter-title');
     const busClock = document.getElementById('bus-clock');
+    const skyHint = document.getElementById('sky-hint');
+    const interactivePrompt = document.getElementById('interactive-prompt');
+    const interactiveBtn = document.getElementById('interactive-btn');
+    const interactiveBtnLabel = document.getElementById('interactive-btn-label');
+    const holdRingSvg = document.getElementById('hold-ring-svg');
+    const holdRingProgress = document.getElementById('hold-ring-progress');
+    const timelineDots = document.getElementById('timeline-dots');
     const letterModal = document.getElementById('letter-modal');
-    const reopenLetterBtn = document.getElementById('reopen-letter-btn');
+    const showLetterBtn = document.getElementById('show-letter-btn');
     const pingLayer = document.getElementById('ping-layer');
 
-    // Build progress dots & chapter menu
-    STORY_CHAPTERS.forEach((ch, idx) => {
-      const dot = document.createElement('button');
-      dot.className = 'w-2 h-2 rounded-full transition-all duration-300 bg-current opacity-25';
-      dot.title = ch.title;
-      dot.addEventListener('click', () => loadChapter(idx));
-      progressBar.appendChild(dot);
-
-      const item = document.createElement('button');
-      item.className = 'w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-slate-500/10 flex items-center justify-between transition';
-      item.innerHTML = `<div><div class="text-sm font-semibold">${idx + 1}. ${ch.title}</div><div class="text-[11px] opacity-60">${ch.date}</div></div><span class="text-xs opacity-40">→</span>`;
-      item.addEventListener('click', () => {
-        document.getElementById('chapter-drawer').classList.add('hidden');
-        loadChapter(idx);
-      });
-      document.getElementById('chapter-list').appendChild(item);
+    // Build 9 Timeline Dots
+    CHAPTERS.forEach((ch, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'w-2 h-2 rounded-full bg-white/30 transition-all duration-300 hover:bg-white/70';
+      btn.title = `${idx + 1}. ${ch.title}`;
+      btn.addEventListener('click', () => jumpToChapter(idx));
+      timelineDots.appendChild(btn);
     });
 
-    function applyMood(isDark, chapterId) {
-      const surfaces = [topPill, progressBar, soundBtn, menuBtn, dialogueCard];
-      surfaces.forEach((el) => {
-        el.classList.toggle('ui-dark', isDark);
-        el.classList.toggle('ui-light', !isDark);
-      });
-      if (chapterId === 'bus_night') {
-        scene.background.set(0x050914);
-        scene.fog.color.set(0x050914);
-        ambientLight.intensity = 0.22; dirLight.intensity = 0.15; hemiLight.intensity = 0.1;
-      } else if (chapterId === 'finale') {
-        scene.background.set(0x091124);
-        scene.fog.color.set(0x091124);
-        ambientLight.intensity = 0.38; dirLight.intensity = 0.35; hemiLight.intensity = 0.28;
-      } else if (chapterId === 'stairwell') {
-        scene.background.set(0x1e293b);
-        scene.fog.color.set(0x1e293b);
-        ambientLight.intensity = 0.45; dirLight.intensity = 0.6; hemiLight.intensity = 0.35;
-      } else if (chapterId === 'return_walk' || chapterId === 'bench_curve') {
-        scene.background.set(0xfde8d0);
-        scene.fog.color.set(0xfde8d0);
-        ambientLight.intensity = 0.72; dirLight.intensity = 0.95; dirLight.color.set(0xffedd5); hemiLight.intensity = 0.55;
-      } else {
-        scene.background.set(0xeef2f7);
-        scene.fog.color.set(0xeef2f7);
-        ambientLight.intensity = 0.7; dirLight.intensity = 0.9; dirLight.color.set(0xfff7ed); hemiLight.intensity = 0.55;
+    function speakLine(text) {
+      if (!voiceEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.92; u.pitch = 1.0;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function spawnLovePingBurst(count = 5) {
+      const phrases = ['I love you ❤️', 'I love you too', 'Still pretending to work?', 'Love you always ✨', 'I love you'];
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const el = document.createElement('div');
+          el.className = 'love-ping glass-dark rounded-full px-4 py-1.5 text-xs font-semibold text-rose-200 border border-rose-300/30';
+          el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+          el.style.left = `${22 + Math.random() * 56}%`;
+          el.style.top = `${38 + Math.random() * 20}%`;
+          pingLayer.appendChild(el);
+          audio.playPingChime();
+          setTimeout(() => el.remove(), 3500);
+        }, i * 320);
       }
     }
 
-    function startDeskPings() {
-      stopDeskPings();
-      const msgs = ['I love you ❤️', 'I love you too', 'Stop working?', 'Never 😊', 'Love you always'];
-      let i = 0;
-      pingInterval = setInterval(() => {
-        const el = document.createElement('div');
-        el.className = 'floating-ping ui-surface ui-light rounded-full px-3.5 py-1.5 text-xs font-semibold text-rose-600 shadow-md';
-        el.textContent = msgs[i % msgs.length];
-        el.style.left = `${28 + (i % 2) * 44}%`;
-        el.style.top = `${42 + Math.random() * 14}%`;
-        pingLayer.appendChild(el);
-        setTimeout(() => el.remove(), 3300);
-        i++;
-      }, 1500);
-    }
-    function stopDeskPings() {
-      if (pingInterval) { clearInterval(pingInterval); pingInterval = null; }
+    function jumpToChapter(idx) {
+      clearTimeout(beatTimer);
+      clearInterval(pingTimer);
       pingLayer.innerHTML = '';
-    }
-
-    function loadChapter(idx) {
-      currentChapterIdx = idx;
-      currentLineIdx = 0;
-      orbitYaw = 0; orbitPitch = 0;
+      isPausedForInteraction = false;
+      interactivePrompt.classList.add('hidden');
       letterModal.classList.add('hidden');
-      reopenLetterBtn.classList.add('hidden');
-      document.getElementById('dialogue-wrap').classList.remove('hidden');
+      showLetterBtn.classList.add('hidden');
 
-      const ch = STORY_CHAPTERS[idx];
-      Object.keys(sceneGroups).forEach((k) => { sceneGroups[k].visible = (k === ch.id); });
-      applyMood(ch.dark, ch.id);
+      veil.style.opacity = '1';
+      setTimeout(() => {
+        chIdx = idx;
+        beatIdx = 0;
+        sceneElapsed = 0;
+        parallaxX = 0; parallaxY = 0;
 
-      targetCamPos.set(...ch.camPos);
-      targetCamLook.set(...ch.camLook);
-      sceneSubtitle.textContent = `${idx + 1}/9 · ${ch.title}`;
+        const ch = CHAPTERS[chIdx];
+        Object.keys(sceneGroups).forEach((k) => { sceneGroups[k].visible = (k === ch.id); });
 
-      Array.from(progressBar.children).forEach((dot, dIdx) => {
-        dot.classList.toggle('bg-rose-500', dIdx === idx);
-        dot.classList.toggle('opacity-100', dIdx === idx);
-        dot.classList.toggle('w-5', dIdx === idx);
-        dot.classList.toggle('w-2', dIdx !== idx);
-        dot.classList.toggle('opacity-30', dIdx !== idx);
-      });
+        // Scene Lighting & Fog
+        scene.background.setHex(ch.bg);
+        scene.fog.color.setHex(ch.bg);
+        scene.fog.density = ch.fog;
+        ambientLight.intensity = ch.amb;
+        dirLight.intensity = ch.dir;
+        dirLight.color.setHex(ch.mood === 'golden' ? 0xffdfb8 : 0xfff5eb);
 
-      busClock.classList.toggle('hidden', ch.id !== 'bus_night');
-      if (ch.id === 'desk_pings') startDeskPings(); else stopDeskPings();
+        camPosStart.set(...ch.camStart);
+        camPosEnd.set(...ch.camEnd);
+        camLookTarget.set(...ch.look);
+        camera.position.copy(camPosStart);
+        currentLook.copy(camLookTarget);
 
-      playChime(392 + idx * 35, 0.22, 0.035);
-      showLine(0);
-    }
+        chapterDate.textContent = ch.date;
+        chapterTitle.textContent = ch.title;
+        busClock.classList.toggle('hidden', ch.id !== 'ch4');
+        skyHint.classList.toggle('hidden', ch.id !== 'ch9');
 
-    function showLine(lIdx) {
-      const ch = STORY_CHAPTERS[currentChapterIdx];
-      currentLineIdx = lIdx;
-      const line = ch.lines[lIdx];
+        Array.from(timelineDots.children).forEach((dot, dIdx) => {
+          dot.classList.toggle('w-5', dIdx === chIdx);
+          dot.classList.toggle('w-2', dIdx !== chIdx);
+          dot.classList.toggle('bg-rose-300', dIdx === chIdx);
+          dot.classList.toggle('bg-white/30', dIdx !== chIdx);
+        });
 
-      speakerBadge.textContent = line.speaker;
-      lineCounter.textContent = `${lIdx + 1} / ${ch.lines.length}`;
-      choiceRow.innerHTML = '';
-      choiceRow.classList.add('hidden');
-
-      // Dynamic bus clock progression
-      if (ch.id === 'bus_night') {
-        const times = ['12:00 AM', '12:45 AM', '1:30 AM', '2:15 AM', '3:00 AM'];
-        busClock.textContent = times[Math.min(lIdx, times.length - 1)];
-      }
-      // Gentle stairwell climb camera lift
-      if (ch.id === 'stairwell') {
-        targetCamPos.y = 3.2 + lIdx * 1.4;
-        targetCamLook.y = 2.2 + lIdx * 1.3;
-      }
-
-      typeText(line.text, () => {
-        if (line.choices) {
-          choiceRow.classList.remove('hidden');
-          line.choices.forEach((choice) => {
-            const btn = document.createElement('button');
-            btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500 text-white hover:bg-rose-600 active:scale-95 transition';
-            btn.textContent = choice.label;
-            btn.addEventListener('click', (e) => {
-              e.stopPropagation();
-              playChime(587.33, 0.2, 0.04);
-              if (choice.action === 'openLetter') {
-                openLetter();
-              } else if (choice.reply) {
-                choiceRow.classList.add('hidden');
-                typeText(choice.reply);
-              }
-            });
-            choiceRow.appendChild(btn);
-          });
+        audio.setMood(ch.mood);
+        if (ch.id === 'ch5' && sceneRefs.ch5) sceneRefs.ch5.holdProgress = 0;
+        if (ch.id === 'ch7') {
+          pingTimer = setInterval(() => spawnLovePingBurst(1), 2200);
         }
-      });
 
-      prevBtn.disabled = (currentChapterIdx === 0 && currentLineIdx === 0);
-      nextBtn.textContent = (currentChapterIdx === STORY_CHAPTERS.length - 1 && currentLineIdx === ch.lines.length - 1)
-        ? 'Open Letter' : 'Next →';
+        veil.style.opacity = '0';
+        playBeat(0);
+      }, 420);
     }
 
-    function typeText(text, onDone) {
-      if (typingTimer) clearInterval(typingTimer);
-      fullText = text;
-      dialogueText.textContent = '';
-      isTyping = true;
-      let i = 0;
-      typingTimer = setInterval(() => {
-        dialogueText.textContent += text[i];
-        i++;
-        if (i >= text.length) {
-          clearInterval(typingTimer);
-          isTyping = false;
-          if (onDone) onDone();
-        }
-      }, 18);
-    }
-
-    function openLetter() {
-      letterModal.classList.remove('hidden');
-      document.getElementById('dialogue-wrap').classList.add('hidden');
-    }
-
-    function goNext() {
-      if (isTyping) {
-        clearInterval(typingTimer);
-        dialogueText.textContent = fullText;
-        isTyping = false;
+    function playBeat(bIdx) {
+      clearTimeout(beatTimer);
+      beatIdx = bIdx;
+      const ch = CHAPTERS[chIdx];
+      const beat = ch.beats[bIdx];
+      if (!beat) {
+        if (chIdx < CHAPTERS.length - 1) jumpToChapter(chIdx + 1);
         return;
       }
-      const ch = STORY_CHAPTERS[currentChapterIdx];
-      if (currentLineIdx < ch.lines.length - 1) {
-        playChime(523.25, 0.14, 0.03);
-        showLine(currentLineIdx + 1);
-      } else if (currentChapterIdx < STORY_CHAPTERS.length - 1) {
-        loadChapter(currentChapterIdx + 1);
+
+      if (beat.clock) busClock.textContent = beat.clock;
+
+      // Smooth caption transition
+      captionCard.classList.remove('caption-visible');
+      captionCard.classList.add('caption-hidden');
+      setTimeout(() => {
+        if (beat.speaker) {
+          speakerTag.textContent = beat.speaker;
+          speakerTag.classList.remove('hidden');
+        } else {
+          speakerTag.classList.add('hidden');
+        }
+        captionText.textContent = beat.text;
+        captionCard.classList.remove('caption-hidden');
+        captionCard.classList.add('caption-visible');
+        speakLine(beat.text);
+      }, 220);
+
+      // Handle the 3 mid-story tactile interactive moments
+      if (beat.interactive) {
+        setupInteractiveMoment(beat.interactive, beat.dur);
+        return;
+      }
+
+      scheduleNextBeat(beat.dur, beat.openLetterAtEnd);
+    }
+
+    function scheduleNextBeat(dur, openLetterAtEnd = false) {
+      clearTimeout(beatTimer);
+      if (!isPlaying) return;
+      beatTimer = setTimeout(() => {
+        if (openLetterAtEnd) {
+          letterModal.classList.remove('hidden');
+          return;
+        }
+        playBeat(beatIdx + 1);
+      }, dur);
+    }
+
+    function setupInteractiveMoment(type, resumeDur) {
+      isPausedForInteraction = true;
+      interactivePrompt.classList.remove('hidden');
+      holdRingSvg.classList.add('hidden');
+
+      // Clean old listeners by cloning button
+      const newBtn = interactiveBtn.cloneNode(true);
+      interactiveBtn.parentNode.replaceChild(newBtn, interactiveBtn);
+      const btn = document.getElementById('interactive-btn');
+      const label = document.getElementById('interactive-btn-label');
+      const ringSvg = document.getElementById('hold-ring-svg');
+      const ringProg = document.getElementById('hold-ring-progress');
+
+      if (type === 'busPhone') {
+        label.textContent = 'Tap glowing phone to read midnight chat';
+        btn.addEventListener('click', () => {
+          audio.playPhoneTick();
+          isPausedForInteraction = false;
+          interactivePrompt.classList.add('hidden');
+          playBeat(beatIdx + 1);
+        });
+      } else if (type === 'holdHand') {
+        label.textContent = 'Press & hold — Hold my hand';
+        ringSvg.classList.remove('hidden');
+        let holding = false;
+        let holdVal = 0;
+        let rafId = null;
+
+        const stepHold = () => {
+          if (!holding) return;
+          holdVal = Math.min(1, holdVal + 0.024);
+          if (sceneRefs.ch5) sceneRefs.ch5.holdProgress = holdVal;
+          ringProg.style.strokeDashoffset = (94.2 * (1 - holdVal)).toFixed(1);
+          if (holdVal >= 1) {
+            holding = false;
+            audio.playPingChime();
+            isPausedForInteraction = false;
+            interactivePrompt.classList.add('hidden');
+            scheduleNextBeat(2200);
+          } else {
+            rafId = requestAnimationFrame(stepHold);
+          }
+        };
+
+        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); holding = true; stepHold(); });
+        const stopHold = () => { holding = false; cancelAnimationFrame(rafId); };
+        btn.addEventListener('pointerup', stopHold);
+        btn.addEventListener('pointerleave', stopHold);
+      } else if (type === 'loveWave') {
+        label.textContent = 'Tap to send "I love you" across the floor';
+        btn.addEventListener('click', () => {
+          spawnLovePingBurst(6);
+          isPausedForInteraction = false;
+          interactivePrompt.classList.add('hidden');
+          scheduleNextBeat(3400);
+        });
+      }
+    }
+
+    // Begin Story Button
+    document.getElementById('begin-btn').addEventListener('click', () => {
+      audio.init();
+      const ts = document.getElementById('title-screen');
+      ts.style.opacity = '0';
+      setTimeout(() => { ts.classList.add('hidden'); }, 950);
+      document.getElementById('top-hud').style.opacity = '1';
+      document.getElementById('story-overlay').style.opacity = '1';
+      document.getElementById('bottom-hud').style.opacity = '1';
+      jumpToChapter(0);
+    });
+
+    // Play / Pause Toggle
+    document.getElementById('play-pause-btn').addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      document.getElementById('icon-pause').classList.toggle('hidden', !isPlaying);
+      document.getElementById('icon-play').classList.toggle('hidden', isPlaying);
+      if (isPlaying && !isPausedForInteraction) {
+        const beat = CHAPTERS[chIdx].beats[beatIdx];
+        scheduleNextBeat(2600, beat && beat.openLetterAtEnd);
       } else {
-        openLetter();
+        clearTimeout(beatTimer);
       }
-    }
-
-    function goPrev() {
-      if (currentLineIdx > 0) {
-        showLine(currentLineIdx - 1);
-      } else if (currentChapterIdx > 0) {
-        loadChapter(currentChapterIdx - 1);
-      }
-    }
-
-    nextBtn.addEventListener('click', (e) => { e.stopPropagation(); goNext(); });
-    prevBtn.addEventListener('click', (e) => { e.stopPropagation(); goPrev(); });
-    dialogueCard.addEventListener('click', goNext);
-
-    soundBtn.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      if (soundEnabled) { ensureAudio(); playChime(659.25, 0.18, 0.04); }
-      document.getElementById('sound-off-icon').classList.toggle('hidden', soundEnabled);
-      document.getElementById('sound-on-icon').classList.toggle('hidden', !soundEnabled);
     });
 
-    menuBtn.addEventListener('click', () => document.getElementById('chapter-drawer').classList.remove('hidden'));
-    document.getElementById('close-menu-btn').addEventListener('click', () => document.getElementById('chapter-drawer').classList.add('hidden'));
+    // Audio Toggle
+    document.getElementById('audio-btn').addEventListener('click', () => {
+      const nextState = !audio.enabled;
+      audio.setEnabled(nextState);
+      document.getElementById('icon-audio-on').classList.toggle('hidden', !nextState);
+      document.getElementById('icon-audio-off').classList.toggle('hidden', nextState);
+    });
 
-    document.getElementById('watch-fireworks-btn').addEventListener('click', () => {
+    // Optional Voice Narration Toggle (Off by default)
+    document.getElementById('voice-btn').addEventListener('click', () => {
+      voiceEnabled = !voiceEnabled;
+      const vb = document.getElementById('voice-btn');
+      vb.classList.toggle('text-rose-300', voiceEnabled);
+      vb.classList.toggle('text-slate-300', !voiceEnabled);
+      if (!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+
+    // Letter Modal Controls
+    document.getElementById('hide-letter-btn').addEventListener('click', () => {
       letterModal.classList.add('hidden');
-      reopenLetterBtn.classList.remove('hidden');
+      showLetterBtn.classList.remove('hidden');
     });
-    reopenLetterBtn.addEventListener('click', openLetter);
-    document.getElementById('replay-btn').addEventListener('click', () => loadChapter(0));
+    showLetterBtn.addEventListener('click', () => {
+      showLetterBtn.classList.add('hidden');
+      letterModal.classList.remove('hidden');
+    });
+    document.getElementById('replay-story-btn').addEventListener('click', () => {
+      isPlaying = true;
+      document.getElementById('icon-pause').classList.remove('hidden');
+      document.getElementById('icon-play').classList.add('hidden');
+      jumpToChapter(0);
+    });
 
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
@@ -1222,31 +1644,32 @@
     });
 
     // =========================================================================
-    // 8. ANIMATION LOOP
+    // 8. MAIN 60FPS ANIMATION LOOP
     // =========================================================================
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.getElapsedTime();
+      sceneElapsed += dt;
 
-      // Smooth damped camera transition + drag-to-orbit offset
-      const desired = new THREE.Vector3(
-        targetCamPos.x + Math.sin(orbitYaw) * 4.5,
-        targetCamPos.y + orbitPitch * 3.0,
-        targetCamPos.z + (Math.cos(orbitYaw) - 1) * 3.5
-      );
-      camera.position.lerp(desired, 0.06);
-      currentLook.lerp(targetCamLook, 0.07);
+      // Smooth cinematic camera glide along chapter trajectory + subtle thumb parallax
+      const glideT = Math.min(1, sceneElapsed / 14);
+      const desiredPos = new THREE.Vector3().lerpVectors(camPosStart, camPosEnd, glideT);
+      desiredPos.x += parallaxX;
+      desiredPos.y += parallaxY;
+
+      camera.position.lerp(desiredPos, 0.045);
+      currentLook.lerp(camLookTarget, 0.05);
       camera.lookAt(currentLook);
 
-      const activeId = STORY_CHAPTERS[currentChapterIdx].id;
-      if (animators[activeId]) animators[activeId](t);
+      const activeId = CHAPTERS[chIdx].id;
+      if (sceneAnimators[activeId]) sceneAnimators[activeId](t);
 
       renderer.render(scene, camera);
     }
 
     window.onload = function () {
-      loadChapter(0);
       animate();
     };
   </script>
