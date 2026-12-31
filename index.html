@@ -597,12 +597,15 @@
       <div id="scrubTrack" title="Seek timeline">
         <div id="scrubBg"><div id="scrubFill"></div><span id="scrubThumb"></span></div>
       </div>
-      <span id="timeLabel">0:00 / 2:20</span>
+      <span id="timeLabel">0:00 / 2:30</span>
       <button id="muteBtn" class="pbtn" type="button" aria-label="Mute or Unmute">♪ On</button>
       <button id="fsBtn" class="pbtn" type="button" aria-label="Toggle Fullscreen" title="Fullscreen">⛶</button>
     </div>
   </footer>
 </div>
+
+<!-- BACKGROUND SONG: Upload your MP3 as "song.mp3" in the same GitHub repo folder -->
+<audio id="bgSong" src="song.mp3" preload="auto" playsinline></audio>
 
 <script>
 (function () {
@@ -610,14 +613,12 @@
 
   var VW = 1280, VH = 720;
   var INK = "#28211c";
-  var PAPER = "#faf4e8";
-
   var canvas = document.getElementById("filmCanvas");
   var ctx = canvas.getContext("2d");
   var peekCanvas = document.getElementById("peekOtterCanvas");
-  var pctx = peekCanvas.getContext("2d");
+  var pctx = peekCanvas ? peekCanvas.getContext("2d") : null;
   var kissCanvas = document.getElementById("kissOtterCanvas");
-  var kctx = kissCanvas.getContext("2d");
+  var kctx = kissCanvas ? kissCanvas.getContext("2d") : null;
 
   var titleOverlay = document.getElementById("titleOverlay");
   var playBtn = document.getElementById("playBtn");
@@ -626,7 +627,6 @@
   var replayOtterBtn = document.getElementById("replayOtterBtn");
   var replayBtn = document.getElementById("replayBtn");
   var readLetterFab = document.getElementById("readLetterFab");
-
   var chBadge = document.getElementById("chBadge");
   var subtitleText = document.getElementById("subtitleText");
   var beatFill = document.getElementById("beatFill");
@@ -639,38 +639,11 @@
   var muteBtn = document.getElementById("muteBtn");
   var fsBtn = document.getElementById("fsBtn");
   var cinemaShell = document.getElementById("cinema-shell");
+  var bgSong = document.getElementById("bgSong");
 
-  // High-DPI setup (capped at 2)
-  function setupDPR() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(VW * dpr);
-    canvas.height = Math.floor(VH * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  setupDPR();
-
-  var kissW = 800, kissH = 500;
-  function resizeKissCanvas() {
-    try {
-      var rect = letterOverlay.getBoundingClientRect();
-      if (rect.width < 10 || rect.height < 10) return;
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      kissW = rect.width;
-      kissH = rect.height;
-      kissCanvas.width = Math.floor(kissW * dpr);
-      kissCanvas.height = Math.floor(kissH * dpr);
-      kctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    } catch (e) {}
-  }
-  window.addEventListener("resize", resizeKissCanvas);
-  window.addEventListener("orientationchange", function () {
-    setTimeout(function () {
-      setupDPR();
-      resizeKissCanvas();
-    }, 150);
-  });
-
-  // Playback & animation state (declared early so all renderers can read wallTime safely)
+  // =========================================================================
+  // 1. GLOBAL FILM STATE (Declared early so all renderers can read safely)
+  // =========================================================================
   var state = {
     started: false,
     playing: false,
@@ -678,200 +651,121 @@
     wallTime: 0,
     lastBeatIdx: -1,
     letterShown: false,
-    letterDismissed: false
+    letterDismissed: false,
+    boilFrame: 0
   };
 
-  // =========================================================================
-  // 1. STORY CHAPTERS & TIMELINE (EXACT 9 CHAPTERS)
-  // =========================================================================
-  var CHAPTERS = [
-    {
-      badge: "Chapter 01 · March 2024",
-      mood: "office",
-      beats: [
-        { dur: 6.8, text: "March 2024. A sunlit conference room filled with new joiners, notebooks open and futures unspoken." },
-        { dur: 7.4, text: "Seated diagonally across the long walnut table, two quiet glances crossed—neither of us knowing our story had just begun." }
-      ]
-    },
-    {
-      badge: "Chapter 02 · Same Team & Floor",
-      mood: "office",
-      beats: [
-        { dur: 6.8, text: "By sweet coincidence, we landed on the same team—sharing the same floor, deadlines, and easy everyday laughter." },
-        { dur: 7.2, text: "Slowly, the room's cheerful chatter softened until our favorite conversations were the ones meant just for us." }
-      ]
-    },
-    {
-      badge: "Chapter 03 · First Breaks & Courtyard Walks",
-      mood: "bright",
-      beats: [
-        { dur: 7.2, text: "Coffee breaks turned into unhurried lunches, dinners, and long walks beneath the twin glass-banded towers." },
-        { dur: 7.4, text: "Step by step past the white-flowering plumeria trees, a colleague quietly became the best part of every day." }
-      ]
-    },
-    {
-      badge: "Chapter 04 · Diwali Holidays · 12–3 AM",
-      mood: "bus",
-      beats: [
-        { dur: 7.8, text: "Then came the Diwali holidays. On a dark overnight bus racing down the highway, only my phone screen lit the night." },
-        { dur: 8.6, text: "From midnight until three, miles apart, quiet fears about home and the future poured out between passing streetlamps." },
-        { dur: 7.8, text: "Neither of us had said the word love yet—yet in that dark silence, we already knew how deeply we belonged." }
-      ]
-    },
-    {
-      badge: "Chapter 05 · Back From Diwali",
-      mood: "golden",
-      beats: [
-        { dur: 7.0, text: "When the holidays ended and we returned, the golden afternoon light felt warmer than it ever had before." },
-        { dur: 7.4, text: "Walking side by side along our familiar path, your fingers slipped naturally into mine—and neither of us wanted to let go." }
-      ]
-    },
-    {
-      badge: "Chapter 06 · December 2024 · The Bench Lane",
-      mood: "warm",
-      beats: [
-        { dur: 7.2, text: "On an ordinary December break along the curved bench lane, 'love you' simply slipped out mid-sentence." },
-        { dur: 7.8, text: "You turned with that bright, amused smile and teased me right away—making that wonderfully silly moment unforgettable." }
-      ]
-    },
-    {
-      badge: "Chapter 07 · Back at the Desks",
-      mood: "bright",
-      beats: [
-        { dur: 7.5, text: "The very next day we sat at our desks trying to look completely professional—while quiet 'I love you' notes drifted back and forth all day." }
-      ]
-    },
-    {
-      badge: "Chapter 08 · Benches & Steel Stairwell",
-      mood: "dusk",
-      beats: [
-        { dur: 7.4, text: "Not every evening was effortless. On those same benches we sat through hard talks—and still softened and reached for each other." },
-        { dur: 7.8, text: "Up the tall steel emergency stairwell to our quiet top landing, a steady embrace healed everything." }
-      ]
-    },
-    {
-      badge: "Chapter 09 · Happy New Year 2027",
-      mood: "finale",
-      beats: [
-        { dur: 8.8, text: "On the top landing overlooking Hyderabad's twinkling skyline, we stood side by side holding hands as the sky bloomed for 2027." },
-        { dur: 9.2, text: "Wait… a special little friend has one last delivery to open for you tonight.", isOtter: true }
-      ]
-    }
-  ];
+  // High-DPI Canvas Setup (capped at 2 for buttery smoothness on Pixel)
+  function setupDPR() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(VW * dpr);
+    canvas.height = Math.floor(VH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  var timeline = [];
-  var totalDur = 0;
-  for (var ci = 0; ci < CHAPTERS.length; ci++) {
-    CHAPTERS[ci].start = totalDur;
-    for (var bi = 0; bi < CHAPTERS[ci].beats.length; bi++) {
-      var b = CHAPTERS[ci].beats[bi];
-      timeline.push({
-        ci: ci, bi: bi, badge: CHAPTERS[ci].badge, mood: CHAPTERS[ci].mood,
-        text: b.text, dur: b.dur, isOtter: !!b.isOtter,
-        start: totalDur, end: totalDur + b.dur
-      });
-      totalDur += b.dur;
+    if (kissCanvas && kctx && letterOverlay) {
+      var rect = letterOverlay.getBoundingClientRect();
+      var kw = Math.max(1, Math.floor(rect.width || window.innerWidth));
+      var kh = Math.max(1, Math.floor(rect.height || window.innerHeight));
+      kissCanvas.width = Math.floor(kw * dpr);
+      kissCanvas.height = Math.floor(kh * dpr);
+      kctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
   }
-
-  // Add chapter tick markers
-  for (var tk = 1; tk < CHAPTERS.length; tk++) {
-    var el = document.createElement("span");
-    el.className = "ch-tick";
-    el.style.left = ((CHAPTERS[tk].start / totalDur) * 100) + "%";
-    scrubBg.appendChild(el);
-  }
-
-  function fmtTime(sec) {
-    var s = Math.max(0, Math.floor(sec));
-    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-  }
+  window.addEventListener("resize", setupDPR);
+  window.addEventListener("orientationchange", function () {
+    setTimeout(setupDPR, 180);
+  });
+  setupDPR();
 
   // =========================================================================
-  // 2. PROCEDURAL PAPER GRAIN & SKETCHBOOK DRAWING HELPERS (6 FPS LINE BOIL)
+  // 2. CUSTOM BACKGROUND SONG ("Until I Found You") + WEB AUDIO ENGINE
   // =========================================================================
-  var paperPat = null;
-  function buildPaperPattern() {
-    try {
-      var oc = document.createElement("canvas");
-      oc.width = 128; oc.height = 128;
-      var ox = oc.getContext("2d");
-      ox.fillStyle = PAPER;
-      ox.fillRect(0, 0, 128, 128);
-      for (var i = 0; i < 600; i++) {
-        var rx = (i * 47.3) % 128;
-        var ry = (i * 73.1) % 128;
-        ox.fillStyle = (i % 2 === 0) ? "rgba(120,96,70,0.045)" : "rgba(255,252,245,0.07)";
-        ox.fillRect(rx, ry, 1.5, 1.5);
+  // Starts right where the vocals begin (~0:10.5). Adjust +/- 1s if needed.
+  var SONG_START_SEC = 10.5;
+  var song = { active: false, failed: false };
+
+  var audio = {
+    ctx: null,
+    master: null,
+    reverb: null,
+    busGain: null,
+    muted: false,
+    started: false,
+    step: 0
+  };
+
+  if (bgSong) {
+    bgSong.addEventListener("error", function () {
+      song.active = false;
+      song.failed = true;
+    });
+    bgSong.addEventListener("ended", function () {
+      if (state.playing && !song.failed) {
+        try {
+          bgSong.currentTime = SONG_START_SEC;
+          var p = bgSong.play();
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
       }
-      paperPat = ctx.createPattern(oc, "repeat");
-    } catch (e) { paperPat = null; }
-  }
-  buildPaperPattern();
-
-  var boilFrame = 0;
-  function jitter(seed, amp) {
-    var v = Math.sin(seed * 12.9898 + boilFrame * 78.233) * 43758.5453;
-    return ((v - Math.floor(v)) * 2 - 1) * (amp || 1.2);
+    });
   }
 
-  // Safe custom rounded rectangle helper (never uses ctx.roundRect)
-  function rRect(c, x, y, w, h, r) {
-    var rad = Math.max(0, Math.min(r, w * 0.5, h * 0.5));
-    c.beginPath();
-    c.moveTo(x + rad, y);
-    c.arcTo(x + w, y, x + w, y + h, rad);
-    c.arcTo(x + w, y + h, x, y + h, rad);
-    c.arcTo(x, y + h, x, y, rad);
-    c.arcTo(x, y, x + w, y, rad);
-    c.closePath();
+  function startCustomSong(resetPos) {
+    if (!bgSong || song.failed) return;
+    try {
+      bgSong.muted = audio.muted;
+      bgSong.volume = 0.78;
+      if (resetPos) {
+        if (bgSong.readyState >= 1) {
+          bgSong.currentTime = SONG_START_SEC;
+        } else {
+          bgSong.addEventListener("loadedmetadata", function onMeta() {
+            bgSong.removeEventListener("loadedmetadata", onMeta);
+            try { bgSong.currentTime = SONG_START_SEC; } catch (e) {}
+          });
+        }
+      }
+      var playPromise = bgSong.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise.then(function () {
+          song.active = true;
+          if (resetPos && bgSong.currentTime < SONG_START_SEC - 0.5) {
+            try { bgSong.currentTime = SONG_START_SEC; } catch (e) {}
+          }
+        }).catch(function () {
+          song.active = false;
+          song.failed = true;
+        });
+      } else {
+        song.active = true;
+      }
+    } catch (e) {
+      song.active = false;
+      song.failed = true;
+    }
   }
 
-  function sketchLine(x1, y1, x2, y2, seed, col, lw, amp) {
-    var a = amp !== undefined ? amp : 1.1;
-    ctx.strokeStyle = col || INK;
-    ctx.lineWidth = lw || 2.1;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(x1 + jitter(seed, a), y1 + jitter(seed + 1, a));
-    ctx.lineTo(x2 + jitter(seed + 2, a), y2 + jitter(seed + 3, a));
-    ctx.stroke();
+  function pauseCustomSong() {
+    try {
+      if (bgSong && !bgSong.paused) bgSong.pause();
+    } catch (e) {}
   }
 
-  function sketchRect(x, y, w, h, r, fill, stroke, seed, lw) {
-    var jx = jitter(seed, 0.9), jy = jitter(seed + 4, 0.9);
-    rRect(ctx, x + jx, y + jy, w, h, r || 0);
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2.0; ctx.stroke(); }
-  }
-
-  function sketchCircle(cx, cy, rx, ry, fill, stroke, seed, lw) {
-    var jx = jitter(seed, 0.8), jy = jitter(seed + 5, 0.8);
-    ctx.beginPath();
-    ctx.ellipse(cx + jx, cy + jy, Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, Math.PI * 2);
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2.0; ctx.stroke(); }
-  }
-
-  // =========================================================================
-  // 3. PURE WEB AUDIO API SCORE (G MAJOR / E MINOR ACOUSTIC FELT PIANO + PAD)
-  // =========================================================================
-  var audio = { ctx: null, master: null, reverb: null, busGain: null, muted: false, started: false, step: 0 };
-
-  // G Major / E Minor warm progressions
+  // Fallback acoustic sketchbook chord progressions (G Major / E Minor)
   var PROGS = {
-    office: [[196.00, 246.94, 293.66, 369.99], [164.81, 246.94, 293.66, 329.63], [130.81, 196.00, 246.94, 329.63], [146.83, 220.00, 293.66, 369.99]],
-    bright: [[196.00, 246.94, 293.66, 392.00], [130.81, 196.00, 246.94, 329.63], [164.81, 196.00, 246.94, 329.63], [146.83, 220.00, 293.66, 369.99]],
-    bus:    [[164.81, 196.00, 246.94, 293.66], [130.81, 196.00, 246.94, 329.63], [146.83, 220.00, 246.94, 293.66], [164.81, 196.00, 246.94, 329.63]],
-    golden: [[196.00, 246.94, 293.66, 369.99], [130.81, 196.00, 246.94, 329.63], [146.83, 220.00, 293.66, 369.99], [164.81, 246.94, 293.66, 392.00]],
-    warm:   [[130.81, 196.00, 246.94, 329.63], [196.00, 246.94, 293.66, 369.99], [146.83, 220.00, 293.66, 369.99], [196.00, 246.94, 293.66, 392.00]],
-    dusk:   [[164.81, 196.00, 246.94, 329.63], [130.81, 196.00, 246.94, 293.66], [146.83, 220.00, 293.66, 369.99], [196.00, 246.94, 293.66, 329.63]],
-    finale: [[196.00, 246.94, 293.66, 392.00], [130.81, 196.00, 246.94, 392.00], [164.81, 246.94, 293.66, 392.00], [146.83, 220.00, 293.66, 369.99]]
+    office: [[196.00, 246.94, 293.66, 392.00], [164.81, 196.00, 246.94, 329.63], [130.81, 196.00, 246.94, 329.63], [146.83, 220.00, 293.66, 369.99]],
+    bright: [[196.00, 293.66, 392.00, 493.88], [130.81, 261.63, 329.63, 392.00], [164.81, 246.94, 329.63, 392.00], [146.83, 220.00, 293.66, 369.99]],
+    bus:    [[164.81, 196.00, 246.94, 329.63], [130.81, 164.81, 196.00, 246.94], [146.83, 196.00, 220.00, 293.66], [164.81, 196.00, 246.94, 293.66]],
+    warm:   [[130.81, 196.00, 246.94, 329.63], [196.00, 246.94, 293.66, 392.00], [146.83, 220.00, 293.66, 369.99], [164.81, 196.00, 246.94, 329.63]],
+    dusk:   [[164.81, 196.00, 246.94, 329.63], [130.81, 196.00, 261.63, 329.63], [146.83, 220.00, 293.66, 369.99], [196.00, 246.94, 293.66, 392.00]],
+    finale: [[196.00, 246.94, 293.66, 392.00], [130.81, 196.00, 261.63, 392.00], [164.81, 246.94, 329.63, 493.88], [146.83, 220.00, 293.66, 369.99]]
   };
 
   function initAudio() {
     if (audio.started) {
-      try { if (audio.ctx && audio.ctx.state === "suspended") audio.ctx.resume(); } catch (e) {}
+      if (audio.ctx && audio.ctx.state === "suspended") {
+        audio.ctx.resume().catch(function () {});
+      }
       return;
     }
     try {
@@ -882,34 +776,42 @@
       audio.master.gain.value = audio.muted ? 0 : 0.45;
       audio.master.connect(audio.ctx.destination);
 
-      // Gentle 2.2s stereo hall reverb
-      var sr = audio.ctx.sampleRate;
-      var len = Math.floor(sr * 2.2);
-      var buf = audio.ctx.createBuffer(2, len, sr);
-      for (var c = 0; c < 2; c++) {
-        var d = buf.getChannelData(c);
-        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5) * 0.28;
+      // Warm 2.2s stereo hall reverb
+      var len = Math.floor(audio.ctx.sampleRate * 2.2);
+      var buf = audio.ctx.createBuffer(2, len, audio.ctx.sampleRate);
+      for (var ch = 0; ch < 2; ch++) {
+        var d = buf.getChannelData(ch);
+        for (var i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5) * 0.28;
+        }
       }
       audio.reverb = audio.ctx.createConvolver();
       audio.reverb.buffer = buf;
       var rg = audio.ctx.createGain();
       rg.gain.value = 0.38;
-      audio.reverb.connect(rg); rg.connect(audio.master);
+      audio.reverb.connect(rg);
+      rg.connect(audio.master);
 
-      // Soft filtered bus rain & engine hum bed
-      var nbuf = audio.ctx.createBuffer(1, sr * 2, sr);
+      // Subtle low-passed midnight bus hum & rain bed
+      var nlen = audio.ctx.sampleRate * 2;
+      var nbuf = audio.ctx.createBuffer(1, nlen, audio.ctx.sampleRate);
       var nd = nbuf.getChannelData(0);
-      for (var j = 0; j < nd.length; j++) nd[j] = Math.random() * 2 - 1;
+      for (var j = 0; j < nlen; j++) nd[j] = Math.random() * 2 - 1;
       var nsrc = audio.ctx.createBufferSource();
-      nsrc.buffer = nbuf; nsrc.loop = true;
+      nsrc.buffer = nbuf;
+      nsrc.loop = true;
       var nflt = audio.ctx.createBiquadFilter();
-      nflt.type = "lowpass"; nflt.frequency.value = 230;
+      nflt.type = "lowpass";
+      nflt.frequency.value = 230;
       audio.busGain = audio.ctx.createGain();
       audio.busGain.gain.value = 0.0001;
-      nsrc.connect(nflt); nflt.connect(audio.busGain); audio.busGain.connect(audio.master);
+      nsrc.connect(nflt);
+      nflt.connect(audio.busGain);
+      audio.busGain.connect(audio.master);
       nsrc.start();
 
       audio.started = true;
+      if (audio.ctx.state === "suspended") audio.ctx.resume().catch(function () {});
       scheduleScore();
     } catch (e) {}
   }
@@ -918,9 +820,9 @@
     try {
       if (!audio.ctx || audio.muted) return;
       var now = audio.ctx.currentTime + (delay || 0);
-      var o = audio.ctx.createOscillator();
-      o.type = "triangle";
-      o.frequency.setValueAtTime(freq, now);
+      var osc = audio.ctx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
       var flt = audio.ctx.createBiquadFilter();
       flt.type = "lowpass";
       flt.frequency.setValueAtTime(980, now);
@@ -929,9 +831,12 @@
       g.gain.setValueAtTime(0.0001, now);
       g.gain.linearRampToValueAtTime(vol, now + 0.035);
       g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-      o.connect(flt); flt.connect(g); g.connect(audio.master);
+      osc.connect(flt);
+      flt.connect(g);
+      g.connect(audio.master);
       if (audio.reverb) g.connect(audio.reverb);
-      o.start(now); o.stop(now + dur + 0.08);
+      osc.start(now);
+      osc.stop(now + dur + 0.06);
     } catch (e) {}
   }
 
@@ -940,57 +845,31 @@
       if (!audio.ctx || audio.muted) return;
       var now = audio.ctx.currentTime;
       var flt = audio.ctx.createBiquadFilter();
-      flt.type = "lowpass"; flt.frequency.value = 420;
+      flt.type = "lowpass";
+      flt.frequency.value = 460;
       var g = audio.ctx.createGain();
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(vol, now + 1.0);
+      g.gain.linearRampToValueAtTime(vol, now + 0.9);
       g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-      flt.connect(g); g.connect(audio.master);
+      flt.connect(g);
+      g.connect(audio.master);
       if (audio.reverb) g.connect(audio.reverb);
       for (var i = 0; i < freqs.length; i++) {
         var o = audio.ctx.createOscillator();
-        o.type = "sawtooth"; o.frequency.value = freqs[i];
-        o.connect(flt); o.start(now); o.stop(now + dur + 0.08);
+        o.type = "sine";
+        o.frequency.value = freqs[i];
+        o.connect(flt);
+        o.start(now);
+        o.stop(now + dur + 0.08);
       }
     } catch (e) {}
   }
 
-  function playChime(freq, delay) {
+  function playChatPing() {
     try {
       if (!audio.ctx || audio.muted) return;
-      var now = audio.ctx.currentTime + (delay || 0);
-      var o = audio.ctx.createOscillator();
-      o.type = "sine"; o.frequency.setValueAtTime(freq || 659.25, now);
-      var g = audio.ctx.createGain();
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.075, now + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
-      o.connect(g); g.connect(audio.master);
-      if (audio.reverb) g.connect(audio.reverb);
-      o.start(now); o.stop(now + 0.6);
-    } catch (e) {}
-  }
-
-  function playKissSfx() {
-    try {
-      if (!audio.ctx || audio.muted) return;
-      var now = audio.ctx.currentTime;
-      // Soft playful "mwah" smooch pop
-      var o = audio.ctx.createOscillator();
-      o.type = "sine";
-      o.frequency.setValueAtTime(340, now);
-      o.frequency.exponentialRampToValueAtTime(760, now + 0.065);
-      o.frequency.exponentialRampToValueAtTime(480, now + 0.13);
-      var g = audio.ctx.createGain();
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.085, now + 0.025);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
-      o.connect(g); g.connect(audio.master);
-      if (audio.reverb) g.connect(audio.reverb);
-      o.start(now); o.stop(now + 0.18);
-      // Warm sparkling heart chime
-      playChime(880, 0.06);
-      playChime(1174.66, 0.14);
+      playPiano(659.25, 0.36, 0.07, 0);
+      playPiano(880.00, 0.42, 0.05, 0.07);
     } catch (e) {}
   }
 
@@ -998,17 +877,62 @@
     try {
       if (!audio.ctx || audio.muted) return;
       var now = audio.ctx.currentTime;
+      var len = Math.floor(audio.ctx.sampleRate * 0.25);
+      var buf = audio.ctx.createBuffer(1, len, audio.ctx.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.3);
+      var src = audio.ctx.createBufferSource();
+      src.buffer = buf;
+      var flt = audio.ctx.createBiquadFilter();
+      flt.type = "lowpass";
+      flt.frequency.value = 320 + Math.random() * 140;
+      var g = audio.ctx.createGain();
+      g.gain.value = 0.09;
+      src.connect(flt);
+      flt.connect(g);
+      g.connect(audio.master);
+      src.start(now);
+    } catch (e) {}
+  }
+
+  function playOtterHop() {
+    try {
+      if (!audio.ctx || audio.muted) return;
+      playPiano(392.00, 0.18, 0.07, 0);
+      playPiano(493.88, 0.22, 0.07, 0.11);
+      playPiano(587.33, 0.28, 0.08, 0.22);
+    } catch (e) {}
+  }
+
+  function playSealPop() {
+    try {
+      if (!audio.ctx || audio.muted) return;
+      playPiano(523.25, 0.16, 0.08, 0);
+      playPiano(783.99, 0.35, 0.09, 0.06);
+      playPiano(1046.50, 0.55, 0.06, 0.14);
+    } catch (e) {}
+  }
+
+  function playKissSfx() {
+    try {
+      if (!audio.ctx || audio.muted) return;
+      var now = audio.ctx.currentTime;
+      // Soft smooch upward chirp + warm heart chime
       var o = audio.ctx.createOscillator();
       o.type = "sine";
-      o.frequency.setValueAtTime(92 + Math.random() * 24, now);
-      o.frequency.exponentialRampToValueAtTime(34, now + 0.34);
+      o.frequency.setValueAtTime(340, now);
+      o.frequency.exponentialRampToValueAtTime(840, now + 0.09);
+      o.frequency.exponentialRampToValueAtTime(480, now + 0.15);
       var g = audio.ctx.createGain();
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.095, now + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
-      o.connect(g); g.connect(audio.master);
-      if (audio.reverb) g.connect(audio.reverb);
-      o.start(now); o.stop(now + 0.42);
+      g.gain.linearRampToValueAtTime(0.065, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+      o.connect(g);
+      g.connect(audio.master);
+      o.start(now);
+      o.stop(now + 0.18);
+      playPiano(783.99, 0.32, 0.045, 0.07);
+      playPiano(987.77, 0.38, 0.04, 0.14);
     } catch (e) {}
   }
 
@@ -1017,7 +941,8 @@
       if (!audio.ctx) return;
       var cur = getBeatAt(state.filmTime);
       var mood = cur.mood;
-      if (state.playing && !audio.muted) {
+      // Only play built-in piano as fallback if song.mp3 is missing/unavailable
+      if (state.playing && !audio.muted && song.failed) {
         var prog = PROGS[mood] || PROGS.office;
         var ch = prog[audio.step % prog.length];
         playPad([ch[0], ch[1], ch[2]], 3.6, 0.028);
@@ -1027,7 +952,7 @@
         playPiano(ch[3], 2.6, 0.075, 1.72);
       }
       if (audio.busGain && audio.ctx) {
-        var tb = (state.playing && !audio.muted && mood === "bus") ? 0.052 : 0.0001;
+        var tb = (state.playing && !audio.muted && mood === "bus") ? 0.042 : 0.0001;
         audio.busGain.gain.setTargetAtTime(tb, audio.ctx.currentTime, 0.45);
       }
       audio.step++;
@@ -1036,1453 +961,1915 @@
   }
 
   // =========================================================================
-  // 4. DOODLE CHARACTER RENDERERS (SEATED, WALKING, HOLDING HANDS, HUG, WATCH)
+  // 3. STORY TIMELINE (9 CHAPTERS + OTTER LETTER DELIVERY FINALE)
   // =========================================================================
-  function drawSeated(x, y, s, opts) {
-    opts = opts || {};
-    var isP = !!opts.isP;
-    var facing = opts.facing || 1;
-    var shirt = isP ? "#d48d9a" : (opts.shirt || "#749ec7");
-    var glance = opts.glance || 0;
-    var smile = opts.smile !== undefined ? opts.smile : 0.5;
-    var t = state.wallTime;
-    var blink = Math.sin(t * 1.2 + x) > 0.97;
-
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(s, s);
-
-    if (!opts.noChair) {
-      // Grounded office chair with caster legs firmly on the floor
-      ctx.fillStyle = "rgba(40,33,28,0.16)";
-      ctx.beginPath(); ctx.ellipse(0, 68, 28, 6, 0, 0, Math.PI * 2); ctx.fill();
-      sketchLine(0, 18, 0, 56, x + 1, "#2f333d", 4.2, 0.5);
-      sketchLine(0, 54, -24, 66, x + 2, "#2f333d", 3.4, 0.5);
-      sketchLine(0, 54, 24, 66, x + 3, "#2f333d", 3.4, 0.5);
-      sketchCircle(-24, 67, 3.8, 3.8, "#1f232c", INK, x + 4, 1.4);
-      sketchCircle(24, 67, 3.8, 3.8, "#1f232c", INK, x + 5, 1.4);
-      sketchRect(-26, -62, 52, 68, 10, "#464d5c", INK, x + 6, 2.0);
-      sketchRect(-28, 6, 56, 14, 6, "#545c6e", INK, x + 7, 2.0);
+  var CHAPTERS = [
+    {
+      badge: "Chapter 01 · March 2024",
+      scene: "conference",
+      mood: "office",
+      beats: [
+        { dur: 6.8, text: "March 2024. A sunlit conference room filled with new joiners, notebooks open and futures unspoken." },
+        { dur: 7.4, text: "Seated diagonally across the long walnut table, two quiet glances crossed—neither of us knowing our whole story had just begun." }
+      ]
+    },
+    {
+      badge: "Chapter 02 · Same Team, Same Floor",
+      scene: "officeFloor",
+      mood: "office",
+      beats: [
+        { dur: 6.6, text: "By quiet fortune, we landed on the same team—sharing the same floor, the same work, and easy everyday laughter." },
+        { dur: 7.0, text: "Slowly, the group chatter faded into conversations meant just for the two of us." }
+      ]
+    },
+    {
+      badge: "Chapter 03 · Courtyard Walks & Breaks",
+      scene: "courtyardWalk",
+      mood: "bright",
+      beats: [
+        { dur: 7.0, text: "It began with simple coffee breaks, lunches, and unhurried dinners beneath the twin glass-banded towers." },
+        { dur: 7.2, text: "Step by step along the plumeria-lined walkway, a colleague quietly became my favorite part of every single day." }
+      ]
+    },
+    {
+      badge: "Chapter 04 · Diwali Holidays · 12–3 AM",
+      scene: "midnightBus",
+      mood: "bus",
+      beats: [
+        { dur: 7.4, text: "Then came the Diwali holidays—our first real distance. On a dark overnight bus down the highway, only my phone lit the night." },
+        { dur: 8.2, text: "From midnight until three, miles apart, quiet fears and tears spilled out over home, expectations, and what if it couldn't work." },
+        { dur: 7.6, text: "Neither of us had said the word love yet—yet in that dark silence, we both already knew how deeply we belonged." }
+      ]
+    },
+    {
+      badge: "Chapter 05 · Back From Diwali",
+      scene: "goldenWalk",
+      mood: "warm",
+      beats: [
+        { dur: 6.8, text: "When the holidays ended and we returned, everything felt warmer—as if the golden afternoon light had waited for us." },
+        { dur: 7.2, text: "The same walks, only closer than ever—until your fingers slipped naturally into mine, and neither of us wanted to let go." }
+      ]
+    },
+    {
+      badge: "Chapter 06 · December 2024 · The Bench",
+      scene: "benchConfession",
+      mood: "warm",
+      beats: [
+        { dur: 7.0, text: "One ordinary December break on the curved bench lane, with no grand speech planned, 'I love you' simply slipped out mid-sentence." },
+        { dur: 7.6, text: "You turned with that bright, amused laugh and teased me immediately—making that clumsy little moment our favorite memory." }
+      ]
+    },
+    {
+      badge: "Chapter 07 · Back at the Desks",
+      scene: "deskSparks",
+      mood: "bright",
+      beats: [
+        { dur: 7.4, text: "The very next day we sat back at our desks trying to look completely professional—while quiet 'I love you' notes floated between us all day." }
+      ]
+    },
+    {
+      badge: "Chapter 08 · Benches & Steel Stairs",
+      scene: "stairwellAndBench",
+      mood: "dusk",
+      beats: [
+        { dur: 7.4, text: "Not every evening was effortless. On those same benches we sat through hard talks and misunderstandings—and still chose each other." },
+        { dur: 7.6, text: "Up the tall steel emergency stairwell, climbing hand in hand to our quiet top landing, a steady embrace softened every storm." }
+      ]
+    },
+    {
+      badge: "Chapter 09 · Happy New Year 2027",
+      scene: "finale2027",
+      mood: "finale",
+      beats: [
+        { dur: 9.2, text: "Tonight, above Hyderabad's twinkling lights, we stand side by side watching the sky bloom with 2027 fireworks." },
+        { dur: 8.8, text: "Wait… a little messenger just hopped onto the landing with something sealed just for you, Poornima.", otterDelivery: true },
+        { dur: 8.0, text: "Happy New Year 2027, Poornima. Thank you for being my anchor through every season.", revealLetter: true }
+      ]
     }
+  ];
 
-    // Torso
-    sketchRect(-21, -56, 42, 62, 12, shirt, INK, x + 8, 2.1);
-    if (isP) {
-      ctx.strokeStyle = "#f4e6d4"; ctx.lineWidth = 6.5; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(-14, -50); ctx.quadraticCurveTo(0, -24, 15, -4); ctx.stroke();
+  var TIMELINE = [];
+  var TOTAL_DUR = 0;
+  var OTTER_START_TIME = 0;
+  for (var ci = 0; ci < CHAPTERS.length; ci++) {
+    CHAPTERS[ci].startTime = TOTAL_DUR;
+    for (var bi = 0; bi < CHAPTERS[ci].beats.length; bi++) {
+      var bt = CHAPTERS[ci].beats[bi];
+      if (bt.otterDelivery) OTTER_START_TIME = TOTAL_DUR;
+      TIMELINE.push({
+        ci: ci,
+        bi: bi,
+        badge: CHAPTERS[ci].badge,
+        scene: CHAPTERS[ci].scene,
+        mood: CHAPTERS[ci].mood,
+        text: bt.text,
+        otterDelivery: !!bt.otterDelivery,
+        revealLetter: !!bt.revealLetter,
+        start: TOTAL_DUR,
+        end: TOTAL_DUR + bt.dur,
+        dur: bt.dur
+      });
+      TOTAL_DUR += bt.dur;
     }
-
-    // Head
-    ctx.save();
-    ctx.translate(0, -80);
-    if (isP) {
-      // Flowing wavy dark hair behind
-      ctx.fillStyle = "#221b1d"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(-2, 14, 23, 32, 0, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-    }
-    sketchCircle(0, 0, 19, 21, isP ? "#ebd0b8" : "#dfba9a", INK, x + 9, 2.1);
-    // Hair cap
-    ctx.fillStyle = "#221b1d"; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
-    ctx.beginPath();
-    ctx.arc(0, -4, 19.5, Math.PI * 1.02, Math.PI * 1.98);
-    ctx.quadraticCurveTo(8, -10, -19, -4);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-
-    // Eyes
-    var ex = facing * 5 + glance * 2.5;
-    if (blink) {
-      sketchLine(ex - 4, -2, ex + 4, -2, x + 10, INK, 1.8, 0.3);
-    } else {
-      ctx.fillStyle = "#1a1416";
-      ctx.beginPath(); ctx.ellipse(ex, -2, isP ? 3.2 : 2.4, isP ? 3.8 : 2.8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(ex + 1, -3.5, 1.1, 0, Math.PI * 2); ctx.fill();
-    }
-    // Smile
-    ctx.strokeStyle = "#5c362e"; ctx.lineWidth = 1.7; ctx.lineCap = "round";
-    ctx.beginPath();
-    if (smile >= 0) ctx.arc(facing * 4, 6, 4.5, 0.15 * Math.PI, (0.38 + smile * 0.44) * Math.PI);
-    else ctx.arc(facing * 4, 11, 4.5, 1.2 * Math.PI, 1.8 * Math.PI);
-    ctx.stroke();
-
-    ctx.restore();
-    ctx.restore();
   }
 
-  function drawWalker(x, y, s, isP, phase, coffee) {
-    var bob = Math.abs(Math.cos(phase)) * 5;
-    var stride = Math.sin(phase) * 18;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(s, s);
+  // Add chapter tick markers to scrub bar
+  for (var tk = 1; tk < CHAPTERS.length; tk++) {
+    var tickEl = document.createElement("span");
+    tickEl.className = "ch-tick";
+    tickEl.style.left = ((CHAPTERS[tk].startTime / TOTAL_DUR) * 100).toFixed(2) + "%";
+    scrubBg.appendChild(tickEl);
+  }
 
-    ctx.fillStyle = "rgba(40,33,28,0.16)";
-    ctx.beginPath(); ctx.ellipse(0, 3, 24, 6, 0, 0, Math.PI * 2); ctx.fill();
+  function getBeatAt(sec) {
+    for (var i = 0; i < TIMELINE.length; i++) {
+      if (sec < TIMELINE[i].end) return { idx: i, beat: TIMELINE[i], mood: TIMELINE[i].mood };
+    }
+    var last = TIMELINE[TIMELINE.length - 1];
+    return { idx: TIMELINE.length - 1, beat: last, mood: last.mood };
+  }
 
-    // Legs
-    sketchLine(-3, -64 - bob, -stride, -2, x + 1, isP ? "#3a3442" : "#2e3545", 9.5, 0.6);
-    sketchLine(3, -64 - bob, stride, -2, x + 2, isP ? "#484052" : "#3a4254", 9.5, 0.6);
+  function fmtTime(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+
+  // =========================================================================
+  // 4. HAND-DRAWN SKETCHBOOK & DOODLE PRIMITIVES (6 FPS LINE BOIL)
+  // =========================================================================
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function smooth(t) { var c = clamp(t, 0, 1); return c * c * (3 - 2 * c); }
+
+  function hashJitter(seed, amp) {
+    var x = Math.sin(seed * 127.1 + state.boilFrame * 31.7) * 43758.5453;
+    return ((x - Math.floor(x)) * 2 - 1) * (amp || 1.3);
+  }
+
+  function rRectPath(c, x, y, w, h, r) {
+    var rad = Math.max(0, Math.min(r, w * 0.5, h * 0.5));
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.arcTo(x + w, y, x + w, y + h, rad);
+    c.arcTo(x + w, y + h, x, y + h, rad);
+    c.arcTo(x, y + h, x, y, rad);
+    c.arcTo(x, y, x + w, y, rad);
+    c.closePath();
+  }
+
+  function safeGrad(c, x0, y0, r0, x1, y1, r1) {
+    return c.createRadialGradient(x0, y0, Math.max(0.1, r0), x1, y1, Math.max(0.1, r1));
+  }
+
+  // Sketchbook warm cream paper background with subtle grain
+  var paperPattern = null;
+  function buildPaperPattern() {
+    try {
+      var oc = document.createElement("canvas");
+      oc.width = 128; oc.height = 128;
+      var ox = oc.getContext("2d");
+      ox.fillStyle = "#faf4e8";
+      ox.fillRect(0, 0, 128, 128);
+      for (var i = 0; i < 480; i++) {
+        var rx = (i * 41.3) % 128;
+        var ry = (i * 73.9) % 128;
+        ox.fillStyle = (i % 2 === 0) ? "rgba(182,162,132,0.16)" : "rgba(255,252,245,0.28)";
+        ox.fillRect(rx, ry, 2, 1.5);
+      }
+      paperPattern = ctx.createPattern(oc, "repeat");
+    } catch (e) { paperPattern = null; }
+  }
+  buildPaperPattern();
+
+  function drawSketchPaper() {
+    ctx.fillStyle = paperPattern || "#faf4e8";
+    ctx.fillRect(0, 0, VW, VH);
+    // Faint sketchbook border frame
+    ctx.strokeStyle = "rgba(92,74,56,0.16)";
+    ctx.lineWidth = 2;
+    rRectPath(ctx, 14, 14, VW - 28, VH - 28, 10);
+    ctx.stroke();
+  }
+
+  function sketchLine(x1, y1, x2, y2, seed, col, lw, amp) {
+    var a = amp !== undefined ? amp : 1.3;
+    var mx = (x1 + x2) * 0.5 + hashJitter(seed + 1, a);
+    var my = (y1 + y2) * 0.5 + hashJitter(seed + 2, a);
+    ctx.strokeStyle = col || INK;
+    ctx.lineWidth = lw || 2.3;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x1 + hashJitter(seed + 3, a * 0.6), y1 + hashJitter(seed + 4, a * 0.6));
+    ctx.quadraticCurveTo(mx, my, x2 + hashJitter(seed + 5, a * 0.6), y2 + hashJitter(seed + 6, a * 0.6));
+    ctx.stroke();
+  }
+
+  function sketchRect(x, y, w, h, r, fill, stroke, seed, lw) {
+    var jx = hashJitter(seed, 1.0);
+    var jy = hashJitter(seed + 9, 1.0);
+    rRectPath(ctx, x + jx, y + jy, w, h, r || 6);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke !== false) {
+      ctx.strokeStyle = stroke || INK;
+      ctx.lineWidth = lw || 2.3;
+      ctx.stroke();
+    }
+  }
+
+  function sketchCircle(cx, cy, rx, ry, fill, stroke, seed, lw) {
+    var jx = hashJitter(seed, 0.9);
+    var jy = hashJitter(seed + 7, 0.9);
+    ctx.beginPath();
+    ctx.ellipse(cx + jx, cy + jy, Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke !== false) {
+      ctx.strokeStyle = stroke || INK;
+      ctx.lineWidth = lw || 2.2;
+      ctx.stroke();
+    }
+  }
+
+  function drawWatercolorSky(top, mid, bot, isNight) {
+    var g = ctx.createLinearGradient(0, 0, 0, VH);
+    g.addColorStop(0, top);
+    g.addColorStop(0.55, mid);
+    g.addColorStop(1, bot);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, VW, VH);
+    if (isNight) {
+      for (var i = 0; i < 65; i++) {
+        var sx = (i * 103.7) % VW;
+        var sy = (i * 47.3) % 360;
+        var tw = 0.4 + 0.6 * Math.abs(Math.sin(state.wallTime * 1.9 + i));
+        ctx.fillStyle = "rgba(255,248,224," + tw.toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(sx, sy, i % 4 === 0 ? 2.1 : 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // =========================================================================
+  // 5. DOODLE CHARACTER RENDERERS (GROUNDED, WALKING, HOLDING HANDS, HUG, WATCH)
+  // =========================================================================
+  function drawDoodleHead(cx, cy, r, opts) {
+    var isP = !!opts.isP;
+    var look = opts.look || 0;
+    var smile = opts.smile !== undefined ? opts.smile : 0.6;
+    var closed = !!opts.closed;
+    var backView = !!opts.backView;
+    var inkCol = opts.ink || INK;
+    var breeze = Math.sin(state.wallTime * 2.4) * 4.5;
+    var blink = Math.sin(state.wallTime * 1.25 + cx * 0.03) > 0.965;
+
+    if (isP && !backView) {
+      // Flowing wavy dark sketchbook hair behind shoulders
+      ctx.fillStyle = "#241c1f";
+      ctx.strokeStyle = inkCol;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.95, cy - r * 0.1);
+      ctx.bezierCurveTo(cx - r * 1.38, cy + r * 0.9, cx - r * 1.25 + breeze * 0.4, cy + r * 2.3, cx - r * 0.6 + breeze, cy + r * 2.95);
+      ctx.quadraticCurveTo(cx + breeze * 0.5, cy + r * 3.25, cx + r * 0.72 + breeze * 0.6, cy + r * 2.75);
+      ctx.bezierCurveTo(cx + r * 1.18, cy + r * 1.9, cx + r * 1.12, cy + r * 0.6, cx + r * 0.92, cy - r * 0.1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    if (backView) {
+      sketchCircle(cx, cy, r, r * 1.04, "#241c1f", inkCol, cx + 11, 2.2);
+      if (isP) {
+        ctx.fillStyle = "#241c1f";
+        ctx.strokeStyle = inkCol;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.95, cy);
+        ctx.bezierCurveTo(cx - r * 1.2, cy + r * 1.4, cx - r * 0.8 + breeze * 0.5, cy + r * 2.6, cx - r * 0.35 + breeze, cy + r * 3.2);
+        ctx.quadraticCurveTo(cx + breeze * 0.7, cy + r * 3.5, cx + r * 0.65 + breeze, cy + r * 3.0);
+        ctx.bezierCurveTo(cx + r * 1.15, cy + r * 2.0, cx + r * 1.1, cy + r * 0.9, cx + r * 0.95, cy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      if (opts.rim) {
+        ctx.strokeStyle = opts.rim;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(cx, cy - r * 0.1, r * 1.05, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.stroke();
+      }
+      return;
+    }
+
+    // Face oval
+    sketchCircle(cx, cy, r, r * 1.08, isP ? "#f2cfb3" : "#e5bc99", inkCol, cx + 3, 2.2);
+
+    // Top hair sweep
+    ctx.fillStyle = "#241c1f";
+    ctx.strokeStyle = inkCol;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.arc(cx, cy - r * 0.14, r * 1.06, Math.PI * 1.02, Math.PI * 1.98);
+    ctx.quadraticCurveTo(cx + r * 0.25, cy - r * 0.48, cx - r * 0.98, cy - r * 0.08);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Rosy watercolor blush
+    ctx.fillStyle = "rgba(232,126,132,0.34)";
+    ctx.beginPath(); ctx.ellipse(cx - r * 0.46 + look, cy + r * 0.2, r * 0.22, r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx + r * 0.46 + look, cy + r * 0.2, r * 0.22, r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Eyes (Poornima's signature big expressive eyes)
+    var ey = cy - r * 0.04;
+    var eo = r * 0.34;
+    var er = isP ? r * 0.17 : r * 0.12;
+    if (closed || blink) {
+      ctx.strokeStyle = inkCol; ctx.lineWidth = 2.1; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(cx - eo + look, ey, er * 0.95, 0.12 * Math.PI, 0.88 * Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + eo + look, ey, er * 0.95, 0.12 * Math.PI, 0.88 * Math.PI); ctx.stroke();
+    } else {
+      ctx.fillStyle = "#1d1618";
+      ctx.beginPath(); ctx.ellipse(cx - eo + look, ey, er * 0.92, er * 1.16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + eo + look, ey, er * 0.92, er * 1.16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(cx - eo + look - er * 0.24, ey - er * 0.3, er * 0.36, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + eo + look - er * 0.24, ey - er * 0.3, er * 0.36, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Mouth
+    ctx.strokeStyle = "#6e3e34"; ctx.lineWidth = 1.9; ctx.lineCap = "round";
+    ctx.beginPath();
+    if (smile >= 0) {
+      ctx.arc(cx + look, cy + r * 0.28, r * (0.20 + smile * 0.12), 0.16 * Math.PI, 0.84 * Math.PI);
+    } else {
+      ctx.arc(cx + look, cy + r * 0.56, r * 0.22, 1.2 * Math.PI, 1.8 * Math.PI);
+    }
+    ctx.stroke();
+  }
+
+  function drawDoodleChair(x, y, s) {
+    // Soft shadow on wood floor
+    ctx.fillStyle = "rgba(40,30,22,0.18)";
+    ctx.beginPath(); ctx.ellipse(x, y + 66 * s, 28 * s, 6 * s, 0, 0, Math.PI * 2); ctx.fill();
+    // Stem & 3 caster legs solidly touching the floor
+    sketchLine(x, y + 16 * s, x, y + 58 * s, x + 1, "#333842", 4.2 * s);
+    sketchLine(x, y + 55 * s, x - 24 * s, y + 66 * s, x + 2, "#333842", 3.4 * s);
+    sketchLine(x, y + 55 * s, x + 24 * s, y + 66 * s, x + 3, "#333842", 3.4 * s);
+    sketchCircle(x - 24 * s, y + 66 * s, 3.6 * s, 3.6 * s, "#23272e", INK, x + 4, 1.5);
+    sketchCircle(x + 24 * s, y + 66 * s, 3.6 * s, 3.6 * s, "#23272e", INK, x + 5, 1.5);
+    // Backrest & cushion
+    sketchRect(x - 24 * s, y - 54 * s, 48 * s, 56 * s, 10 * s, "#4b5260", INK, x + 6, 2.1);
+    sketchRect(x - 27 * s, y + 3 * s, 54 * s, 14 * s, 7 * s, "#5b6373", INK, x + 7, 2.1);
+  }
+
+  function drawSeatedDoodle(x, y, s, opts) {
+    var isP = !!opts.isP;
+    var bob = Math.sin(state.wallTime * 2.0 + x * 0.02) * 1.3;
+    if (!opts.noChair) drawDoodleChair(x, y, s);
 
     // Torso
-    sketchRect(-18, -124 - bob, 36, 64, 12, isP ? "#d48d9a" : "#749ec7", INK, x + 3, 2.2);
+    var shirt = isP ? "#d4909e" : (opts.shirt || "#7ca6cf");
+    sketchRect(x - 21 * s, y - 42 * s + bob, 42 * s, 47 * s, 12 * s, shirt, INK, x + 15, 2.2);
     if (isP) {
-      ctx.strokeStyle = "#f4e6d4"; ctx.lineWidth = 6; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(-8, -118 - bob); ctx.quadraticCurveTo(-24, -84 - bob, -28, -56 - bob); ctx.stroke();
+      ctx.strokeStyle = "#f7ead9"; ctx.lineWidth = 7 * s; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x - 15 * s, y - 36 * s + bob); ctx.quadraticCurveTo(x, y - 12 * s + bob, x + 15 * s, y - 2 * s + bob); ctx.stroke();
+      ctx.strokeStyle = "rgba(85,62,54,0.4)"; ctx.lineWidth = 1.4; ctx.stroke();
     }
-    if (coffee) {
-      sketchRect(18, -96 - bob, 13, 17, 3, "#f7ead4", INK, x + 4, 1.6);
-      sketchLine(24, -100 - bob, 26, -112 - bob, x + 5, "rgba(120,105,95,0.5)", 1.5, 1.2);
+    drawDoodleHead(x, y - 64 * s + bob, 19.5 * s, {
+      isP: isP,
+      look: (opts.look || 0) * s,
+      smile: opts.smile !== undefined ? opts.smile : 0.5
+    });
+  }
+
+  function drawWalkingDoodle(x, y, s, phase, opts) {
+    var isP = !!opts.isP;
+    var bob = Math.abs(Math.sin(phase)) * 4.8 * s;
+    var leg = Math.sin(phase) * 15 * s;
+
+    ctx.fillStyle = "rgba(40,30,24,0.18)";
+    ctx.beginPath(); ctx.ellipse(x, y + 4 * s, 25 * s, 6 * s, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Striding legs
+    ctx.lineCap = "round";
+    ctx.strokeStyle = INK; ctx.lineWidth = 12 * s;
+    ctx.beginPath(); ctx.moveTo(x - 6 * s, y - 44 * s - bob); ctx.lineTo(x - 6 * s + leg, y - 2 * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 6 * s, y - 44 * s - bob); ctx.lineTo(x + 6 * s - leg, y - 2 * s); ctx.stroke();
+    ctx.strokeStyle = isP ? "#433a4c" : "#3b4557"; ctx.lineWidth = 8.5 * s;
+    ctx.beginPath(); ctx.moveTo(x - 6 * s, y - 44 * s - bob); ctx.lineTo(x - 6 * s + leg, y - 2 * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 6 * s, y - 44 * s - bob); ctx.lineTo(x + 6 * s - leg, y - 2 * s); ctx.stroke();
+
+    // Torso
+    var shirt = isP ? "#d4909e" : "#7ca6cf";
+    sketchRect(x - 21 * s, y - 100 * s - bob, 42 * s, 60 * s, 14 * s, shirt, INK, x + 21, 2.3);
+    if (isP) {
+      var br = Math.sin(state.wallTime * 2.5) * 4 * s;
+      ctx.fillStyle = "#f7ead9"; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x - 10 * s, y - 96 * s - bob);
+      ctx.quadraticCurveTo(x - 24 * s - br, y - 64 * s - bob, x - 28 * s - br, y - 34 * s - bob);
+      ctx.lineTo(x - 15 * s - br, y - 31 * s - bob);
+      ctx.quadraticCurveTo(x - 8 * s, y - 62 * s - bob, x + 6 * s, y - 92 * s - bob);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
     }
 
-    // Head
-    ctx.save();
-    ctx.translate(2, -148 - bob);
-    if (isP) {
-      ctx.fillStyle = "#221b1d"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(-6, 16, 20, 30, 0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Coffee cup
+    if (opts.coffee) {
+      sketchRect(x + 21 * s, y - 78 * s - bob, 13 * s, 17 * s, 3 * s, "#f7ead4", INK, x + 29, 1.8);
+      ctx.strokeStyle = "rgba(120,100,82,0.5)"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(x + 27 * s, y - 82 * s - bob); ctx.quadraticCurveTo(x + 31 * s, y - 92 * s - bob, x + 26 * s, y - 100 * s - bob); ctx.stroke();
     }
-    sketchCircle(0, 0, 18, 20, isP ? "#ebd0b8" : "#dfba9a", INK, x + 6, 2.1);
-    ctx.fillStyle = "#221b1d";
-    ctx.beginPath(); ctx.arc(-1, -4, 18.5, Math.PI * 0.95, Math.PI * 2.02); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#1a1416";
-    ctx.beginPath(); ctx.ellipse(8, -2, isP ? 3 : 2.3, isP ? 3.6 : 2.7, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#5c362e"; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(8, 6, 4.2, 0.1 * Math.PI, 0.78 * Math.PI); ctx.stroke();
-    ctx.restore();
-    ctx.restore();
+
+    drawDoodleHead(x, y - 124 * s - bob, 20.5 * s, { isP: isP, look: 4 * s, smile: 0.7 });
   }
 
   function drawHoldingHandsCouple(cx, y, s, phase) {
-    var bob = Math.abs(Math.cos(phase)) * 4.5;
-    var stride = Math.sin(phase) * 16;
-    ctx.save();
-    ctx.translate(cx, y);
-    ctx.scale(s, s);
+    var bob = Math.abs(Math.sin(phase)) * 4.5 * s;
+    var sw = Math.sin(phase) * 13 * s;
+    var lx = cx - 35 * s, rx = cx + 35 * s;
 
-    ctx.fillStyle = "rgba(40,33,28,0.16)";
-    ctx.beginPath(); ctx.ellipse(0, 3, 56, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(40,30,24,0.18)";
+    ctx.beginPath(); ctx.ellipse(cx, y + 4 * s, 60 * s, 8 * s, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Charan (left)
-    var lx = -30;
-    sketchLine(lx - 2, -64 - bob, lx - stride, -2, 11, "#2e3545", 9.5, 0.6);
-    sketchLine(lx + 3, -64 - bob, lx + stride, -2, 12, "#3a4254", 9.5, 0.6);
-    sketchRect(lx - 18, -126 - bob, 36, 66, 12, "#749ec7", INK, 13, 2.2);
-    sketchCircle(lx + 1, -150 - bob, 18, 20, "#dfba9a", INK, 14, 2.1);
-    ctx.fillStyle = "#221b1d"; ctx.beginPath(); ctx.arc(lx, -154 - bob, 18.5, Math.PI * 0.95, Math.PI * 2.02); ctx.fill();
+    // Legs
+    ctx.lineCap = "round";
+    [ [lx, "#3b4557", 1], [rx, "#433a4c", -1] ].forEach(function (pair) {
+      var px = pair[0], col = pair[1], dir = pair[2];
+      ctx.strokeStyle = INK; ctx.lineWidth = 12 * s;
+      ctx.beginPath(); ctx.moveTo(px - 6 * s, y - 44 * s - bob); ctx.lineTo(px - 6 * s + sw * dir, y - 2 * s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px + 6 * s, y - 44 * s - bob); ctx.lineTo(px + 6 * s - sw * dir, y - 2 * s); ctx.stroke();
+      ctx.strokeStyle = col; ctx.lineWidth = 8.5 * s;
+      ctx.beginPath(); ctx.moveTo(px - 6 * s, y - 44 * s - bob); ctx.lineTo(px - 6 * s + sw * dir, y - 2 * s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px + 6 * s, y - 44 * s - bob); ctx.lineTo(px + 6 * s - sw * dir, y - 2 * s); ctx.stroke();
+    });
 
-    // Poornima (right)
-    var rx = 30;
-    sketchLine(rx - 2, -62 - bob, rx + stride, -2, 15, "#3a3442", 9, 0.6);
-    sketchLine(rx + 3, -62 - bob, rx - stride, -2, 16, "#484052", 9, 0.6);
-    sketchRect(rx - 17, -120 - bob, 34, 62, 12, "#d48d9a", INK, 17, 2.2);
-    ctx.fillStyle = "#221b1d"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(rx - 6, -128 - bob, 19, 29, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    sketchCircle(rx, -144 - bob, 17.5, 19.5, "#ebd0b8", INK, 18, 2.1);
-    ctx.fillStyle = "#221b1d"; ctx.beginPath(); ctx.arc(rx - 1, -148 - bob, 18, Math.PI * 0.95, Math.PI * 2.02); ctx.fill();
+    // Torsos
+    sketchRect(lx - 21 * s, y - 100 * s - bob, 42 * s, 60 * s, 14 * s, "#7ca6cf", INK, 51, 2.3);
+    sketchRect(rx - 20 * s, y - 96 * s - bob, 40 * s, 56 * s, 14 * s, "#d4909e", INK, 52, 2.3);
+    // Poornima dupatta
+    ctx.strokeStyle = "#f7ead9"; ctx.lineWidth = 7 * s; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(rx - 8 * s, y - 92 * s - bob); ctx.quadraticCurveTo(rx + 6 * s, y - 62 * s - bob, rx + 18 * s, y - 48 * s - bob); ctx.stroke();
 
-    // Intertwined inner arms & clasped hands
-    var hy = -72 - bob + Math.sin(phase) * 3;
-    sketchLine(lx + 16, -112 - bob, -2, hy, 19, "#749ec7", 8, 0.5);
-    sketchLine(rx - 15, -108 - bob, 2, hy, 20, "#d48d9a", 7.5, 0.5);
-    sketchCircle(0, hy + 1, 7.5, 5.5, "#e2be9e", INK, 21, 1.7);
+    // Inner arms reaching down & clasped hands
+    var hy = y - 54 * s - bob + Math.sin(phase) * 2.5 * s;
+    ctx.strokeStyle = INK; ctx.lineWidth = 10.5 * s;
+    ctx.beginPath(); ctx.moveTo(lx + 18 * s, y - 86 * s - bob); ctx.lineTo(cx, hy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rx - 17 * s, y - 82 * s - bob); ctx.lineTo(cx, hy); ctx.stroke();
+    ctx.strokeStyle = "#7ca6cf"; ctx.lineWidth = 7 * s;
+    ctx.beginPath(); ctx.moveTo(lx + 18 * s, y - 86 * s - bob); ctx.lineTo(cx, hy); ctx.stroke();
+    ctx.strokeStyle = "#d4909e"; ctx.lineWidth = 6.8 * s;
+    ctx.beginPath(); ctx.moveTo(rx - 17 * s, y - 82 * s - bob); ctx.lineTo(cx, hy); ctx.stroke();
 
-    ctx.restore();
+    // Intertwined hands + soft warm highlight
+    sketchCircle(cx, hy + 1 * s, 7.5 * s, 6 * s, "#ecc2a0", INK, 55, 1.8);
+
+    drawDoodleHead(lx, y - 124 * s - bob, 20.5 * s, { isP: false, look: 4 * s, smile: 0.78 });
+    drawDoodleHead(rx, y - 118 * s - bob, 19.5 * s, { isP: true, look: -2 * s, smile: 0.85 });
   }
 
   function drawHuggingCouple(cx, y, s) {
-    var br = Math.sin(state.wallTime * 1.7) * 1.8;
-    ctx.save();
-    ctx.translate(cx, y);
-    ctx.scale(s, s);
+    var br = Math.sin(state.wallTime * 1.7) * 1.8 * s;
+    var lx = cx - 15 * s, rx = cx + 15 * s;
 
-    ctx.fillStyle = "rgba(18,16,24,0.28)";
-    ctx.beginPath(); ctx.ellipse(0, 3, 42, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(14,12,20,0.32)";
+    ctx.beginPath(); ctx.ellipse(cx, y + 4 * s, 44 * s, 8 * s, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Legs
-    sketchLine(-18, -64, -18, -2, 31, "#2e3545", 10, 0.5);
-    sketchLine(-6, -64, -6, -2, 32, "#3a4254", 10, 0.5);
-    sketchLine(8, -60, 8, -2, 33, "#3a3442", 9.5, 0.5);
-    sketchLine(19, -60, 19, -2, 34, "#484052", 9.5, 0.5);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#3b4557"; ctx.lineWidth = 10 * s;
+    ctx.beginPath(); ctx.moveTo(lx - 5 * s, y - 42 * s); ctx.lineTo(lx - 5 * s, y - 2 * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(lx + 6 * s, y - 42 * s); ctx.lineTo(lx + 6 * s, y - 2 * s); ctx.stroke();
+    ctx.strokeStyle = "#433a4c"; ctx.lineWidth = 9.5 * s;
+    ctx.beginPath(); ctx.moveTo(rx - 5 * s, y - 40 * s); ctx.lineTo(rx - 5 * s, y - 2 * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rx + 6 * s, y - 40 * s); ctx.lineTo(rx + 6 * s, y - 2 * s); ctx.stroke();
 
-    // Torsos nestled close
-    sketchRect(-32, -126 + br, 36, 64, 12, "#6c92b8", INK, 35, 2.2);
-    sketchRect(-2, -120 + br, 34, 60, 12, "#cc8693", INK, 36, 2.2);
+    // Poornima's far arm tucked around his waist
+    ctx.strokeStyle = "#b57482"; ctx.lineWidth = 8.5 * s;
+    ctx.beginPath(); ctx.moveTo(rx - 10 * s, y - 78 * s + br); ctx.lineTo(lx - 18 * s, y - 62 * s + br); ctx.stroke();
 
-    // Charan's arm wrapped warmly across Poornima's back
-    ctx.strokeStyle = INK; ctx.lineWidth = 11; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(-20, -112 + br); ctx.quadraticCurveTo(4, -98 + br, 26, -98 + br); ctx.stroke();
-    ctx.strokeStyle = "#6c92b8"; ctx.lineWidth = 7.5;
-    ctx.beginPath(); ctx.moveTo(-20, -112 + br); ctx.quadraticCurveTo(4, -98 + br, 26, -98 + br); ctx.stroke();
+    // Torsos closely nestled
+    sketchRect(lx - 21 * s, y - 98 * s + br, 42 * s, 58 * s, 14 * s, "#7ca6cf", INK, 61, 2.2);
+    sketchRect(rx - 19 * s, y - 92 * s + br, 38 * s, 54 * s, 14 * s, "#d4909e", INK, 62, 2.2);
 
-    // Heads resting gently together (eyes peacefully closed)
-    sketchCircle(-12, -148 + br, 18, 20, "#dfba9a", INK, 37, 2.1);
-    ctx.fillStyle = "#221b1d"; ctx.beginPath(); ctx.arc(-13, -152 + br, 18.5, Math.PI * 0.9, Math.PI * 2.02); ctx.fill();
-    sketchLine(-6, -148 + br, 0, -148 + br, 38, INK, 1.7, 0.3);
+    // Charan's near arm wrapped gently across her shoulders
+    ctx.strokeStyle = INK; ctx.lineWidth = 11.5 * s;
+    ctx.beginPath(); ctx.moveTo(lx - 14 * s, y - 82 * s + br); ctx.quadraticCurveTo(cx + 2 * s, y - 68 * s + br, rx + 18 * s, y - 72 * s + br); ctx.stroke();
+    ctx.strokeStyle = "#7ca6cf"; ctx.lineWidth = 8 * s;
+    ctx.beginPath(); ctx.moveTo(lx - 14 * s, y - 82 * s + br); ctx.quadraticCurveTo(cx + 2 * s, y - 68 * s + br, rx + 18 * s, y - 72 * s + br); ctx.stroke();
+    sketchCircle(rx + 18 * s, y - 72 * s + br, 5.5 * s, 5 * s, "#e5bc99", INK, 63, 1.6);
 
-    ctx.fillStyle = "#221b1d"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(18, -126 + br, 16, 26, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    sketchCircle(10, -140 + br, 17, 19, "#ebd0b8", INK, 39, 2.1);
-    ctx.fillStyle = "#221b1d"; ctx.beginPath(); ctx.arc(12, -144 + br, 17.5, Math.PI * 0.98, Math.PI * 2.1); ctx.fill();
-    sketchLine(2, -140 + br, 8, -140 + br, 40, INK, 1.7, 0.3);
-
-    ctx.restore();
+    // Heads tilted gently together, eyes peacefully closed
+    drawDoodleHead(lx - 2 * s, y - 120 * s + br, 20 * s, { isP: false, closed: true, smile: 0.55 });
+    drawDoodleHead(rx - 1 * s, y - 110 * s + br, 19 * s, { isP: true, closed: true, smile: 0.65 });
   }
 
-  function drawWatchingFireworksCouple(cx, y, s, rim) {
-    var br = Math.sin(state.wallTime * 1.6) * 1.5;
-    var breeze = Math.sin(state.wallTime * 2.2) * 4.5;
-    ctx.save();
-    ctx.translate(cx, y);
-    ctx.scale(s, s);
+  function drawWatchingFireworksCouple(cx, y, s, rimCol) {
+    var br = Math.sin(state.wallTime * 1.6) * 1.5 * s;
+    var lx = cx - 28 * s, rx = cx + 28 * s;
 
     ctx.fillStyle = "rgba(6,8,18,0.42)";
-    ctx.beginPath(); ctx.ellipse(0, 3, 52, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx, y + 4 * s, 56 * s, 8 * s, 0, 0, Math.PI * 2); ctx.fill();
 
-    var lx = -26, rx = 26;
-    sketchLine(lx - 6, -64, lx - 6, -2, 51, "#262d3d", 10, 0.4);
-    sketchLine(lx + 6, -64, lx + 6, -2, 52, "#2f374a", 10, 0.4);
-    sketchLine(rx - 6, -60, rx - 6, -2, 53, "#302b38", 9.5, 0.4);
-    sketchLine(rx + 6, -60, rx + 6, -2, 54, "#3b3545", 9.5, 0.4);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#333d4f"; ctx.lineWidth = 10 * s;
+    ctx.beginPath(); ctx.moveTo(lx - 6 * s, y - 42 * s); ctx.lineTo(lx - 6 * s, y - 2 * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(lx + 6 * s, y - 42 * s); ctx.lineTo(lx + 6 * s, y - 2 * s); ctx.stroke();
+    ctx.strokeStyle = "#3b3244"; ctx.lineWidth = 9.5 * s;
+    ctx.beginPath(); ctx.moveTo(rx - 6 * s, y - 40 * s); ctx.lineTo(rx - 6 * s, y - 2 * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rx + 6 * s, y - 40 * s); ctx.lineTo(rx + 6 * s, y - 2 * s); ctx.stroke();
 
-    // Torsos facing away/skyward
-    sketchRect(lx - 18, -126 + br, 36, 64, 12, "#5b7fa6", INK, 55, 2.2);
-    sketchRect(rx - 17, -120 + br, 34, 60, 12, "#bd7c89", INK, 56, 2.2);
+    // Standing side-by-side facing the starry sky (NOT hugging)
+    sketchRect(lx - 21 * s, y - 98 * s + br, 42 * s, 58 * s, 14 * s, "#6a91b8", "#161a28", 71, 2.2);
+    sketchRect(rx - 19 * s, y - 92 * s + br, 38 * s, 54 * s, 14 * s, "#c78392", "#161a28", 72, 2.2);
 
-    // Holding hands between them
-    sketchLine(lx + 16, -112 + br, 0, -76 + br, 57, "#5b7fa6", 8, 0.4);
-    sketchLine(rx - 15, -108 + br, 0, -76 + br, 58, "#bd7c89", 7.5, 0.4);
-    sketchCircle(0, -75 + br, 7, 5.5, "#d9b08e", INK, 59, 1.6);
+    // Holding hands warmly between them
+    ctx.strokeStyle = "#161a28"; ctx.lineWidth = 10 * s;
+    ctx.beginPath(); ctx.moveTo(lx + 16 * s, y - 84 * s + br); ctx.lineTo(cx, y - 54 * s + br); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rx - 16 * s, y - 80 * s + br); ctx.lineTo(cx, y - 54 * s + br); ctx.stroke();
+    ctx.strokeStyle = "#6a91b8"; ctx.lineWidth = 6.8 * s;
+    ctx.beginPath(); ctx.moveTo(lx + 16 * s, y - 84 * s + br); ctx.lineTo(cx, y - 54 * s + br); ctx.stroke();
+    ctx.strokeStyle = "#c78392"; ctx.lineWidth = 6.5 * s;
+    ctx.beginPath(); ctx.moveTo(rx - 16 * s, y - 80 * s + br); ctx.lineTo(cx, y - 54 * s + br); ctx.stroke();
+    sketchCircle(cx, y - 54 * s + br, 6.5 * s, 5.5 * s, "#e5bc99", "#161a28", 73, 1.6);
 
-    // Heads tilted up looking at the fireworks (back view)
-    sketchCircle(lx, -148 + br, 18.5, 20, "#20191c", INK, 60, 2.0);
-    // Poornima's flowing wavy hair fluttering in the night breeze
-    ctx.fillStyle = "#20191c"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(rx, -142 + br, 18, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(rx - 15, -138 + br);
-    ctx.quadraticCurveTo(rx - 20 + breeze * 0.5, -104 + br, rx - 10 + breeze, -82 + br);
-    ctx.quadraticCurveTo(rx + 4 + breeze, -74 + br, rx + 16 + breeze, -86 + br);
-    ctx.quadraticCurveTo(rx + 20 + breeze * 0.4, -110 + br, rx + 15, -138 + br);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-
-    // Colored firework rim light on heads & shoulders
-    if (rim && rim.a > 0.04) {
-      ctx.strokeStyle = "rgba(" + rim.r + "," + rim.g + "," + rim.b + "," + (rim.a * 0.85) + ")";
-      ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.arc(lx, -149 + br, 19, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
-      ctx.beginPath(); ctx.arc(rx, -143 + br, 18.5, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    if (rimCol) {
+      ctx.strokeStyle = rimCol; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(lx - 18 * s, y - 98 * s + br); ctx.lineTo(lx + 18 * s, y - 98 * s + br); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(rx - 16 * s, y - 92 * s + br); ctx.lineTo(rx + 16 * s, y - 92 * s + br); ctx.stroke();
     }
 
-    ctx.restore();
+    drawDoodleHead(lx, y - 122 * s + br, 20 * s, { isP: false, backView: true, ink: "#161a28", rim: rimCol });
+    drawDoodleHead(rx, y - 114 * s + br, 19 * s, { isP: true, backView: true, ink: "#161a28", rim: rimCol });
   }
 
   // =========================================================================
-  // 5. ANATOMICALLY REALISTIC, RICHLY SHADED 3D-FEEL RIVER OTTER
-  //    (Sleek flattened oval head, TINY low-set side ears, diamond leather nose,
-  //     glossy chestnut-brown volumetric fur + pale cream throat/belly,
-  //     curved white whiskers, nimble paws, LONG thick tapering muscular tail!)
+  // 6. ANATOMICALLY REALISTIC 3D-FEEL CHESTNUT RIVER OTTER RENDERER
+  //    (Sleek wide head, tiny low-set side ears, broad dark diamond nose,
+  //     plump whisker pads, curved white whiskers, cream throat, thick tail)
   // =========================================================================
-  function drawRealisticOtter(c, cx, cy, s, opts) {
+  function drawRealisticOtter(c, cx, cy, scale, opts) {
     opts = opts || {};
-    var wt = (state && typeof state.wallTime === "number") ? state.wallTime : 0;
+    var t = state.wallTime || 0;
     var waddle = opts.waddle || 0;
     var blink = !!opts.blink;
+    var squeezed = !!opts.squeezed;
     var pawLift = opts.pawLift || 0;
-    var tailWag = Math.sin(wt * 5.8) * 14;
     var peekOnly = !!opts.peekOnly;
-    var kissing = opts.kissing || 0; // 0..1 intensity when leaning in to kiss the screen
-    var headTilt = opts.headTilt || 0;
-    var isHoney = opts.furTone === "honey";
+    var kissFace = !!opts.kissFace;
+    var honey = !!opts.honey; // slightly warmer honey-chestnut tone for 2nd otter
 
-    // Distinct fur palette for the second otter (warm honey-chestnut) vs first otter (rich chestnut)
-    var furHi = isHoney ? "#b38968" : "#9a7458";
-    var furMid = isHoney ? "#835c40" : "#6e4e39";
-    var furLo = isHoney ? "#4d3322" : "#3e291c";
-    var earCol = isHoney ? "#6e4c34" : "#5c3f2d";
-    var pawHi = isHoney ? "#9c7253" : "#855f45";
-    var pawLo = isHoney ? "#543826" : "#442d1f";
+    var furHi   = honey ? "#b58962" : "#9a7458";
+    var furMid  = honey ? "#855d3e" : "#6e4e39";
+    var furDark = honey ? "#4d3220" : "#3e291c";
+    var creamHi = "#fbf4e8";
+    var creamMd = "#ede0cc";
+    var creamLo = "#cbb69a";
 
     c.save();
     c.translate(cx, cy);
-    c.scale(s, s);
-    c.rotate(waddle * 0.055 + headTilt);
+    c.rotate(waddle * 0.08);
+    c.scale(scale, scale);
 
+    // 1. FULL BODY + THICK TAPERING MUSCULAR TAIL (when not peekOnly)
     if (!peekOnly) {
-      // Soft grounded shadow
-      c.fillStyle = "rgba(8, 10, 20, 0.36)";
-      c.beginPath(); c.ellipse(0, 96, 68, 14, 0, 0, Math.PI * 2); c.fill();
+      // Soft ground contact shadow
+      c.fillStyle = "rgba(8,6,12,0.34)";
+      c.beginPath(); c.ellipse(0, 74, 58, 12, 0, 0, Math.PI * 2); c.fill();
 
-      // LONG, THICK, TAPERING MUSCULAR OTTER TAIL curling out behind
-      var tg = c.createLinearGradient(-30, 56, -150, 20 + tailWag);
-      tg.addColorStop(0, furLo);
-      tg.addColorStop(0.45, furMid);
-      tg.addColorStop(1, furLo);
+      // Long thick tapering otter tail sweeping gracefully behind
+      var wag = Math.sin(t * 4.2) * 8;
+      var tg = c.createLinearGradient(-30, 38, -118, 52 + wag);
+      tg.addColorStop(0, furMid);
+      tg.addColorStop(0.65, furDark);
+      tg.addColorStop(1, "#2a1b12");
       c.fillStyle = tg;
-      c.strokeStyle = "#2b1c14"; c.lineWidth = 2.2;
+      c.strokeStyle = "#261810";
+      c.lineWidth = 2.2;
       c.beginPath();
-      c.moveTo(-26, 66);
-      c.bezierCurveTo(-78, 86, -124, 62 + tailWag * 0.6, -148, 28 + tailWag);
-      c.quadraticCurveTo(-152, 20 + tailWag, -140, 18 + tailWag);
-      c.bezierCurveTo(-110, 38 + tailWag * 0.4, -74, 48, -28, 36);
+      c.moveTo(-26, 30);
+      c.bezierCurveTo(-68, 22, -102, 34 + wag, -118, 48 + wag);
+      c.bezierCurveTo(-100, 62 + wag, -64, 66, -24, 58);
       c.closePath();
-      c.fill(); c.stroke();
+      c.fill();
+      c.stroke();
 
-      // Webbed hind feet grounded firmly
-      [-32, 32].forEach(function (fx) {
-        var fg = c.createRadialGradient(fx, 86, 2, fx, 88, 20);
-        fg.addColorStop(0, pawHi); fg.addColorStop(1, pawLo);
-        c.fillStyle = fg; c.strokeStyle = "#261811"; c.lineWidth = 1.8;
-        c.beginPath(); c.ellipse(fx, 88, 20, 10, fx < 0 ? -0.15 : 0.15, 0, Math.PI * 2);
-        c.fill(); c.stroke();
+      // Hind webbed feet grounded
+      [-28, 28].forEach(function (fx) {
+        var fg = safeGrad(c, fx - 3, 62, 2, fx, 66, 22);
+        fg.addColorStop(0, furHi); fg.addColorStop(0.6, furMid); fg.addColorStop(1, furDark);
+        c.fillStyle = fg;
+        c.beginPath(); c.ellipse(fx, 66, 20, 11, fx < 0 ? -0.15 : 0.15, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = "#261810"; c.lineWidth = 2; c.stroke();
       });
 
-      // Sleek elongated pear-shaped otter torso sitting upright on haunches
-      var bg = c.createRadialGradient(-14, 18, 8, 0, 36, 72);
+      // Sleek pear-shaped otter torso
+      var bg = safeGrad(c, -12, -4, 6, 0, 20, 68);
       bg.addColorStop(0, furHi);
-      bg.addColorStop(0.48, furMid);
-      bg.addColorStop(1, furLo);
-      c.fillStyle = bg; c.strokeStyle = "#2b1c14"; c.lineWidth = 2.2;
+      bg.addColorStop(0.55, furMid);
+      bg.addColorStop(1, furDark);
+      c.fillStyle = bg;
+      c.strokeStyle = "#261810";
+      c.lineWidth = 2.4;
       c.beginPath();
-      c.moveTo(-34, -18);
-      c.bezierCurveTo(-56, 16, -62, 68, -42, 88);
-      c.quadraticCurveTo(0, 98, 42, 88);
-      c.bezierCurveTo(62, 68, 56, 16, 34, -18);
+      c.moveTo(-36, -24);
+      c.bezierCurveTo(-52, 8, -50, 56, -26, 66);
+      c.quadraticCurveTo(0, 74, 26, 66);
+      c.bezierCurveTo(50, 56, 52, 8, 36, -24);
       c.closePath();
-      c.fill(); c.stroke();
+      c.fill();
+      c.stroke();
 
-      // Pale creamy-beige / champagne throat & sleek belly
-      var cg = c.createRadialGradient(0, 14, 4, 0, 36, 48);
-      cg.addColorStop(0, "#f5ebdc");
-      cg.addColorStop(0.65, "#ede0cc");
-      cg.addColorStop(1, "#d5c1a6");
+      // Soft pale cream throat & belly patch
+      var cg = safeGrad(c, 0, 6, 4, 0, 22, 46);
+      cg.addColorStop(0, creamHi);
+      cg.addColorStop(0.65, creamMd);
+      cg.addColorStop(1, creamLo);
       c.fillStyle = cg;
       c.beginPath();
-      c.moveTo(-22, -16);
-      c.bezierCurveTo(-34, 14, -36, 56, -22, 78);
-      c.quadraticCurveTo(0, 86, 22, 78);
-      c.bezierCurveTo(36, 56, 34, 14, 22, -16);
-      c.closePath();
+      c.ellipse(0, 18, 28, 38, 0, 0, Math.PI * 2);
       c.fill();
     }
 
-    // TINY, LOW-SET ROUNDED OTTER EARS tucked far down on the sides (NEVER big cat/bear ears!)
-    [-46, 46].forEach(function (ex) {
-      c.fillStyle = earCol; c.strokeStyle = "#2b1c14"; c.lineWidth = 2.0;
-      c.beginPath(); c.ellipse(ex, -34, 9.5, 8.5, ex < 0 ? -0.35 : 0.35, 0, Math.PI * 2);
-      c.fill(); c.stroke();
-      c.fillStyle = "#c9a78c";
-      c.beginPath(); c.ellipse(ex, -34, 4.5, 4, 0, 0, Math.PI * 2); c.fill();
+    // 2. SLEEK WIDE FLATTENED OVAL OTTER HEAD (NOT round cat/bear!)
+    var headY = peekOnly ? 4 : -46;
+
+    // Tiny low-set rounded otter ears tucked on the SIDES of the head (key otter trait!)
+    [-40, 40].forEach(function (ex) {
+      var eg = safeGrad(c, ex * 0.95, headY - 8, 1, ex, headY - 6, 12);
+      eg.addColorStop(0, furHi); eg.addColorStop(0.6, furMid); eg.addColorStop(1, furDark);
+      c.fillStyle = eg;
+      c.strokeStyle = "#261810";
+      c.lineWidth = 2;
+      c.beginPath();
+      c.ellipse(ex, headY - 6, 9.5, 8.5, ex < 0 ? -0.35 : 0.35, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.fillStyle = "#c9a88d";
+      c.beginPath();
+      c.ellipse(ex * 0.98, headY - 5, 4.5, 4, 0, 0, Math.PI * 2);
+      c.fill();
     });
 
-    // SLEEK, WIDE, SLIGHTLY FLATTENED OVAL OTTER HEAD (Volumetric 3D Fur Shading)
-    var hg = c.createRadialGradient(-12, -52, 6, 0, -34, 54);
+    // Volumetric chestnut head
+    var hg = safeGrad(c, -10, headY - 16, 4, 0, headY, 50);
     hg.addColorStop(0, furHi);
-    hg.addColorStop(0.45, furMid);
-    hg.addColorStop(1, furLo);
-    c.fillStyle = hg; c.strokeStyle = "#2b1c14"; c.lineWidth = 2.2;
+    hg.addColorStop(0.58, furMid);
+    hg.addColorStop(1, furDark);
+    c.fillStyle = hg;
+    c.strokeStyle = "#261810";
+    c.lineWidth = 2.4;
     c.beginPath();
-    c.ellipse(0, -34, 48, 31, 0, 0, Math.PI * 2);
-    c.fill(); c.stroke();
+    c.ellipse(0, headY, 44, 33, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
 
-    // Subtle sunlit fur specular sheen across forehead
-    c.fillStyle = "rgba(255, 238, 214, 0.16)";
-    c.beginPath(); c.ellipse(-6, -51, 24, 8, -0.08, 0, Math.PI * 2); c.fill();
+    // Subtle soft fur highlight strokes along forehead
+    c.strokeStyle = "rgba(255,235,212,0.18)";
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.arc(0, headY - 4, 32, Math.PI * 1.25, Math.PI * 1.75);
+    c.stroke();
 
-    // Creamy-beige lower cheeks & broad rounded whiskery muzzle (puffs slightly forward when kissing)
-    var muzzleScale = 1 + kissing * 0.08;
-    var mg = c.createRadialGradient(0, -24, 4, 0, -20, 34 * muzzleScale);
-    mg.addColorStop(0, "#f6ede0");
-    mg.addColorStop(0.7, "#e8d8c0");
-    mg.addColorStop(1, "#ceb89b");
+    // Cream chin & lower cheeks
+    var mg = safeGrad(c, 0, headY + 12, 3, 0, headY + 14, 30);
+    mg.addColorStop(0, creamHi);
+    mg.addColorStop(0.7, creamMd);
+    mg.addColorStop(1, creamLo);
     c.fillStyle = mg;
     c.beginPath();
-    c.ellipse(0, -19, 32 * muzzleScale, 18 * muzzleScale, 0, 0, Math.PI * 2);
+    c.ellipse(0, headY + 14, 29, 17, 0, 0, Math.PI * 2);
     c.fill();
 
-    // Plump twin whisker pads
-    c.fillStyle = "#f2e6d5";
-    c.beginPath(); c.ellipse(-11, -18, 12, 9, -0.1, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.ellipse(11, -18, 12, 9, 0.1, 0, Math.PI * 2); c.fill();
+    // Plump dual whisker pads (distinct otter muzzle)
+    c.fillStyle = creamHi;
+    c.strokeStyle = "rgba(95,66,46,0.35)";
+    c.lineWidth = 1.3;
+    c.beginPath(); c.ellipse(-11, headY + 13, 12, 8.5, -0.1, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(11, headY + 13, 12, 8.5, 0.1, 0, Math.PI * 2); c.fill(); c.stroke();
 
-    // Warm rosy blush when giving kisses
-    if (kissing > 0.05) {
-      c.fillStyle = "rgba(242, 118, 138, " + (0.48 * kissing) + ")";
-      c.beginPath(); c.ellipse(-26, -24, 9.5, 6, 0, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.ellipse(26, -24, 9.5, 6, 0, 0, Math.PI * 2); c.fill();
+    // Warm rosy cheeks (stronger during kisses!)
+    c.fillStyle = kissFace ? "rgba(244,116,138,0.48)" : "rgba(232,126,132,0.28)";
+    c.beginPath(); c.ellipse(-26, headY + 9, 8.5, 5, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(26, headY + 9, 8.5, 5, 0, 0, Math.PI * 2); c.fill();
+
+    // Broad dark diamond-trapezoid wet leather otter nose
+    c.fillStyle = "#221816";
+    c.beginPath();
+    c.moveTo(0, headY + 10);
+    c.bezierCurveTo(-11, headY + 8, -13, headY - 1, -6, headY - 2);
+    c.quadraticCurveTo(0, headY - 4, 6, headY - 2);
+    c.bezierCurveTo(13, headY - 1, 11, headY + 8, 0, headY + 10);
+    c.closePath();
+    c.fill();
+    // Wet nose specular shine
+    c.fillStyle = "rgba(255,250,245,0.52)";
+    c.beginPath(); c.ellipse(-2.5, headY + 1, 3.6, 1.8, -0.25, 0, Math.PI * 2); c.fill();
+
+    // Mouth (kissing 'o' puckered smile or gentle happy smile)
+    c.strokeStyle = "#3a241b";
+    c.lineWidth = 2;
+    c.lineCap = "round";
+    if (kissFace) {
+      c.fillStyle = "#d96a7e";
+      c.beginPath(); c.ellipse(0, headY + 21, 5.5, 4.5, 0, 0, Math.PI * 2); c.fill();
+      c.stroke();
+    } else {
+      c.beginPath();
+      c.moveTo(0, headY + 10);
+      c.lineTo(0, headY + 16);
+      c.stroke();
+      c.beginPath();
+      c.arc(-5, headY + 16, 5, 0.05 * Math.PI, 0.85 * Math.PI);
+      c.stroke();
+      c.beginPath();
+      c.arc(5, headY + 16, 5, 0.15 * Math.PI, 0.95 * Math.PI);
+      c.stroke();
     }
 
-    // Expressive glossy dark espresso eyes (or happy squeezed "^ ^" eyes while kissing)
-    if (kissing > 0.45) {
-      c.strokeStyle = "#221611"; c.lineWidth = 2.8; c.lineCap = "round";
-      c.beginPath(); c.arc(-19, -35, 6.5, 1.15 * Math.PI, 1.85 * Math.PI); c.stroke();
-      c.beginPath(); c.arc(19, -35, 6.5, 1.15 * Math.PI, 1.85 * Math.PI); c.stroke();
+    // Glossy dark river-otter eyes (wide-set, expressive, with dual catchlights)
+    var eyeY = headY - 7;
+    if (squeezed) {
+      c.strokeStyle = "#221612";
+      c.lineWidth = 2.8;
+      c.beginPath(); c.arc(-18, eyeY + 2, 7, 1.12 * Math.PI, 1.88 * Math.PI); c.stroke();
+      c.beginPath(); c.arc(18, eyeY + 2, 7, 1.12 * Math.PI, 1.88 * Math.PI); c.stroke();
     } else if (blink) {
-      c.strokeStyle = "#221611"; c.lineWidth = 2.6; c.lineCap = "round";
-      c.beginPath(); c.arc(-19, -37, 6, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
-      c.beginPath(); c.arc(19, -37, 6, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+      c.strokeStyle = "#221612";
+      c.lineWidth = 2.4;
+      c.beginPath(); c.arc(-18, eyeY, 6.5, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+      c.beginPath(); c.arc(18, eyeY, 6.5, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
     } else {
-      [-19, 19].forEach(function (ex) {
-        c.fillStyle = "#1b110d";
-        c.beginPath(); c.ellipse(ex, -37, 6.2, 6.8, 0, 0, Math.PI * 2); c.fill();
+      [-18, 18].forEach(function (ex) {
+        c.fillStyle = "#171110";
+        c.beginPath(); c.ellipse(ex, eyeY, 6.4, 7.2, 0, 0, Math.PI * 2); c.fill();
         c.fillStyle = "#ffffff";
-        c.beginPath(); c.arc(ex - 2.1, -39.5, 2.2, 0, Math.PI * 2); c.fill();
-        c.beginPath(); c.arc(ex + 2.0, -35.0, 1.0, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(ex - 2.1, eyeY - 2.4, 2.3, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "rgba(255,255,255,0.65)";
+        c.beginPath(); c.arc(ex + 2.0, eyeY + 2.0, 1.1, 0, Math.PI * 2); c.fill();
       });
     }
 
-    // Broad dark leathery diamond/shield-shaped otter nose with wet highlight
-    c.fillStyle = "#261914";
-    c.beginPath();
-    c.moveTo(0, -31);
-    c.quadraticCurveTo(10, -31, 11, -25);
-    c.quadraticCurveTo(9, -19, 0, -17);
-    c.quadraticCurveTo(-9, -19, -11, -25);
-    c.quadraticCurveTo(-10, -31, 0, -31);
-    c.closePath();
-    c.fill();
-    c.fillStyle = "rgba(255, 250, 245, 0.48)";
-    c.beginPath(); c.ellipse(-3, -27, 3.6, 1.8, -0.25, 0, Math.PI * 2); c.fill();
-
-    // Warm gentle smile OR puckered rosy kissy mouth
-    if (kissing > 0.35) {
-      var kr = 4.2 + kissing * 2.4;
-      c.fillStyle = "#e0627d";
-      c.strokeStyle = "#4d232e"; c.lineWidth = 1.6;
-      c.beginPath();
-      c.ellipse(0, -10.5, kr * 1.15, kr * 0.9, 0, 0, Math.PI * 2);
-      c.fill(); c.stroke();
-      c.fillStyle = "rgba(255, 232, 238, 0.65)";
-      c.beginPath(); c.ellipse(-1.6, -12, 1.8, 1.1, -0.3, 0, Math.PI * 2); c.fill();
-    } else {
-      c.strokeStyle = "#3a251c"; c.lineWidth = 2.0; c.lineCap = "round";
-      c.beginPath(); c.moveTo(0, -17); c.lineTo(0, -13); c.stroke();
-      c.beginPath(); c.arc(-5, -13, 5, 0.05 * Math.PI, 0.85 * Math.PI); c.stroke();
-      c.beginPath(); c.arc(5, -13, 5, 0.15 * Math.PI, 0.95 * Math.PI); c.stroke();
-    }
-
-    // Curved pale-cream/white otter whiskers fanning gracefully outward
-    var tw = Math.sin(wt * 7.5) * 1.8;
-    c.strokeStyle = "rgba(250, 244, 232, 0.88)"; c.lineWidth = 1.6; c.lineCap = "round";
+    // Long pale curved river-otter whiskers (subtle twitch!)
+    var wt = Math.sin(t * 5.2) * 1.6;
+    c.strokeStyle = "rgba(252,245,234,0.88)";
+    c.lineWidth = 1.6;
+    c.lineCap = "round";
     [-1, 1].forEach(function (dir) {
-      c.beginPath(); c.moveTo(dir * 16, -21); c.quadraticCurveTo(dir * 38, -26 + tw, dir * 56, -22 + tw); c.stroke();
-      c.beginPath(); c.moveTo(dir * 17, -17); c.quadraticCurveTo(dir * 40, -17, dir * 58, -12 - tw); c.stroke();
-      c.beginPath(); c.moveTo(dir * 15, -13); c.quadraticCurveTo(dir * 36, -9, dir * 52, -3); c.stroke();
+      for (var w = 0; w < 3; w++) {
+        var wy = headY + 10 + w * 4.2;
+        c.beginPath();
+        c.moveTo(dir * 16, wy);
+        c.quadraticCurveTo(dir * 36, wy - 2 + w * 2 + wt, dir * 56, wy + (w - 1) * 6 + wt);
+        c.stroke();
+      }
     });
 
-    // Short nimble chestnut front paws with rounded toes (press up on screen glass when kissing!)
-    var py = peekOnly ? 4 : (22 - pawLift * 24 - kissing * 18);
-    var pxOff = peekOnly ? 38 : (30 + kissing * 16);
-    [-pxOff, pxOff].forEach(function (px) {
-      var pg = c.createRadialGradient(px - 2, py - 2, 2, px, py, 16);
-      pg.addColorStop(0, pawHi); pg.addColorStop(1, pawLo);
-      c.fillStyle = pg; c.strokeStyle = "#261811"; c.lineWidth = 1.9;
-      c.beginPath(); c.ellipse(px, py, 13.5 + kissing * 2, 9.5 + kissing * 2.5, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-      // Little toe lines
-      c.strokeStyle = "#2b1c14"; c.lineWidth = 1.3;
-      c.beginPath(); c.moveTo(px - 4, py + 2); c.lineTo(px - 4, py + 8); c.moveTo(px + 4, py + 2); c.lineTo(px + 4, py + 8); c.stroke();
-    });
+    // 3. NIMBLE CHESTNUT FORE-PAWS (either holding envelope, peeking over letter, or pressing glass)
+    if (peekOnly) {
+      [-26, 26].forEach(function (px) {
+        var pg = safeGrad(c, px - 2, 24, 2, px, 28, 16);
+        pg.addColorStop(0, furHi); pg.addColorStop(0.6, furMid); pg.addColorStop(1, furDark);
+        c.fillStyle = pg;
+        c.strokeStyle = "#261810"; c.lineWidth = 2;
+        c.beginPath(); c.ellipse(px, 28, 14, 10, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        // Little toe lines
+        c.strokeStyle = "#2c1c13"; c.lineWidth = 1.3;
+        c.beginPath(); c.moveTo(px - 4, 24); c.lineTo(px - 4, 34); c.moveTo(px + 4, 24); c.lineTo(px + 4, 34); c.stroke();
+      });
+    } else {
+      var py = 12 - pawLift * 22;
+      [-28, 28].forEach(function (px) {
+        var pg = safeGrad(c, px - 2, py - 3, 2, px, py, 16);
+        pg.addColorStop(0, furHi); pg.addColorStop(0.6, furMid); pg.addColorStop(1, furDark);
+        c.fillStyle = pg;
+        c.strokeStyle = "#261810"; c.lineWidth = 2;
+        c.beginPath(); c.ellipse(px, py, 13.5, 10.5, px < 0 ? 0.35 : -0.35, 0, Math.PI * 2); c.fill(); c.stroke();
+      });
+    }
 
     c.restore();
   }
 
-  // Render the constrained peeking otter onto the Letter Card's <canvas>
+  // Render the peeking realistic river otter on top of the 2027 Letter card
   function renderPeekingOtter() {
-    pctx.clearRect(0, 0, 220, 110);
-    var wt = (state && typeof state.wallTime === "number") ? state.wallTime : 0;
-    var peekBlink = Math.sin(wt * 1.1) > 0.97;
-    drawRealisticOtter(pctx, 110, 88, 1.15, { peekOnly: true, blink: peekBlink });
+    if (!pctx || !peekCanvas) return;
+    pctx.clearRect(0, 0, peekCanvas.width, peekCanvas.height);
+    var t = state.wallTime || 0;
+    var blink = Math.sin(t * 1.15) > 0.96;
+    drawRealisticOtter(pctx, 110, 62, 1.15, { peekOnly: true, blink: blink });
   }
   renderPeekingOtter();
 
   // =========================================================================
-  // 5B. SECOND OTTER OVERLAY: POPS UP WHILE LETTER IS OPEN & KISSES SCREEN
+  // 7. SECOND ANIMATED RIVER OTTER: SCREEN KISSES WITH FLOATING HEARTS
+  //    (Runs smoothly while 2027 New Year Letter is open!)
   // =========================================================================
   var kissState = {
-    openTime: 0,
+    active: false,
+    timer: 0,
+    cycleDur: 6.2,
+    side: 1, // 1 = bottom-right, -1 = bottom-left (never covers center letter!)
+    kissedThisCycle: false,
     hearts: [],
-    marks: [],
-    lastKissId: -1
+    marks: []
   };
 
   function resetKissOtter() {
-    kissState.openTime = 0;
+    kissState.active = true;
+    kissState.timer = 0.6;
+    kissState.side = 1;
+    kissState.kissedThisCycle = false;
     kissState.hearts = [];
     kissState.marks = [];
-    kissState.lastKissId = -1;
-    resizeKissCanvas();
   }
 
-  function spawnScreenKiss(x, y, scale) {
+  function spawnScreenKiss(x, y) {
     playKissSfx();
-    // Rosy translucent kiss mark printed right onto the screen glass
     kissState.marks.push({
       x: x,
       y: y,
-      rot: (Math.random() - 0.5) * 0.45,
-      scale: scale * (0.9 + Math.random() * 0.25),
-      life: 1.0
+      life: 1.0,
+      rot: (Math.random() - 0.5) * 0.35
     });
-    // Burst of floating hearts & sparkles drifting across the screen
-    var heartColors = ["#ff5c8a", "#ff85a1", "#ff3d6e", "#ffd166", "#ffb3c6"];
-    for (var i = 0; i < 14; i++) {
-      var ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 2.1;
-      var spd = 55 + Math.random() * 110;
+    var cols = ["#ff6b8b", "#ff9bb3", "#ffd166", "#ff4d79", "#ffb8c9"];
+    for (var i = 0; i < 16; i++) {
+      var ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 2.2;
+      var spd = 55 + Math.random() * 115;
       kissState.hearts.push({
-        x: x + (Math.random() - 0.5) * 22,
-        y: y + (Math.random() - 0.5) * 16,
+        x: x + (Math.random() - 0.5) * 24,
+        y: y + (Math.random() - 0.5) * 18,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 30,
-        size: (12 + Math.random() * 14) * Math.max(0.75, scale),
-        col: heartColors[i % heartColors.length],
-        phase: Math.random() * Math.PI * 2,
+        vy: Math.sin(ang) * spd - 35,
+        size: 10 + Math.random() * 13,
         life: 1.0,
-        decay: 0.32 + Math.random() * 0.22,
-        isSparkle: i % 4 === 3
+        decay: 0.36 + Math.random() * 0.25,
+        col: cols[i % cols.length],
+        wobble: Math.random() * Math.PI * 2
       });
     }
   }
 
-  function drawLipKissMark(c, x, y, sc, rot, alpha) {
+  function drawHeartShape(c, x, y, size, col, alpha) {
     c.save();
+    c.globalAlpha = Math.max(0, alpha);
+    c.translate(x, y);
+    c.fillStyle = col;
+    c.beginPath();
+    c.moveTo(0, size * 0.32);
+    c.bezierCurveTo(-size * 0.55, -size * 0.15, -size * 0.52, -size * 0.68, 0, -size * 0.25);
+    c.bezierCurveTo(size * 0.52, -size * 0.68, size * 0.55, -size * 0.15, 0, size * 0.32);
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
+
+  function drawLipMark(c, x, y, alpha, rot) {
+    c.save();
+    c.globalAlpha = Math.max(0, alpha * 0.78);
     c.translate(x, y);
     c.rotate(rot);
-    c.scale(sc, sc);
-    c.globalAlpha = alpha * 0.78;
-    // Upper lip bow
-    c.fillStyle = "#e84a72";
+    c.fillStyle = "#f25c7f";
+    // Upper lip cupid bow
     c.beginPath();
-    c.moveTo(-18, 0);
-    c.quadraticCurveTo(-9, -12, 0, -5);
-    c.quadraticCurveTo(9, -12, 18, 0);
-    c.quadraticCurveTo(8, -2, 0, -1);
-    c.quadraticCurveTo(-8, -2, -18, 0);
+    c.moveTo(-18, -1);
+    c.quadraticCurveTo(-8, -11, 0, -4);
+    c.quadraticCurveTo(8, -11, 18, -1);
+    c.quadraticCurveTo(0, -1, -18, -1);
     c.closePath();
     c.fill();
-    // Lower plush lip
+    // Lower lip
     c.beginPath();
     c.moveTo(-16, 2);
-    c.quadraticCurveTo(0, 15, 16, 2);
-    c.quadraticCurveTo(0, 5, -16, 2);
-    c.closePath();
-    c.fill();
-    // Soft glossy glass highlight
-    c.fillStyle = "rgba(255, 235, 242, 0.55)";
-    c.beginPath(); c.ellipse(-5, 6, 4.5, 1.8, 0.15, 0, Math.PI * 2); c.fill();
-    c.restore();
-  }
-
-  function drawFloatingHeart(c, x, y, size, col, alpha) {
-    c.save();
-    c.translate(x, y);
-    c.globalAlpha = alpha;
-    c.fillStyle = col;
-    var r = size * 0.5;
-    c.beginPath();
-    c.moveTo(0, r * 0.65);
-    c.bezierCurveTo(-r * 1.25, -r * 0.15, -r * 1.05, -r * 1.15, 0, -r * 0.35);
-    c.bezierCurveTo(r * 1.05, -r * 1.15, r * 1.25, -r * 0.15, 0, r * 0.65);
+    c.quadraticCurveTo(0, 14, 16, 2);
+    c.quadraticCurveTo(0, 4, -16, 2);
     c.closePath();
     c.fill();
     c.restore();
   }
 
-  function updateAndRenderKissOtter(dt) {
-    if (kissCanvas.width < 10 || kissCanvas.height < 10) resizeKissCanvas();
-    kctx.clearRect(0, 0, kissW, kissH);
-    kissState.openTime += dt;
+  function updateAndDrawKissOtter(dt) {
+    if (!kctx || !kissCanvas || !state.letterShown || state.letterDismissed) return;
+    var rect = letterOverlay.getBoundingClientRect();
+    var W = Math.max(1, rect.width || window.innerWidth);
+    var H = Math.max(1, rect.height || window.innerHeight);
+    kctx.clearRect(0, 0, W, H);
 
-    var minDim = Math.min(kissW, kissH);
-    var isNarrowPhone = kissW < 520;
-    var baseScale = isNarrowPhone
-      ? Math.max(0.46, Math.min(0.68, kissW / 620))
-      : Math.max(0.56, Math.min(1.04, minDim / 520));
-    var cycleDur = 6.2;
-    var cycleIdx = Math.floor(kissState.openTime / cycleDur);
-    var lt = kissState.openTime % cycleDur;
-    // Alternates sides: starts bottom-right, next visit bottom-left (keeps center letter clear)
-    var side = (cycleIdx % 2 === 0) ? 1 : -1;
-    var marginX = isNarrowPhone ? Math.max(58, kissW * 0.16) : Math.min(126, kissW * 0.20);
-    var anchorX = side > 0 ? (kissW - marginX) : marginX;
-    var anchorY = kissH - (isNarrowPhone ? 44 : Math.min(72, kissH * 0.12));
-
-    var ox = anchorX;
-    var oy = kissH + 170 * baseScale;
-    var sc = baseScale;
-    var kissing = 0;
-    var headTilt = 0;
-    var waddle = 0;
-    var visible = false;
-
-    if (lt >= 0.7 && lt < 5.7) {
-      visible = true;
-      if (lt < 1.55) {
-        // Phase 1: Pops & hops cheerfully onto screen from bottom corner
-        var ep = (lt - 0.7) / 0.85;
-        var ease = 1 - Math.pow(1 - ep, 3);
-        oy = (kissH + 150 * baseScale) + (anchorY - (kissH + 150 * baseScale)) * ease - Math.abs(Math.sin(ep * Math.PI * 2)) * 18 * baseScale;
-        waddle = Math.sin(ep * Math.PI * 4) * 0.8;
-      } else if (lt < 2.55) {
-        // Phase 2: Leans right up to the screen for KISS #1!
-        var kp1 = (lt - 1.55) / 1.0;
-        var kCurve1 = Math.sin(kp1 * Math.PI);
-        oy = anchorY - kCurve1 * 28 * baseScale;
-        ox = anchorX - side * kCurve1 * 24 * baseScale;
-        sc = baseScale * (1 + kCurve1 * 0.44);
-        kissing = kCurve1;
-        headTilt = -side * kCurve1 * 0.16;
-        if (kp1 > 0.45 && kissState.lastKissId < cycleIdx * 2) {
-          kissState.lastKissId = cycleIdx * 2;
-          spawnScreenKiss(ox, oy - 16 * sc, baseScale);
-        }
-      } else if (lt < 3.15) {
-        // Phase 3: Pulls back slightly, giggles & blinks happily
-        var gp = (lt - 2.55) / 0.6;
-        oy = anchorY - Math.sin(gp * Math.PI) * 8 * baseScale;
-        waddle = Math.sin(gp * Math.PI * 2) * 0.45;
-      } else if (lt < 4.2) {
-        // Phase 4: Leans in again for KISS #2!
-        var kp2 = (lt - 3.15) / 1.05;
-        var kCurve2 = Math.sin(kp2 * Math.PI);
-        oy = anchorY - kCurve2 * 34 * baseScale;
-        ox = anchorX - side * kCurve2 * 30 * baseScale;
-        sc = baseScale * (1 + kCurve2 * 0.50);
-        kissing = kCurve2;
-        headTilt = side * kCurve2 * 0.15;
-        if (kp2 > 0.45 && kissState.lastKissId < cycleIdx * 2 + 1) {
-          kissState.lastKissId = cycleIdx * 2 + 1;
-          spawnScreenKiss(ox, oy - 18 * sc, baseScale * 1.08);
-        }
-      } else if (lt < 4.95) {
-        // Phase 5: Happy wiggle & smile
-        var wp = (lt - 4.2) / 0.75;
-        oy = anchorY - Math.abs(Math.sin(wp * Math.PI * 2)) * 10 * baseScale;
-        waddle = Math.sin(wp * Math.PI * 4) * 0.7;
-      } else {
-        // Phase 6: Ducks playfully back down before popping up on the other side
-        var dp = (lt - 4.95) / 0.75;
-        var dease = dp * dp;
-        oy = anchorY + ((kissH + 165 * baseScale) - anchorY) * dease;
-      }
+    kissState.timer += dt;
+    if (kissState.timer >= kissState.cycleDur) {
+      kissState.timer = 0;
+      kissState.side *= -1;
+      kissState.kissedThisCycle = false;
     }
 
-    // Draw fading rosy kiss marks on the screen glass
+    var p = kissState.timer / kissState.cycleDur;
+    var isCompact = W < 620;
+    var baseScale = isCompact ? 0.72 : 1.02;
+
+    // Position neatly in bottom-right or bottom-left corner so center letter stays readable
+    var marginX = isCompact ? 62 : 112;
+    var targetX = kissState.side > 0 ? (W - marginX) : marginX;
+    var hiddenY = H + 115 * baseScale;
+    var peekY = H - (isCompact ? 56 : 74) * baseScale;
+
+    var curY = hiddenY;
+    var curScale = baseScale;
+    var isKissing = false;
+    var bubbleAlpha = 0;
+
+    if (p < 0.22) {
+      // Pop up playfully from bottom corner
+      var e1 = smooth(p / 0.22);
+      curY = lerp(hiddenY, peekY, e1);
+    } else if (p < 0.44) {
+      // Lean RIGHT UP to the screen glass to plant a kiss!
+      var e2 = smooth((p - 0.22) / 0.16);
+      curY = lerp(peekY, peekY - 26 * baseScale, e2);
+      curScale = lerp(baseScale, baseScale * 1.42, e2);
+      isKissing = e2 > 0.65;
+      bubbleAlpha = e2;
+      if (isKissing && !kissState.kissedThisCycle) {
+        kissState.kissedThisCycle = true;
+        spawnScreenKiss(targetX, curY - 12 * curScale);
+      }
+    } else if (p < 0.68) {
+      // Pull back smiling shyly with hearts floating
+      var e3 = smooth((p - 0.44) / 0.24);
+      curY = lerp(peekY - 26 * baseScale, peekY, e3);
+      curScale = lerp(baseScale * 1.42, baseScale, e3);
+      bubbleAlpha = Math.max(0, 1 - e3 * 1.4);
+    } else if (p < 0.84) {
+      // Duck playfully back down before popping up on opposite side
+      var e4 = smooth((p - 0.68) / 0.16);
+      curY = lerp(peekY, hiddenY, e4);
+    } else {
+      curY = hiddenY;
+    }
+
+    // Draw fading kiss lip marks on the screen glass
     for (var m = kissState.marks.length - 1; m >= 0; m--) {
       var mk = kissState.marks[m];
-      mk.life -= dt * 0.34;
+      mk.life -= dt * 0.24;
       if (mk.life <= 0) { kissState.marks.splice(m, 1); continue; }
-      drawLipKissMark(kctx, mk.x, mk.y, mk.scale, mk.rot, Math.min(1, mk.life * 1.4));
+      drawLipMark(kctx, mk.x, mk.y, mk.life, mk.rot);
     }
 
-    // Draw the second realistic honey-chestnut river otter
-    if (visible) {
-      var kBlink = (lt > 2.75 && lt < 2.90);
-      drawRealisticOtter(kctx, ox, oy, sc, {
-        furTone: "honey",
-        waddle: waddle,
-        blink: kBlink,
-        kissing: kissing,
-        headTilt: headTilt,
-        pawLift: kissing * 0.55
-      });
-
-      // Cute floating "Mwah! ♥" pill during kiss moments
-      if (kissing > 0.55) {
-        kctx.save();
-        kctx.globalAlpha = Math.min(1, (kissing - 0.55) * 2.5);
-        var bx = Math.max(66, Math.min(kissW - 66, ox - side * 14 * baseScale));
-        var by = Math.max(32, oy - 86 * sc);
-        rRect(kctx, bx - 52, by - 17, 104, 34, 17);
-        kctx.fillStyle = "rgba(255, 245, 247, 0.94)";
-        kctx.fill();
-        kctx.strokeStyle = "#e05a7a";
-        kctx.lineWidth = 2;
-        kctx.stroke();
-        kctx.fillStyle = "#b82d52";
-        kctx.font = "700 14px Georgia, serif";
-        kctx.textAlign = "center";
-        kctx.fillText("Mwah! \u2665", bx, by + 5);
-        kctx.restore();
-      }
-    }
-
-    // Update & draw floating hearts & sparkles
+    // Draw floating hearts & sparkles drifting across the screen
     for (var h = kissState.hearts.length - 1; h >= 0; h--) {
       var ht = kissState.hearts[h];
-      ht.x += (ht.vx + Math.sin(kissState.openTime * 4 + ht.phase) * 24) * dt;
+      ht.x += ht.vx * dt + Math.sin(state.wallTime * 3.5 + ht.wobble) * 18 * dt;
       ht.y += ht.vy * dt;
-      ht.vx *= 0.97;
-      ht.vy = Math.max(-130, ht.vy - 18 * dt);
+      ht.vy -= 18 * dt; // gentle float upward
       ht.life -= ht.decay * dt;
       if (ht.life <= 0) { kissState.hearts.splice(h, 1); continue; }
-      var al = Math.min(1, ht.life * 1.5);
-      if (ht.isSparkle) {
+      drawHeartShape(kctx, ht.x, ht.y, ht.size, ht.col, ht.life);
+    }
+
+    // Draw the second warm honey-chestnut river otter
+    if (curY < hiddenY - 2) {
+      drawRealisticOtter(kctx, targetX, curY, curScale, {
+        honey: true,
+        peekOnly: true,
+        squeezed: isKissing,
+        kissFace: isKissing,
+        waddle: isKissing ? 0 : Math.sin(state.wallTime * 3.2) * 0.45
+      });
+
+      // Cute "Mwah! ♥" speech bubble
+      if (bubbleAlpha > 0.05) {
+        var bx = kissState.side > 0 ? targetX - 52 * baseScale : targetX + 52 * baseScale;
+        var by = curY - 76 * curScale;
         kctx.save();
-        kctx.globalAlpha = al;
-        kctx.fillStyle = ht.col;
-        kctx.font = "700 " + Math.round(ht.size) + "px Georgia, serif";
+        kctx.globalAlpha = bubbleAlpha;
+        kctx.fillStyle = "rgba(255,248,242,0.95)";
+        kctx.strokeStyle = "#d96a7e";
+        kctx.lineWidth = 2;
+        rRectPath(kctx, bx - 48, by - 18, 96, 34, 17);
+        kctx.fill();
+        kctx.stroke();
+        kctx.fillStyle = "#b53f59";
+        kctx.font = "700 14px Georgia,serif";
         kctx.textAlign = "center";
-        kctx.fillText("\u2726", ht.x, ht.y);
+        kctx.fillText("Mwah! \u2665", bx, by + 4);
         kctx.restore();
-      } else {
-        drawFloatingHeart(kctx, ht.x, ht.y, ht.size, ht.col, al);
       }
     }
   }
 
   // =========================================================================
-  // 6. SCENE RENDERERS (CHAPTERS 1 TO 9)
+  // 8. ALL 9 DOODLE / SKETCHBOOK CHAPTER SCENES
   // =========================================================================
-  function fillPaperBg() {
-    ctx.fillStyle = paperPat || PAPER;
-    ctx.fillRect(0, 0, VW, VH);
-  }
 
-  // CH 1: ORIENTATION CONFERENCE ROOM (MARCH 2024)
-  function drawScene1(p, bi) {
-    fillPaperBg();
-    // Warm watercolor wall wash & visible wood-grain floor
-    var wg = ctx.createLinearGradient(0, 0, 0, 430);
-    wg.addColorStop(0, "rgba(222,208,186,0.55)"); wg.addColorStop(1, "rgba(238,228,210,0.4)");
-    ctx.fillStyle = wg; ctx.fillRect(0, 0, VW, 430);
-    var fg = ctx.createLinearGradient(0, 430, 0, VH);
-    fg.addColorStop(0, "#8c6d54"); fg.addColorStop(1, "#664c38");
-    ctx.fillStyle = fg; ctx.fillRect(0, 430, VW, VH - 430);
-    for (var fy = 456; fy < VH; fy += 30) sketchLine(0, fy, VW, fy, fy, "rgba(40,28,20,0.22)", 1.3, 0.5);
+  // CH 1: ORIENTATION CONFERENCE ROOM (NO BUILDING WELCOME TEXT, SWAPPED DIAGONAL)
+  function drawSceneConference(localT, bi) {
+    drawSketchPaper();
+    // Sunlit wall wash
+    ctx.fillStyle = "rgba(232,220,198,0.52)";
+    ctx.fillRect(18, 18, VW - 36, 404);
+    // Warm wood floor
+    ctx.fillStyle = "#c8a98a";
+    ctx.fillRect(18, 422, VW - 36, VH - 440);
+    for (var fy = 452; fy < VH - 18; fy += 32) {
+      sketchLine(18, fy, VW - 18, fy, fy, "rgba(95,68,46,0.28)", 1.6, 0.8);
+    }
 
-    // Wall Projection Screen — STRICTLY ONLY "MARCH 2024 · ORIENTATION DAY"
-    sketchRect(350, 48, 580, 194, 12, "#202938", INK, 101, 2.6);
-    sketchRect(364, 60, 552, 170, 8, "#29384f", null, 102, 0);
-    ctx.fillStyle = "#f7f0e2"; ctx.textAlign = "center";
-    ctx.font = "700 31px Georgia, serif";
-    ctx.fillText("MARCH 2024 \u00b7 ORIENTATION DAY", 640, 152);
-    sketchLine(470, 176, 810, 176, 103, "rgba(232,198,146,0.6)", 1.8, 0.6);
+    // Right window blinds + morning sunbeam
+    sketchRect(1085, 42, 155, 310, 6, "#fffaf0", INK, 101, 2.2);
+    for (var bl = 62; bl < 344; bl += 22) {
+      sketchLine(1090, bl, 1235, bl, bl, "rgba(130,112,92,0.45)", 2, 0.6);
+    }
+    var beam = ctx.createLinearGradient(1085, 80, 560, 500);
+    beam.addColorStop(0, "rgba(255,235,180,0.34)");
+    beam.addColorStop(1, "rgba(255,235,180,0)");
+    ctx.fillStyle = beam;
+    ctx.beginPath(); ctx.moveTo(1085, 42); ctx.lineTo(1240, 352); ctx.lineTo(540, 540); ctx.lineTo(390, 260); ctx.closePath(); ctx.fill();
 
-    // Right window blinds + sunbeam
-    sketchRect(1110, 44, 145, 340, 6, "#f7efe0", INK, 104, 2.0);
-    for (var by = 60; by < 375; by += 20) sketchLine(1116, by, 1248, by, by, "#b8ab98", 2.0, 0.4);
+    // Wall Presentation Screen — STRICTLY ONLY "MARCH 2024 · ORIENTATION DAY"
+    sketchRect(365, 50, 550, 192, 12, "#243248", INK, 102, 3);
+    ctx.fillStyle = "#faf3e6";
+    ctx.textAlign = "center";
+    ctx.font = "700 30px Georgia,serif";
+    ctx.fillText("MARCH 2024 \u00b7 ORIENTATION DAY", 640, 154);
+    sketchLine(475, 178, 805, 178, 103, "rgba(236,198,142,0.65)", 2.2, 0.7);
 
-    // Back row colleagues + POORNIMA in FAR-LEFT diagonal chair
-    drawSeated(265, 424, 0.94, { isP: true, facing: 1, glance: bi === 1 ? 0.9 : 0.2, smile: 0.65 });
-    var shirts = ["#779982", "#b88a6e", "#957da6", "#c4a362", "#6e92a6"];
-    for (var i = 0; i < 5; i++) drawSeated(410 + i * 135, 422, 0.88, { shirt: shirts[i], facing: i < 2 ? 1 : -1, smile: 0.35 });
+    // Back row joiners + POORNIMA at FAR-LEFT diagonal seat
+    drawSeatedDoodle(252, 426, 0.96, { isP: true, look: bi === 1 ? 6 : 2, smile: bi === 1 ? 0.85 : 0.45 });
+    var shirts = ["#82ab8b", "#cfa07e", "#a98cba", "#d9b977", "#7faeb0"];
+    for (var i = 0; i < 5; i++) {
+      drawSeatedDoodle(405 + i * 150, 426, 0.94, { shirt: shirts[i], look: i < 2 ? 2 : -2, smile: 0.35 });
+    }
 
-    // Perspective walnut conference table
-    ctx.fillStyle = "#7a5338"; ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(290, 444); ctx.lineTo(990, 444); ctx.lineTo(1210, VH); ctx.lineTo(70, VH);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Sketchbook notebooks on table
-    [[370, 490], [820, 492], [300, 565], [880, 575]].forEach(function (n, idx) {
-      sketchRect(n[0], n[1], 56, 26, 4, "#faf3e6", INK, 120 + idx, 1.5);
-    });
+    // Walnut Conference Table
+    sketchRect(170, 444, 940, 124, 16, "#8c6142", INK, 110, 2.8);
+    // Sketchbook notepads on table
+    sketchRect(275, 468, 56, 30, 4, "#fbf6ec", INK, 111, 1.8);
+    sketchRect(605, 474, 56, 30, 4, "#fbf6ec", INK, 112, 1.8);
+    sketchRect(885, 468, 56, 30, 4, "#fbf6ec", INK, 113, 1.8);
 
-    // Front row colleagues + CHARAN in NEAR-RIGHT diagonal chair (swapped diagonal)
-    drawSeated(185, 576, 1.04, { shirt: "#8d9c7e", facing: 1, smile: 0.3 });
-    drawSeated(445, 592, 1.04, { shirt: "#a8838e", facing: 1, smile: 0.3 });
-    drawSeated(725, 592, 1.04, { shirt: "#8c7f70", facing: -1, smile: 0.3 });
-    drawSeated(1015, 588, 1.08, { isP: false, shirt: "#749ec7", facing: -1, glance: bi === 1 ? -0.9 : -0.2, smile: 0.7 });
+    // Front row joiners + CHARAN at NEAR-RIGHT diagonal seat
+    drawSeatedDoodle(250, 594, 1.04, { shirt: "#d4a67d", look: 2, smile: 0.3 });
+    drawSeatedDoodle(485, 594, 1.04, { shirt: "#93ab90", look: 0, smile: 0.3 });
+    drawSeatedDoodle(725, 594, 1.04, { shirt: "#b890a2", look: -2, smile: 0.3 });
+    drawSeatedDoodle(992, 590, 1.08, { isP: false, shirt: "#7ca6cf", look: bi === 1 ? -7 : -3, smile: bi === 1 ? 0.85 : 0.45 });
 
+    // Subtle hand-drawn dotted glance arc on Beat 1
     if (bi === 1) {
       ctx.save();
-      ctx.strokeStyle = "rgba(215, 140, 88, 0.45)";
-      ctx.lineWidth = 2.2; ctx.setLineDash([8, 10]);
-      ctx.beginPath(); ctx.moveTo(286, 354); ctx.lineTo(992, 496); ctx.stroke();
+      ctx.strokeStyle = "rgba(214,132,96,0.58)";
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([8, 10]);
+      ctx.beginPath(); ctx.moveTo(276, 366); ctx.quadraticCurveTo(640, 434, 968, 514); ctx.stroke();
       ctx.restore();
     }
   }
 
-  // CH 2: SAME TEAM & FLOOR CHIT-CHAT
-  function drawScene2(p, bi) {
-    fillPaperBg();
-    ctx.fillStyle = "rgba(220,210,196,0.45)"; ctx.fillRect(0, 0, VW, 440);
-    ctx.fillStyle = "#6e5c4e"; ctx.fillRect(0, 440, VW, 280);
+  // CH 2: SAME TEAM, SAME FLOOR
+  function drawSceneOfficeFloor(localT, bi) {
+    drawSketchPaper();
+    ctx.fillStyle = "rgba(230,220,204,0.5)";
+    ctx.fillRect(18, 18, VW - 36, 422);
+    ctx.fillStyle = "#b89d82";
+    ctx.fillRect(18, 440, VW - 36, VH - 458);
 
-    // Wide office window
-    sketchRect(80, 46, 1120, 210, 8, "rgba(186,216,238,0.45)", INK, 201, 2.2);
-
-    // Background colleagues dimming in beat 1
-    ctx.save();
-    ctx.globalAlpha = bi === 1 ? 0.38 : 0.9;
-    drawSeated(235, 456, 0.94, { shirt: "#779982", facing: 1, smile: 0.45 });
-    drawSeated(1045, 456, 0.94, { shirt: "#b88a6e", facing: -1, smile: 0.45 });
-    ctx.restore();
-
-    // Shared desk & monitors
-    sketchRect(130, 466, 1020, 42, 8, "#a68362", INK, 202, 2.4);
-    [475, 805].forEach(function (mx, idx) {
-      sketchRect(mx - 40, 404, 80, 52, 6, "#363e4d", INK, 205 + idx, 2.0);
-      sketchRect(mx - 34, 410, 68, 38, 4, "#b8d9f0", null, 207 + idx, 0);
+    // Warm pendant lights
+    [320, 640, 960].forEach(function (lx, idx) {
+      sketchLine(lx, 18, lx, 102, 200 + idx, INK, 2.5);
+      sketchRect(lx - 32, 100, 64, 22, 10, "#e8c47d", INK, 205 + idx, 2.2);
+      var lg = safeGrad(ctx, lx, 130, 8, lx, 220, 200);
+      lg.addColorStop(0, "rgba(255,224,158,0.36)");
+      lg.addColorStop(1, "rgba(255,224,158,0)");
+      ctx.fillStyle = lg;
+      ctx.fillRect(lx - 200, 118, 400, 290);
     });
 
-    // Little potted desk plant
-    sketchRect(622, 434, 36, 32, 6, "#c97d5d", INK, 210, 1.8);
-    sketchCircle(640, 424, 18, 12, "#6ea36e", INK, 211, 1.8);
+    // Potted doodle plants
+    [130, 1145].forEach(function (px, idx) {
+      sketchRect(px - 22, 396, 44, 46, 6, "#c98160", INK, 210 + idx, 2.2);
+      sketchCircle(px, 384, 24, 18, "#7ab07c", INK, 215 + idx, 2);
+      sketchCircle(px - 14, 376, 14, 12, "#8bc28c", INK, 218 + idx, 1.8);
+      sketchCircle(px + 14, 378, 14, 12, "#8bc28c", INK, 220 + idx, 1.8);
+    });
 
-    drawSeated(540, 492, 1.06, { isP: true, facing: 1, smile: 0.85 });
-    drawSeated(740, 492, 1.06, { isP: false, shirt: "#749ec7", facing: -1, smile: 0.85 });
+    // Coworkers softly fading in beat 1
+    ctx.save();
+    ctx.globalAlpha = bi === 1 ? 0.38 : 0.92;
+    drawSeatedDoodle(240, 448, 0.90, { shirt: "#82ab8b", look: 2, smile: 0.45 });
+    drawSeatedDoodle(1040, 448, 0.90, { shirt: "#cfa07e", look: -2, smile: 0.45 });
+    ctx.restore();
+
+    // Shared workstation desk
+    sketchRect(140, 456, 1000, 112, 14, "#9d7655", INK, 225, 2.6);
+    sketchRect(435, 392, 92, 62, 6, "#3a4252", INK, 226, 2.2);
+    sketchRect(444, 400, 74, 46, 4, "#b8d9f2", INK, 227, 1.5);
+    sketchRect(752, 392, 92, 62, 6, "#3a4252", INK, 228, 2.2);
+    sketchRect(761, 400, 74, 46, 4, "#f5d3df", INK, 229, 1.5);
+
+    drawSeatedDoodle(540, 522, 1.08, { isP: false, shirt: "#7ca6cf", look: 6, smile: 0.8 });
+    drawSeatedDoodle(740, 522, 1.08, { isP: true, look: -6, smile: 0.88 });
+
+    // Little floating doodle chatter bubbles
+    for (var d = 0; d < 3; d++) {
+      var dy = 342 - ((state.wallTime * 28 + d * 34) % 86);
+      var da = 1 - ((342 - dy) / 86);
+      ctx.fillStyle = "rgba(222,148,118," + (da * 0.72).toFixed(2) + ")";
+      ctx.beginPath(); ctx.arc(620 + d * 22, dy, 5.5, 0, Math.PI * 2); ctx.fill();
+    }
   }
 
   // CH 3 & CH 5: STRIDE-SYNCED MULTI-LAYER PARALLAX COURTYARD WALK
-  function drawCourtyard(isGolden, holdingHands) {
-    var t = state.wallTime;
-    var scroll = t * 92;
-    var phase = t * 4.5;
+  function drawSceneCourtyard(isGolden, holdingHands) {
+    var scroll = state.wallTime * 88;
+    var phase = state.wallTime * 4.4;
 
-    // Watercolor sky wash
-    var sg = ctx.createLinearGradient(0, 0, 0, 500);
     if (isGolden) {
-      sg.addColorStop(0, "#5c6c99"); sg.addColorStop(0.55, "#d69474"); sg.addColorStop(1, "#f7d49c");
+      drawWatercolorSky("#6874a6", "#d99270", "#f7d49e", false);
     } else {
-      sg.addColorStop(0, "#84b4de"); sg.addColorStop(0.58, "#c7dff2"); sg.addColorStop(1, "#faf4e8");
-    }
-    ctx.fillStyle = sg; ctx.fillRect(0, 0, VW, 500);
-
-    // Distant skyline (0.16x)
-    var sOff = -(scroll * 0.16) % 380;
-    ctx.fillStyle = isGolden ? "rgba(138,104,116,0.45)" : "rgba(154,178,204,0.45)";
-    for (var sx = sOff - 380; sx < VW + 380; sx += 380) {
-      ctx.fillRect(sx + 20, 290, 90, 210);
-      ctx.fillRect(sx + 135, 240, 110, 260);
-      ctx.fillRect(sx + 270, 305, 85, 195);
+      drawWatercolorSky("#86b5de", "#c5dfef", "#faf1df", false);
     }
 
-    // Twin Cream & White Glass-Banded Office Towers + Skybridge (0.45x)
-    var bOff = -(scroll * 0.45) % 880;
-    for (var bx = bOff - 880; bx < VW + 880; bx += 880) {
-      sketchRect(bx + 70, 68, 250, 432, 16, isGolden ? "#edd0b0" : "#f2e6d4", INK, 301, 2.1);
-      for (var wy = 102; wy < 450; wy += 50) {
-        sketchRect(bx + 80, wy, 230, 24, 4, isGolden ? "#4f6885" : "#4a789e", INK, 302, 1.3);
+    // Distant skyline (0.18x parallax)
+    var farOff = -(scroll * 0.18) % 360;
+    for (var fx = farOff - 360; fx < VW + 360; fx += 360) {
+      sketchRect(fx + 20, 265, 96, 215, 6, isGolden ? "#b08882" : "#b8cbe0", "rgba(40,33,28,0.3)", 301, 1.6);
+      sketchRect(fx + 140, 218, 118, 262, 6, isGolden ? "#bd9484" : "#c6d6e6", "rgba(40,33,28,0.3)", 302, 1.6);
+    }
+
+    // Twin Cream-and-White Glass-Banded Curved Towers + Skybridge (0.48x parallax)
+    var midOff = -(scroll * 0.48) % 860;
+    for (var tx = midOff - 860; tx < VW + 860; tx += 860) {
+      sketchRect(tx + 90, 62, 230, 420, 16, isGolden ? "#f0cfa8" : "#f4ead7", INK, 310, 2.4);
+      for (var wy = 100; wy < 430; wy += 52) {
+        sketchRect(tx + 102, wy, 206, 25, 5, isGolden ? "#4f6885" : "#4b7aa1", INK, 312 + wy, 1.7);
       }
-      sketchRect(bx + 318, 180, 116, 26, 6, "#f4f0e8", INK, 303, 1.8);
-      sketchRect(bx + 432, 52, 260, 448, 18, isGolden ? "#f5e3d2" : "#faf7f0", INK, 304, 2.1);
-      for (var wy2 = 88; wy2 < 450; wy2 += 50) {
-        sketchRect(bx + 442, wy2, 240, 24, 4, isGolden ? "#47607d" : "#426f96", INK, 305, 1.3);
+      // Overhead louvered skybridge
+      sketchRect(tx + 314, 170, 114, 26, 4, "#f2ece1", INK, 320, 2.2);
+      // Right white tower
+      sketchRect(tx + 422, 46, 240, 436, 18, isGolden ? "#f5e0d0" : "#fcfaf5", INK, 321, 2.4);
+      for (var wy2 = 88; wy2 < 430; wy2 += 52) {
+        sketchRect(tx + 434, wy2, 216, 25, 5, isGolden ? "#475f7a" : "#45749c", INK, 322 + wy2, 1.7);
       }
     }
 
-    // White-flowering plumeria trees (0.76x)
-    var pOff = -(scroll * 0.76) % 280;
-    for (var px = pOff - 280; px < VW + 280; px += 280) {
-      sketchCircle(px + 80, 468, 56, 38, isGolden ? "#567549" : "#64995c", INK, 310, 2.0);
-      sketchCircle(px + 150, 476, 46, 32, isGolden ? "#4b6940" : "#588c52", INK, 311, 2.0);
-      sketchCircle(px + 65, 456, 6, 6, "#fffdf8", INK, 312, 1.1);
-      sketchCircle(px + 102, 466, 6, 6, "#fffdf8", INK, 313, 1.1);
-      sketchCircle(px + 146, 468, 5.5, 5.5, "#fffdf8", INK, 314, 1.1);
+    // Plumeria shrubs with white blossoms (0.78x parallax)
+    var shOff = -(scroll * 0.78) % 250;
+    for (var sx = shOff - 250; sx < VW + 250; sx += 250) {
+      sketchCircle(sx + 65, 468, 60, 40, isGolden ? "#668c54" : "#6ca868", INK, 340, 2.1);
+      sketchCircle(sx + 155, 474, 52, 34, isGolden ? "#5c804c" : "#629c5e", INK, 341, 2.1);
+      sketchCircle(sx + 52, 456, 6.5, 6.5, "#fffef8", INK, 342, 1.4);
+      sketchCircle(sx + 88, 468, 6, 6, "#fffef8", INK, 343, 1.4);
+      sketchCircle(sx + 148, 462, 6.5, 6.5, "#fffef8", INK, 344, 1.4);
     }
 
-    // Terracotta-striped pavers (1.0x stride-synced)
-    ctx.fillStyle = isGolden ? "#b59d8d" : "#c7bfb4";
-    ctx.fillRect(0, 496, VW, 224);
-    var gOff = -scroll % 140;
-    for (var gx = gOff - 140; gx < VW + 140; gx += 140) {
-      ctx.fillStyle = "rgba(182, 102, 78, 0.38)";
-      ctx.fillRect(gx, 548, 60, 56);
-      sketchLine(gx, 496, gx - 28, VH, 320, "rgba(40,33,28,0.22)", 1.4, 0.5);
+    // Terracotta-striped interlock paver walkway (1.0x stride-synced)
+    ctx.fillStyle = isGolden ? "#b8a090" : "#cfc4b6";
+    ctx.fillRect(0, 480, VW, 240);
+    sketchLine(0, 480, VW, 480, 350, INK, 2.4);
+    var pvOff = -scroll % 160;
+    for (var px = pvOff - 160; px < VW + 160; px += 160) {
+      sketchRect(px, 492, 62, 210, 4, isGolden ? "rgba(186,104,78,0.52)" : "rgba(192,110,84,0.45)", "rgba(40,33,28,0.22)", 351, 1.4);
     }
 
-    // Couple
+    // Couple walking
     if (holdingHands) {
-      drawHoldingHandsCouple(640, 616, 1.24, phase);
+      drawHoldingHandsCouple(640, 600, 1.22, phase);
     } else {
-      drawWalker(580, 614, 1.20, false, phase, true);
-      drawWalker(695, 618, 1.18, true, phase + 0.35, true);
+      drawWalkingDoodle(588, 598, 1.18, phase, { isP: false, coffee: true });
+      drawWalkingDoodle(694, 600, 1.16, phase + 0.38, { isP: true, coffee: true });
+    }
+
+    // Drifting white plumeria petals
+    for (var pt = 0; pt < 16; pt++) {
+      var ptx = ((pt * 130 - state.wallTime * 54) % VW + VW) % VW;
+      var pty = 110 + (pt * 41 + state.wallTime * 22) % 370;
+      sketchCircle(ptx, pty, 5.5, 3, "#fffdf8", "rgba(40,33,28,0.35)", 360 + pt, 1);
     }
   }
 
-  // CH 4: DIWALI HOLIDAYS & MIDNIGHT BUS NIGHT (12:00 AM -> 3:00 AM)
+  // CH 4: DIWALI HOLIDAYS · MOVING MIDNIGHT BUS + ALL 5 TIMESTAMPED PHONE MESSAGES
   var lastBusChatCount = 0;
-  function drawScene4(p, bi) {
-    var t = state.wallTime;
-    var scroll = t * 420;
-    var bounce = Math.sin(t * 12) * 1.8;
+  function drawSceneMidnightBus(localT, bi) {
+    drawWatercolorSky("#070b1a", "#111a36", "#1d284a", true);
 
-    // Deep indigo gel-pen & watercolor night sky
-    var sg = ctx.createLinearGradient(0, 0, 0, 520);
-    sg.addColorStop(0, "#070c1d"); sg.addColorStop(0.65, "#111b38"); sg.addColorStop(1, "#1c294c");
-    ctx.fillStyle = sg; ctx.fillRect(0, 0, VW, 520);
-
-    // Passing amber streetlamps
-    var lOff = -(scroll * 0.72) % 440;
-    for (var lx = lOff - 440; lx < VW + 440; lx += 440) {
-      ctx.strokeStyle = "#2b3552"; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(lx + 180, 518); ctx.lineTo(lx + 180, 250); ctx.lineTo(lx + 216, 250); ctx.stroke();
-      var lg = ctx.createRadialGradient(lx + 216, 256, 4, lx + 216, 256, 120);
-      lg.addColorStop(0, "rgba(255, 204, 118, 0.58)"); lg.addColorStop(1, "rgba(255, 204, 118, 0)");
-      ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx + 216, 256, 120, 0, Math.PI * 2); ctx.fill();
+    var scroll = state.wallTime * 370;
+    // Fast scrolling silhouettes & amber streetlamps
+    var trOff = -(scroll * 0.45) % 260;
+    for (var tx = trOff - 260; tx < VW + 260; tx += 260) {
+      sketchCircle(tx + 90, 468, 70, 58, "#0e1526", "#070a14", 401, 2);
+    }
+    var lpOff = -(scroll * 0.72) % 420;
+    for (var lx = lpOff - 420; lx < VW + 420; lx += 420) {
+      sketchLine(lx, 252, lx, 500, 405, "#28324a", 5);
+      var lg = safeGrad(ctx, lx, 256, 4, lx, 256, 115);
+      lg.addColorStop(0, "rgba(255,204,116,0.62)");
+      lg.addColorStop(1, "rgba(255,204,116,0)");
+      ctx.fillStyle = lg;
+      ctx.beginPath(); ctx.arc(lx, 256, 115, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Dark highway asphalt & dashed center line
-    ctx.fillStyle = "#141824"; ctx.fillRect(0, 515, VW, 205);
-    ctx.fillStyle = "rgba(236, 204, 122, 0.65)";
-    var dOff = -scroll % 150;
-    for (var dx = dOff - 150; dx < VW + 150; dx += 150) ctx.fillRect(dx, 598, 72, 6);
+    // Highway road & dashes
+    ctx.fillStyle = "#151924";
+    ctx.fillRect(0, 500, VW, 220);
+    var dOff = -scroll % 160;
+    ctx.fillStyle = "rgba(240,210,130,0.65)";
+    for (var dx = dOff - 160; dx < VW + 160; dx += 160) ctx.fillRect(dx, 586, 76, 6);
 
-    // Full visible side-profile intercity overnight bus
-    var bx = 240, by = 315 + bounce;
-    var hc = ctx.createLinearGradient(bx + 690, by + 165, bx + 1040, by + 205);
-    hc.addColorStop(0, "rgba(255, 232, 160, 0.45)"); hc.addColorStop(1, "rgba(255, 232, 160, 0)");
+    // Rain streaks
+    ctx.strokeStyle = "rgba(182,212,248,0.22)";
+    ctx.lineWidth = 1.5;
+    for (var rn = 0; rn < 42; rn++) {
+      var rx = ((rn * 67 - state.wallTime * 290) % VW + VW) % VW;
+      var ry = ((rn * 43 + state.wallTime * 530) % VH);
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 10, ry + 26); ctx.stroke();
+    }
+
+    // Full side-profile intercity overnight bus
+    var bx = 250, by = 338 + Math.sin(state.wallTime * 11) * 2.0;
+    // Headlight beam
+    var hc = ctx.createLinearGradient(bx + 690, by + 135, bx + 1050, by + 175);
+    hc.addColorStop(0, "rgba(255,232,160,0.48)");
+    hc.addColorStop(1, "rgba(255,232,160,0)");
     ctx.fillStyle = hc;
-    ctx.beginPath(); ctx.moveTo(bx + 690, by + 155); ctx.lineTo(bx + 1040, by + 115); ctx.lineTo(bx + 1040, by + 235); ctx.lineTo(bx + 690, by + 182); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(bx + 690, by + 125); ctx.lineTo(bx + 1050, by + 95); ctx.lineTo(bx + 1050, by + 215); ctx.lineTo(bx + 690, by + 150); ctx.closePath(); ctx.fill();
 
-    sketchRect(bx, by, 700, 198, 22, "#293b54", "#0e1522", 401, 2.8);
-    ctx.fillStyle = "#d9b070"; ctx.fillRect(bx + 8, by + 126, 684, 12);
+    // Bus body (luminous teal & cream sketchbook gel-pen style)
+    sketchRect(bx, by, 700, 178, 22, "#2e6d75", "#0c121e", 410, 3);
+    sketchRect(bx + 8, by + 100, 684, 42, 6, "#efe2ca", "#0c121e", 411, 2);
+    sketchCircle(bx + 8, by + 136, 7, 11, "#e84f3d", "#0c121e", 412, 1.8);
 
-    // Bus windows (Charan lit softly by his phone in window #2)
-    for (var w = 0; w < 5; w++) {
-      var wx = bx + 38 + w * 116;
-      sketchRect(wx, by + 28, 96, 78, 9, w === 2 ? "#1a2d4a" : "#111a2d", "#0c121f", 405 + w, 2.0);
+    // Windows (Charan visible in window #2 illuminated by smartphone glow)
+    for (var w = 0; w < 6; w++) {
+      var wx = bx + 42 + w * 98;
+      sketchRect(wx, by + 24, 82, 62, 8, w === 2 ? "#1b2e47" : "#111a2b", "#0c121e", 420 + w, 2.2);
       if (w === 2) {
-        var pg = ctx.createRadialGradient(wx + 58, by + 76, 4, wx + 54, by + 72, 48);
-        pg.addColorStop(0, "rgba(162, 218, 255, 0.72)"); pg.addColorStop(1, "rgba(162, 218, 255, 0)");
-        ctx.fillStyle = pg; ctx.fillRect(wx, by + 28, 96, 78);
-        ctx.fillStyle = "#dfba9a"; ctx.beginPath(); ctx.ellipse(wx + 36, by + 64, 11, 13, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#1c1619"; ctx.beginPath(); ctx.arc(wx + 34, by + 60, 12, Math.PI * 0.85, Math.PI * 2.05); ctx.fill();
-        ctx.fillStyle = "#ddf2ff"; ctx.fillRect(wx + 56, by + 74, 8, 13);
+        var pg = safeGrad(ctx, wx + 50, by + 62, 2, wx + 45, by + 56, 48);
+        pg.addColorStop(0, "rgba(175,222,255,0.72)");
+        pg.addColorStop(1, "rgba(175,222,255,0)");
+        ctx.fillStyle = pg;
+        rRectPath(ctx, wx, by + 24, 82, 62, 8);
+        ctx.fill();
+        drawDoodleHead(wx + 34, by + 56, 13.5, { isP: false, look: 4, smile: -0.2, ink: "#121722" });
+        sketchRect(wx + 52, by + 54, 10, 16, 2, "#dcf2ff", "#121722", 429, 1.4);
       }
     }
-    sketchRect(bx + 622, by + 28, 64, 94, 8, "#121d33", "#0c121f", 412, 2.0);
 
     // Spinning wheels
-    [bx + 150, bx + 550].forEach(function (wx) {
-      var wy = by + 198;
-      sketchCircle(wx, wy, 36, 36, "#12151e", "#090b10", 415, 2.2);
-      sketchCircle(wx, wy, 17, 17, "#6e778a", "#262b36", 416, 1.6);
-      ctx.save(); ctx.translate(wx, wy); ctx.rotate(t * 12);
-      ctx.strokeStyle = "#1f242e"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(14, 0); ctx.moveTo(0, -14); ctx.lineTo(0, 14); ctx.stroke();
+    [bx + 150, bx + 550].forEach(function (wx, idx) {
+      sketchCircle(wx, by + 178, 34, 34, "#1e222b", "#0b0d14", 430 + idx, 2.6);
+      sketchCircle(wx, by + 178, 15, 15, "#b7bec9", "#0b0d14", 433 + idx, 2);
+      ctx.save(); ctx.translate(wx, by + 178); ctx.rotate(state.wallTime * 11);
+      ctx.strokeStyle = "#2b303d"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(12, 0); ctx.moveTo(0, -12); ctx.lineTo(0, 12); ctx.stroke();
       ctx.restore();
     });
 
-    // Dreamy circular upper-left vignette: Poornima at home in the quiet dark
+    // Dreamy circular vignette in upper-left: Poornima at home
     ctx.save();
-    ctx.beginPath(); ctx.arc(128, 120, 70, 0, Math.PI * 2); ctx.clip();
-    ctx.fillStyle = "#1a182b"; ctx.fillRect(54, 46, 148, 148);
-    var pvg = ctx.createRadialGradient(148, 138, 6, 140, 132, 64);
-    pvg.addColorStop(0, "rgba(175, 218, 255, 0.48)"); pvg.addColorStop(1, "rgba(175, 218, 255, 0)");
-    ctx.fillStyle = pvg; ctx.fillRect(54, 46, 148, 148);
-    ctx.fillStyle = "#1f181c"; ctx.beginPath(); ctx.ellipse(122, 134, 30, 42, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#ebd0b8"; ctx.beginPath(); ctx.ellipse(126, 124, 20, 23, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#dcf2ff"; ctx.fillRect(150, 138, 9, 14);
+    ctx.beginPath(); ctx.arc(124, 118, 72, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = "#1c1828"; ctx.fillRect(50, 44, 150, 150);
+    drawDoodleHead(124, 122, 23, { isP: true, smile: -0.25, ink: "#14101c" });
     ctx.restore();
-    ctx.strokeStyle = "rgba(195, 218, 255, 0.45)"; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.arc(128, 120, 70, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(235,200,146,0.58)"; ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.arc(124, 118, 72, 0, Math.PI * 2); ctx.stroke();
 
-    // Ticking 12:00 AM -> 3:00 AM clock
-    var mins = Math.floor(Math.min(1, (bi + p) / 3) * 180);
-    var hh = Math.floor(mins / 60);
-    var cStr = (hh === 0 ? 12 : hh) + ":" + String(mins % 60).padStart(2, "0") + " AM";
-    sketchRect(1082, 30, 162, 46, 22, "rgba(16,24,44,0.88)", "rgba(155,198,255,0.48)", 420, 1.8);
-    ctx.fillStyle = "#d8e9ff"; ctx.font = "700 20px monospace"; ctx.textAlign = "center";
-    ctx.fillText(cStr, 1163, 60);
+    // Ticking Midnight Clock (12:00 AM -> 3:00 AM)
+    var bProg = clamp((bi + localT) / 3, 0, 1);
+    var totalMins = Math.floor(bProg * 180);
+    var hh = Math.floor(totalMins / 60);
+    var dispH = hh === 0 ? 12 : hh;
+    var dispM = (totalMins % 60 < 10 ? "0" : "") + (totalMins % 60);
+    sketchRect(1088, 34, 154, 44, 22, "rgba(18,24,42,0.88)", "rgba(235,200,146,0.52)", 440, 1.8);
+    ctx.fillStyle = "#f4e1ba"; ctx.font = "700 20px monospace"; ctx.textAlign = "center";
+    ctx.fillText(dispH + ":" + dispM + " AM", 1165, 63);
 
-    // ALL 5 TIMESTAMPED TRANSLUCENT DARK-GLASS PHONE CHAT BUBBLES (Mobile-legible sizing)
+    // ALL 5 TIMESTAMPED PHONE CHAT BUBBLES (Mobile-legible sizing)
     var CHATS = [
-      { t: "12:18 AM", who: "Charan", msg: "Already missing our walks. Everything feels too quiet." },
-      { t: "12:54 AM", who: "Poornima", msg: "I'm scared of how strict home is\u2026 what if it doesn't work?" },
-      { t: "1:37 AM", who: "Charan", msg: "I don't know what comes next. I just don't want to lose you." },
-      { t: "2:14 AM", who: "Poornima", msg: "I don't want to lose you either." },
-      { t: "2:51 AM", who: "Charan", msg: "Still here with you in the dark. We don't have to rush." }
+      { t: "12:18 AM", who: "Charan", msg: "Just got on the bus. Missing you already." },
+      { t: "12:47 AM", who: "Poornima", msg: "Home feels so quiet tonight. I'm scared what if it doesn't work." },
+      { t: "1:32 AM", who: "Charan", msg: "I know it isn't easy\u2026 I just hate how far away you feel." },
+      { t: "2:14 AM", who: "Charan", msg: "I don't want to lose you." },
+      { t: "2:51 AM", who: "Poornima", msg: "I don't want to lose you either." }
     ];
-    var count = bi === 0 ? (p > 0.14 ? 1 : 0) : bi === 1 ? (p > 0.45 ? 3 : 2) : (p > 0.44 ? 5 : 4);
-    if (count > lastBusChatCount) { playChime(659.25, 0); lastBusChatCount = count; }
-    var startIdx = Math.max(0, count - 2);
-    for (var k = startIdx; k < count; k++) {
-      var m = CHATS[k];
-      var row = k - startIdx;
-      var my = 86 + row * 94;
-      var mx = m.who === "Charan" ? 235 : 275;
-      rRect(ctx, mx, my, 790, 78, 18);
-      ctx.fillStyle = m.who === "Charan" ? "rgba(20, 34, 60, 0.90)" : "rgba(52, 26, 46, 0.90)";
-      ctx.fill();
-      ctx.strokeStyle = m.who === "Charan" ? "rgba(136, 194, 255, 0.58)" : "rgba(242, 168, 196, 0.58)";
-      ctx.lineWidth = 2.0; ctx.stroke();
+    var showCount = bi === 0 ? (localT > 0.16 ? 1 : 0) : bi === 1 ? (localT > 0.44 ? 3 : 2) : (localT > 0.40 ? 5 : 4);
+    if (showCount > lastBusChatCount) { playChatPing(); lastBusChatCount = showCount; }
+    var vis = [];
+    for (var k = Math.max(0, showCount - 2); k < showCount; k++) vis.push(CHATS[k]);
+    for (var v = 0; v < vis.length; v++) {
+      var c = vis[v];
+      var byMsg = 92 + v * 80;
+      var bxMsg = c.who === "Charan" ? 280 : 340;
+      var bgCol = c.who === "Charan" ? "rgba(24,42,70,0.92)" : "rgba(66,34,54,0.92)";
+      var bdCol = c.who === "Charan" ? "rgba(140,200,255,0.62)" : "rgba(244,174,198,0.62)";
+      sketchRect(bxMsg, byMsg, 700, 66, 16, bgCol, bdCol, 450 + v, 1.8);
       ctx.textAlign = "left";
-      ctx.fillStyle = m.who === "Charan" ? "#a6d2ff" : "#f2b8ce";
-      ctx.font = "700 15.5px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(m.t + "  \u00b7  " + m.who, mx + 22, my + 27);
-      ctx.fillStyle = "#f7f9fc";
-      ctx.font = "600 21px Georgia, serif";
-      ctx.fillText(m.msg, mx + 22, my + 58);
-    }
-
-    // Diagonal rain streaks
-    ctx.strokeStyle = "rgba(180, 212, 250, 0.22)"; ctx.lineWidth = 1.3;
-    for (var r = 0; r < 48; r++) {
-      var rx = ((r * 73 - t * 320) % VW + VW) % VW;
-      var ry = ((r * 47 + t * 500) % VH);
-      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 10, ry + 24); ctx.stroke();
+      ctx.fillStyle = c.who === "Charan" ? "#a8d4ff" : "#f5bed0";
+      ctx.font = "700 13.5px -apple-system,BlinkMacSystemFont,sans-serif";
+      ctx.fillText(c.t + "  \u00b7  " + c.who, bxMsg + 20, byMsg + 24);
+      ctx.fillStyle = "#faf3e8";
+      ctx.font = "600 18px Georgia,serif";
+      ctx.fillText(c.msg, bxMsg + 20, byMsg + 50);
     }
   }
 
-  // CH 6 & CH 8 BEAT 1: CURVED BENCH LANE
-  function drawBenchLane(p, bi, isTwilight) {
-    var sg = ctx.createLinearGradient(0, 0, 0, 420);
-    if (isTwilight) {
-      sg.addColorStop(0, "#232a47"); sg.addColorStop(0.6, "#4d4c70"); sg.addColorStop(1, "#947482");
+  // CH 6 & CH 8A: CURVED BENCH LANE (CONFESSION OR BLUE-HOUR TALK)
+  function drawSceneBenchLane(localT, bi, isDuskFight) {
+    if (isDuskFight) {
+      drawWatercolorSky("#1f2745", "#484c72", "#8e7382", false);
     } else {
-      sg.addColorStop(0, "#7eaad4"); sg.addColorStop(0.6, "#c2d9ea"); sg.addColorStop(1, "#f7e9d2");
+      drawWatercolorSky("#719cc9", "#c8a490", "#f5d3a4", false);
     }
-    ctx.fillStyle = sg; ctx.fillRect(0, 0, VW, 420);
 
-    // Trees & wrought-iron railing
-    for (var tx = 40; tx < VW + 80; tx += 120) {
-      sketchCircle(tx, 330, 62, 46, isTwilight ? "#2b3b34" : "#558254", INK, 500 + tx, 1.8);
+    // Distant lake & lush trees
+    ctx.fillStyle = isDuskFight ? "#25314d" : "#7fa4bf";
+    ctx.fillRect(0, 340, VW, 80);
+    for (var t = 0; t < 10; t++) {
+      sketchCircle(60 + t * 130, 330, 72, 56, isDuskFight ? "#2d4037" : "#5e9158", INK, 500 + t, 2);
     }
-    sketchLine(0, 368, VW, 368, 520, "#222630", 4.2, 0.5);
-    for (var rx = 24; rx < VW; rx += 34) sketchLine(rx, 368, rx, 426, 521, "#222630", 2.2, 0.4);
+
+    // Dark wrought-iron railing
+    sketchLine(0, 368, VW, 368, 515, "#1f232c", 4.5);
+    for (var rx = 20; rx < VW; rx += 34) {
+      sketchLine(rx, 368, rx, 422, 520 + rx, "#1f232c", 2.4, 0.5);
+    }
 
     // Curved interlock paver path
-    ctx.fillStyle = isTwilight ? "#696673" : "#bfb8ae";
-    ctx.beginPath(); ctx.moveTo(0, 422); ctx.quadraticCurveTo(640, 392, VW, 434); ctx.lineTo(VW, VH); ctx.lineTo(0, VH); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = isDuskFight ? "#696570" : "#b8aca0";
+    ctx.beginPath(); ctx.moveTo(0, 422); ctx.quadraticCurveTo(640, 392, VW, 430); ctx.lineTo(VW, VH); ctx.lineTo(0, VH); ctx.closePath(); ctx.fill();
+    sketchLine(0, 422, VW, 428, 530, INK, 2.2);
 
     // Parked motorcycles along left edge
-    [[115, "#b84e44"], [215, "#466f9c"], [310, "#c99247"]].forEach(function (m, i) {
-      sketchCircle(m[0], 484, 18, 18, "#222630", INK, 530 + i, 1.8);
-      sketchCircle(m[0] + 44, 484, 18, 18, "#222630", INK, 535 + i, 1.8);
-      sketchRect(m[0] + 6, 450, 36, 18, 6, m[1], INK, 540 + i, 1.8);
+    [[110, "#c75d50"], [215, "#5582b0"], [310, "#d9a252"]].forEach(function (m, idx) {
+      sketchCircle(m[0], 488, 21, 21, "#22262e", INK, 540 + idx, 2.2);
+      sketchCircle(m[0] + 50, 488, 21, 21, "#22262e", INK, 545 + idx, 2.2);
+      sketchRect(m[0] + 4, 448, 44, 24, 8, m[1], INK, 550 + idx, 2.2);
     });
 
-    // Low coral-flower garden strip on right
-    sketchRect(890, 468, 390, 36, 10, "#855e4a", INK, 545, 2.0);
-    for (var fl = 0; fl < 6; fl++) sketchCircle(930 + fl * 56, 462, 14, 10, "#e87858", INK, 550 + fl, 1.6);
+    // Low brick-edged flower bed on right
+    sketchRect(880, 468, 400, 44, 8, "#8c6650", INK, 555, 2.2);
+    for (var fl = 0; fl < 7; fl++) {
+      sketchCircle(920 + fl * 52, 462, 15, 11, "#e87e5d", INK, 560 + fl, 1.8);
+    }
 
-    // Wooden campus bench
-    sketchRect(470, 466, 340, 22, 6, "#8c613e", INK, 560, 2.2);
-    sketchRect(470, 496, 340, 22, 6, "#8c613e", INK, 561, 2.2);
-    ctx.fillStyle = "#242830"; ctx.fillRect(496, 518, 12, 54); ctx.fillRect(772, 518, 12, 54);
+    // Warm park lamp
+    sketchLine(835, 175, 835, 465, 570, "#232730", 7);
+    var lGlow = safeGrad(ctx, 835, 175, 6, 835, 175, 180);
+    lGlow.addColorStop(0, "rgba(255,218,140,0.62)");
+    lGlow.addColorStop(1, "rgba(255,218,140,0)");
+    ctx.fillStyle = lGlow; ctx.beginPath(); ctx.arc(835, 175, 180, 0, Math.PI * 2); ctx.fill();
+    sketchCircle(835, 175, 17, 17, "#fff4d6", INK, 571, 2);
 
-    if (isTwilight) {
-      var soft = Math.max(0, Math.min(1, (p - 0.35) / 0.45));
-      drawSeated(575 + soft * 34, 512, 1.06, { noChair: true, isP: false, shirt: "#749ec7", facing: 1, smile: -0.25 + soft * 0.75 });
-      drawSeated(705 - soft * 34, 512, 1.06, { noChair: true, isP: true, facing: -1, smile: -0.25 + soft * 0.85 });
-      if (soft > 0.5) sketchCircle(640, 502, 8, 6, "#e0bc9c", INK, 565, 1.5);
+    // Campus bench
+    sketchRect(460, 470, 360, 23, 6, "#9c6e46", INK, 572, 2.4);
+    sketchRect(460, 502, 360, 23, 6, "#9c6e46", INK, 573, 2.4);
+    sketchRect(486, 524, 14, 52, 3, "#252932", INK, 574, 2);
+    sketchRect(780, 524, 14, 52, 3, "#252932", INK, 575, 2);
+
+    if (isDuskFight) {
+      var soften = smooth(clamp((localT - 0.32) / 0.45, 0, 1));
+      var cX = 562 + soften * 46;
+      var pX = 718 - soften * 46;
+      drawSeatedDoodle(cX, 516, 1.06, { isP: false, noChair: true, look: soften > 0.3 ? 6 : -4, smile: -0.25 + soften * 0.8 });
+      drawSeatedDoodle(pX, 516, 1.06, { isP: true, noChair: true, look: soften > 0.3 ? -6 : 4, smile: -0.25 + soften * 0.9 });
+      if (soften > 0.5) {
+        sketchCircle(640, 508, 8.5, 6.5, "#ecc2a0", INK, 578, 1.8);
+      }
     } else {
-      drawSeated(592, 512, 1.08, { noChair: true, isP: false, shirt: "#749ec7", facing: 1, smile: 0.8 });
-      drawSeated(688, 512, 1.08, { noChair: true, isP: true, facing: -1, smile: 0.95 });
-      if (bi === 1 && p > 0.08) {
-        sketchRect(350, 286, 600, 72, 24, "#fcf7ec", INK, 570, 2.5);
-        ctx.fillStyle = INK; ctx.textAlign = "center";
-        ctx.font = "700 23px Georgia, serif";
-        ctx.fillText("Nobody says 'I love you' in this stupid way :D", 650, 330);
+      drawSeatedDoodle(592, 516, 1.08, { isP: false, noChair: true, look: 6, smile: 0.78 });
+      drawSeatedDoodle(688, 516, 1.08, { isP: true, noChair: true, look: -6, smile: bi === 1 ? 1.0 : 0.65 });
+      if (bi === 0) {
+        drawHeartShape(ctx, 616, 396 - Math.sin(state.wallTime * 3) * 6, 22, "#e85d79", 0.9);
+      } else {
+        // Mobile-legible sketchbook speech bubble
+        sketchRect(408, 294, 504, 66, 24, "#fffaf0", INK, 580, 2.6);
+        ctx.fillStyle = INK;
+        ctx.textAlign = "center";
+        ctx.font = "700 20px Georgia,serif";
+        ctx.fillText("\u201cNobody says \u2018I love you\u2019 in this stupid way :D\u201d", 660, 334);
       }
     }
   }
 
-  // CH 7: BACK AT THE DESKS — PASTEL "I LOVE YOU" BUBBLES ARCING ALL DAY
-  function drawScene7() {
-    fillPaperBg();
-    ctx.fillStyle = "rgba(220,210,196,0.45)"; ctx.fillRect(0, 0, VW, 450);
-    ctx.fillStyle = "#695749"; ctx.fillRect(0, 450, VW, 270);
-
-    sketchRect(120, 468, 340, 42, 8, "#a17d5d", INK, 601, 2.3);
-    sketchRect(820, 468, 340, 42, 8, "#a17d5d", INK, 602, 2.3);
-    [360, 920].forEach(function (mx, idx) {
-      sketchRect(mx - 38, 404, 76, 50, 6, "#323947", INK, 605 + idx, 2.0);
-      sketchRect(mx - 32, 410, 64, 36, 4, "#b6d9f2", null, 607 + idx, 0);
+  // CH 7: BACK AT THE DESKS · ARCING "I LOVE YOU" NOTES ALL DAY
+  var deskNotes = [];
+  for (var dn = 0; dn < 12; dn++) {
+    deskNotes.push({
+      p: dn / 12,
+      dir: dn % 2 === 0 ? 1 : -1,
+      arc: 95 + (dn % 4) * 40,
+      txt: dn % 3 === 0 ? "\u2665" : "I love you"
     });
+  }
+  function drawSceneDesks() {
+    drawSketchPaper();
+    ctx.fillStyle = "rgba(232,222,205,0.52)";
+    ctx.fillRect(18, 18, VW - 36, 442);
+    ctx.fillStyle = "#b89d82";
+    ctx.fillRect(18, 460, VW - 36, VH - 478);
 
-    drawSeated(240, 496, 1.08, { isP: false, shirt: "#749ec7", facing: 1, smile: 0.9 });
-    drawSeated(1040, 496, 1.08, { isP: true, facing: -1, smile: 0.95 });
+    sketchRect(140, 468, 320, 110, 12, "#9c7555", INK, 601, 2.5);
+    sketchRect(820, 468, 320, 110, 12, "#9c7555", INK, 602, 2.5);
+    sketchRect(320, 412, 86, 56, 6, "#3a4252", INK, 603, 2.2);
+    sketchRect(874, 412, 86, 56, 6, "#3a4252", INK, 604, 2.2);
 
-    var msgs = ["I love you \u2665", "I love you too!", "\u2665", "I love you :)", "Thinking of you"];
-    for (var i = 0; i < 5; i++) {
-      var prog = (state.wallTime * 0.22 + i * 0.2) % 1;
-      var dir = i % 2 === 0;
-      var bx = (dir ? 380 : 900) + ((dir ? 900 : 380) - (dir ? 380 : 900)) * prog;
-      var by = 380 - Math.sin(prog * Math.PI) * (165 + (i % 3) * 32);
+    drawSeatedDoodle(240, 516, 1.08, { isP: false, shirt: "#7ca6cf", look: 6, smile: 0.85 });
+    drawSeatedDoodle(1040, 516, 1.08, { isP: true, look: -6, smile: 0.92 });
+
+    for (var i = 0; i < deskNotes.length; i++) {
+      var n = deskNotes[i];
+      var prog = (n.p + state.wallTime * 0.14) % 1;
+      var sx = n.dir > 0 ? 375 : 905;
+      var ex = n.dir > 0 ? 905 : 375;
+      var x = lerp(sx, ex, prog);
+      var y = 388 - Math.sin(prog * Math.PI) * n.arc;
+      var alpha = Math.sin(prog * Math.PI);
       ctx.save();
-      ctx.globalAlpha = Math.sin(prog * Math.PI);
-      sketchRect(bx - 82, by - 22, 164, 44, 22, dir ? "#dceeff" : "#fce0ea", INK, 610 + i, 1.9);
+      ctx.globalAlpha = alpha;
+      sketchRect(x - 52, y - 19, 104, 38, 19, n.dir > 0 ? "#d9ecff" : "#fce0ea", INK, 610 + i, 1.8);
       ctx.fillStyle = INK; ctx.textAlign = "center";
-      ctx.font = "700 18px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(msgs[i], bx, by + 6);
+      ctx.font = "700 16px -apple-system,BlinkMacSystemFont,sans-serif";
+      ctx.fillText(n.txt, x, y + 6);
       ctx.restore();
     }
   }
 
-  // CH 8 BEAT 2 & CH 9: STEEL STAIRWELL, BIG COLORFUL 2027 FIREWORKS & OTTER DELIVERY
-  var rockets = [], sparks = [], fwTimer = 0;
+  // CH 8B & CH 9: STEEL EMERGENCY STAIRWELL, BIG COLORFUL 2027 FIREWORKS & OTTER DELIVERY
+  var rockets = [];
+  var sparks = [];
+  var fwTimer = 0;
   var rimFlash = { r: 255, g: 210, b: 120, a: 0 };
   var FW_COLS = [
-    [255, 206, 92],  // Gold
-    [255, 82, 148],  // Magenta
-    [60, 232, 255],  // Turquoise
-    [58, 240, 165],  // Emerald
-    [255, 134, 88],  // Coral
-    [194, 126, 255]  // Violet
+    [255, 206, 94],  // Gold
+    [255, 88, 148],  // Magenta-Rose
+    [62, 232, 255],  // Electric Cyan
+    [64, 236, 168],  // Emerald
+    [194, 126, 255], // Royal Violet
+    [255, 138, 86],  // Tangerine
+    [255, 246, 212]  // Pearly White
   ];
+
+  function spawnRocket() {
+    var col = FW_COLS[Math.floor(Math.random() * FW_COLS.length)];
+    rockets.push({
+      x: 150 + Math.random() * 980,
+      y: 520,
+      vy: -(480 + Math.random() * 140),
+      targetY: 75 + Math.random() * 195,
+      col: col,
+      type: Math.floor(Math.random() * 4)
+    });
+  }
+
+  function explodeRocket(r) {
+    playFwPop();
+    rimFlash = { r: r.col[0], g: r.col[1], b: r.col[2], a: 0.92 };
+    var count = r.type === 2 ? 76 : 58;
+    for (var i = 0; i < count; i++) {
+      var ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.14;
+      var spd = (r.type === 2 && i % 2 === 0) ? (95 + Math.random() * 35) : (155 + Math.random() * 105);
+      sparks.push({
+        x: r.x, y: r.y,
+        px: r.x, py: r.y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 1.0,
+        decay: r.type === 1 ? 0.34 : 0.46 + Math.random() * 0.24,
+        col: r.col,
+        grav: r.type === 1 ? 94 : 66,
+        size: r.type === 3 ? 3.8 : 2.8
+      });
+    }
+  }
 
   function updateFireworks(dt) {
     fwTimer -= dt;
     if (fwTimer <= 0) {
-      var col = FW_COLS[Math.floor(Math.random() * FW_COLS.length)];
-      rockets.push({
-        x: 150 + Math.random() * 980, y: 500,
-        vy: -(460 + Math.random() * 140),
-        ty: 75 + Math.random() * 185,
-        col: col, type: Math.floor(Math.random() * 4)
-      });
-      fwTimer = 0.50 + Math.random() * 0.42;
+      spawnRocket();
+      if (Math.random() > 0.55) spawnRocket();
+      fwTimer = 0.54 + Math.random() * 0.42;
     }
     for (var i = rockets.length - 1; i >= 0; i--) {
       var r = rockets[i];
       r.y += r.vy * dt;
-      if (r.y <= r.ty) {
-        playFwPop();
-        rimFlash = { r: r.col[0], g: r.col[1], b: r.col[2], a: 0.92 };
-        var cnt = r.type === 2 ? 72 : 52;
-        for (var k = 0; k < cnt; k++) {
-          var ang = (k / cnt) * Math.PI * 2 + (Math.random() - 0.5) * 0.14;
-          var spd = (r.type === 2 && k % 2 === 0) ? (90 + Math.random() * 28) : (140 + Math.random() * 92);
-          sparks.push({
-            x: r.x, y: r.y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-            life: 1.0, decay: r.type === 1 ? 0.34 : 0.46 + Math.random() * 0.24,
-            col: r.col, grav: r.type === 1 ? 88 : 64, sz: r.type === 3 ? 3.5 : 2.7
-          });
-        }
-        rockets.splice(i, 1);
-      }
+      if (r.y <= r.targetY) { explodeRocket(r); rockets.splice(i, 1); }
     }
     for (var j = sparks.length - 1; j >= 0; j--) {
-      var sp = sparks[j];
-      sp.x += sp.vx * dt; sp.y += sp.vy * dt;
-      sp.vy += sp.grav * dt; sp.vx *= 0.985;
-      sp.life -= sp.decay * dt;
-      if (sp.life <= 0) sparks.splice(j, 1);
+      var s = sparks[j];
+      s.px = s.x; s.py = s.y;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.vy += s.grav * dt;
+      s.vx *= 0.985;
+      s.life -= s.decay * dt;
+      if (s.life <= 0) sparks.splice(j, 1);
     }
     rimFlash.a = Math.max(0, rimFlash.a - dt * 1.1);
   }
 
-  function drawStairwell(isFinale) {
-    var sg = ctx.createLinearGradient(0, 0, 0, 520);
-    if (isFinale) {
-      sg.addColorStop(0, "#050918"); sg.addColorStop(0.65, "#0d1633"); sg.addColorStop(1, "#1b2548");
-    } else {
-      sg.addColorStop(0, "#2a3052"); sg.addColorStop(0.6, "#7a5b72"); sg.addColorStop(1, "#db9d72");
-    }
-    ctx.fillStyle = sg; ctx.fillRect(0, 0, VW, 520);
+  // OTTER LETTER DELIVERY SEQUENCE (Right after Fireworks beat!)
+  var otterHopDone = false;
+  var otterPopDone = false;
+  function drawOtterDelivery(p) {
+    ctx.save();
+    var dim = Math.min(0.45, p * 1.4);
+    ctx.fillStyle = "rgba(8,12,26," + dim.toFixed(2) + ")";
+    ctx.fillRect(0, 0, VW, VH);
 
-    if (isFinale) {
-      // Twinkling stars
-      for (var st = 0; st < 64; st++) {
-        ctx.fillStyle = "rgba(255,248,228," + (0.35 + 0.55 * Math.abs(Math.sin(state.wallTime * 1.8 + st))) + ")";
-        ctx.beginPath(); ctx.arc((st * 83.7) % VW, (st * 37.3) % 330, st % 3 === 0 ? 2 : 1.1, 0, Math.PI * 2); ctx.fill();
+    var ox = 640, oy = 505, waddle = 0, pawLift = 0;
+    var envX = 640, envY = 515, envScale = 1.0, flapOpen = 0, letterPull = 0, popBurst = 0, expandAmt = 0;
+
+    if (p < 0.28) {
+      // Phase 1: Waddle & playful hop onto center stage carrying sealed envelope
+      var ep = p / 0.28;
+      var ease = 1 - Math.pow(1 - ep, 3);
+      ox = -140 + (640 - (-140)) * ease;
+      oy = 515 - Math.abs(Math.sin(ep * Math.PI * 3)) * 46;
+      waddle = Math.sin(ep * Math.PI * 6);
+      envX = ox + 38;
+      envY = oy + 14;
+      if (!otterHopDone && ep > 0.08) { playOtterHop(); otterHopDone = true; }
+      for (var m = 0; m < 4; m++) {
+        sketchLine(ox - 78 - m * 16, oy + 10 + m * 12, ox - 110 - m * 16, oy + 10 + m * 12, 830 + m, "rgba(255,232,175,0.65)", 2.2, 0.8);
       }
-      // Rising rockets & big colorful bursts
+    } else if (p < 0.48) {
+      // Phase 2: Sits proudly, blinks, presents envelope with "For you, Poornima ♥"
+      var pp = (p - 0.28) / 0.20;
+      pawLift = Math.min(1, pp * 2.2) * 0.55;
+      envY = 518 - pawLift * 24;
+      envScale = 1.0 + pp * 0.14;
+    } else if (p < 0.78) {
+      // Phase 3: Pops red heart wax seal, flips flap open, pulls glowing letter up
+      var op = (p - 0.48) / 0.30;
+      pawLift = 0.55 + Math.sin(op * Math.PI) * 0.45;
+      envY = 504;
+      envScale = 1.14;
+      if (op > 0.14) {
+        if (!otterPopDone) { playSealPop(); otterPopDone = true; }
+        popBurst = Math.min(1, (op - 0.14) / 0.45);
+        flapOpen = Math.min(1, (op - 0.14) / 0.35);
+      }
+      if (op > 0.38) letterPull = Math.min(1, (op - 0.38) / 0.55);
+    } else {
+      // Phase 4: Pulled letter expands smoothly into the 2027 New Year Letter card
+      var xp = (p - 0.78) / 0.22;
+      oy = 505 + xp * 24;
+      pawLift = 0.4;
+      envY = 504 + xp * 40;
+      envScale = 1.14;
+      flapOpen = 1;
+      letterPull = 1;
+      expandAmt = xp * xp * (3 - 2 * xp);
+    }
+
+    var blink = (p > 0.33 && p < 0.37) || (p > 0.62 && p < 0.65);
+    drawRealisticOtter(ctx, ox, oy, 1.38, { waddle: waddle, blink: blink, pawLift: pawLift });
+
+    // Speech bubble during Presentation phase ("For you, Poornima ♥")
+    if (p >= 0.28 && p < 0.54) {
+      var ba = p < 0.34 ? (p - 0.28) / 0.06 : (p > 0.48 ? (0.54 - p) / 0.06 : 1);
+      ctx.save();
+      ctx.globalAlpha = clamp(ba, 0, 1);
+      sketchRect(488, 304, 304, 54, 24, "#fcf7ec", INK, 840, 2.4);
+      ctx.fillStyle = INK; ctx.textAlign = "center"; ctx.font = "700 21px Georgia,serif";
+      ctx.fillText("For you, Poornima \u2665", 640, 338);
+      ctx.restore();
+    }
+
+    // Cream sketchbook envelope with red heart wax seal
+    ctx.save();
+    ctx.translate(envX, envY);
+    ctx.scale(envScale, envScale);
+    var ew = 160, eh = 104;
+    sketchRect(-ew * 0.5, -eh * 0.5, ew, eh, 8, "#f5ebd6", INK, 842, 2.2);
+
+    // Glowing cream letter sheet sliding upward out of the envelope
+    if (letterPull > 0.01) {
+      var ly = -eh * 0.4 - letterPull * 116;
+      var lw = ew * 0.82 + expandAmt * 380;
+      var lh = eh * 0.88 + expandAmt * 320;
+      var lx = -lw * 0.5;
+      var fy = ly - expandAmt * 120;
+      var lg = safeGrad(ctx, 0, fy + lh * 0.5, 10, 0, fy + lh * 0.5, Math.max(lw, lh) * 0.7);
+      lg.addColorStop(0, "rgba(255,232,174,0.55)");
+      lg.addColorStop(1, "rgba(255,232,174,0)");
+      ctx.fillStyle = lg;
+      ctx.fillRect(lx - 60, fy - 60, lw + 120, lh + 120);
+      sketchRect(lx, fy, lw, lh, 10, "#fbf6ea", INK, 844, 2.2);
+      if (expandAmt < 0.7) {
+        for (var ln = 0; ln < 4; ln++) {
+          sketchLine(lx + 18, fy + 22 + ln * 16, lx + lw - 18, fy + 22 + ln * 16, 850 + ln, "rgba(80,62,50,0.35)", 1.5, 0.5);
+        }
+      }
+    }
+
+    // Envelope bottom V-fold
+    ctx.fillStyle = "#efe2c6"; ctx.strokeStyle = INK; ctx.lineWidth = 2.0;
+    ctx.beginPath(); ctx.moveTo(-ew * 0.5, eh * 0.5); ctx.lineTo(0, 4); ctx.lineTo(ew * 0.5, eh * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Envelope triangular flap flipping wide open
+    var flapTipY = 12 - flapOpen * 118;
+    ctx.fillStyle = flapOpen > 0.5 ? "#e8d7b5" : "#f7eedb";
+    ctx.beginPath(); ctx.moveTo(-ew * 0.5, -eh * 0.5); ctx.lineTo(0, flapTipY); ctx.lineTo(ew * 0.5, -eh * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Red heart wax seal (visible until popped)
+    if (flapOpen < 0.15) {
+      sketchCircle(0, 8, 15, 15, "#d64558", INK, 846, 2.0);
+      ctx.fillStyle = "#fff5f7"; ctx.font = "700 14px Georgia,serif"; ctx.textAlign = "center";
+      ctx.fillText("\u2665", 0, 13);
+    }
+
+    // Burst of sparkles & floating hearts when wax seal pops
+    if (popBurst > 0 && popBurst < 1) {
+      var ba2 = 1 - popBurst;
+      for (var k = 0; k < 14; k++) {
+        var ang = (k / 14) * Math.PI * 2;
+        var dist = 24 + popBurst * 120;
+        var sx = Math.cos(ang) * dist;
+        var sy = 6 + Math.sin(ang) * dist - popBurst * 24;
+        if (k % 2 === 0) {
+          drawHeartShape(ctx, sx, sy, 14, k % 4 === 0 ? "#ff6b8b" : "#ffd166", ba2);
+        } else {
+          ctx.save(); ctx.globalAlpha = ba2;
+          ctx.fillStyle = "#fff2b2";
+          ctx.beginPath(); ctx.arc(sx, sy, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawSceneStairwell(isFinale, localT, otterPhase) {
+    if (isFinale) {
+      drawWatercolorSky("#050918", "#0d1633", "#1c264a", true);
+    } else {
+      drawWatercolorSky("#2b2f52", "#785a73", "#d99d73", false);
+    }
+
+    var rimCol = null;
+    if (isFinale) {
+      if (rimFlash.a > 0.04) {
+        rimCol = "rgba(" + rimFlash.r + "," + rimFlash.g + "," + rimFlash.b + "," + (rimFlash.a * 0.85).toFixed(2) + ")";
+        var bg = safeGrad(ctx, 640, 195, 10, 640, 195, 520);
+        bg.addColorStop(0, "rgba(" + rimFlash.r + "," + rimFlash.g + "," + rimFlash.b + "," + (rimFlash.a * 0.24).toFixed(2) + ")");
+        bg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, VW, 520);
+      }
+
+      // Rising rockets
       for (var i = 0; i < rockets.length; i++) {
         var r = rockets[i];
         ctx.strokeStyle = "rgba(" + r.col[0] + "," + r.col[1] + "," + r.col[2] + ",0.88)";
         ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x, r.y + 24); ctx.stroke();
       }
+      // Big colorful multi-layered firework trails & bursts
       for (var j = 0; j < sparks.length; j++) {
         var sp = sparks[j];
-        ctx.fillStyle = "rgba(" + sp.col[0] + "," + sp.col[1] + "," + sp.col[2] + "," + Math.max(0, sp.life) + ")";
-        ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.sz * Math.max(0.4, sp.life), 0, Math.PI * 2); ctx.fill();
+        var a = Math.max(0, sp.life);
+        ctx.strokeStyle = "rgba(" + sp.col[0] + "," + sp.col[1] + "," + sp.col[2] + "," + a.toFixed(2) + ")";
+        ctx.lineWidth = sp.size * Math.max(0.45, a);
+        ctx.beginPath(); ctx.moveTo(sp.px, sp.py); ctx.lineTo(sp.x, sp.y); ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255," + (a * 0.85).toFixed(2) + ")";
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.size * 0.45 * a, 0, Math.PI * 2); ctx.fill();
       }
     }
 
-    // Hyderabad skyline lights below
-    ctx.fillStyle = isFinale ? "#0b1022" : "#222538";
+    // Distant Hyderabad skyline lights
+    ctx.fillStyle = isFinale ? "#0c1122" : "#222436";
     ctx.fillRect(0, 500, VW, 220);
-    for (var hl = 0; hl < 72; hl++) {
-      ctx.fillStyle = hl % 3 === 0 ? "rgba(255,220,145,0.75)" : "rgba(190,224,255,0.55)";
-      ctx.fillRect((hl * 57) % VW, 518 + (hl * 29) % 165, 3.8, 3.8);
+    for (var hl = 0; hl < 76; hl++) {
+      var lx = (hl * 57) % VW;
+      var ly = 516 + (hl * 29) % 165;
+      ctx.fillStyle = hl % 3 === 0 ? "rgba(255,220,145,0.75)" : "rgba(190,222,255,0.55)";
+      ctx.fillRect(lx, ly, 4, 4);
     }
 
-    // Building wall on right & cross-braced blue-grey steel stairwell
-    sketchRect(860, 140, 420, 580, 6, isFinale ? "#332e34" : "#bfac92", INK, 701, 2.2);
+    // Cream building wall on right
+    sketchRect(860, 140, 420, 580, 6, isFinale ? "#2d282e" : "#bfa98b", "#141622", 701, 2.4);
+
+    // Cross-braced exterior blue-grey steel emergency stairwell
     var sx = 430, sw = 420;
-    ctx.strokeStyle = isFinale ? "#52647d" : "#6c7f99"; ctx.lineWidth = 9;
-    ctx.beginPath(); ctx.moveTo(sx, 260); ctx.lineTo(sx, VH); ctx.moveTo(sx + sw, 260); ctx.lineTo(sx + sw, VH); ctx.stroke();
-    ctx.lineWidth = 5.5;
+    ctx.strokeStyle = isFinale ? "#52637a" : "#6b7e96";
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(sx, 260); ctx.lineTo(sx, VH);
+    ctx.moveTo(sx + sw, 260); ctx.lineTo(sx + sw, VH);
+    ctx.stroke();
+    ctx.lineWidth = 6;
     [400, 560].forEach(function (by) {
-      ctx.beginPath(); ctx.moveTo(sx, by); ctx.lineTo(sx + sw, by + 150); ctx.moveTo(sx + sw, by); ctx.lineTo(sx, by + 150); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(sx, by); ctx.lineTo(sx + sw, by + 150);
+      ctx.moveTo(sx + sw, by); ctx.lineTo(sx, by + 150);
+      ctx.stroke();
     });
-    sketchRect(sx - 10, 396, sw + 20, 20, 6, isFinale ? "#364357" : "#54657a", INK, 702, 2.2);
-    ctx.strokeStyle = (isFinale && rimFlash.a > 0.05) ? "rgba(" + rimFlash.r + "," + rimFlash.g + "," + rimFlash.b + ",0.85)" : "#7f92ab";
-    ctx.lineWidth = 3.8;
-    ctx.beginPath(); ctx.moveTo(sx, 336); ctx.lineTo(sx + sw, 336); ctx.moveTo(sx, 366); ctx.lineTo(sx + sw, 366); ctx.stroke();
 
-    if (isFinale) drawWatchingFireworksCouple(640, 396, 1.06, rimFlash);
-    else drawHuggingCouple(640, 396, 1.06);
-  }
+    // Open top landing deck & railings
+    sketchRect(sx - 12, 396, sw + 24, 22, 6, isFinale ? "#333f52" : "#516278", "#141622", 705, 2.4);
+    ctx.strokeStyle = rimCol || (isFinale ? "#647894" : "#8094ad");
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(sx, 336); ctx.lineTo(sx + sw, 336);
+    ctx.moveTo(sx, 366); ctx.lineTo(sx + sw, 366);
+    ctx.stroke();
 
-  // CH 9 PART B: SMOOTH 60FPS REALISTIC OTTER DELIVERY CHOREOGRAPHY
-  var otterHopDone = false, otterPopDone = false;
-  function drawOtterDelivery(p) {
-    ctx.save();
-    ctx.fillStyle = "rgba(8, 12, 24, " + Math.min(0.46, p * 1.5) + ")";
-    ctx.fillRect(0, 0, VW, VH);
-
-    var ox = 640, oy = 500, waddle = 0, pawLift = 0;
-    var envX = 640, envY = 516, envScale = 1.0;
-    var flapOpen = 0, letterPull = 0, popBurst = 0, expandAmt = 0;
-
-    if (p < 0.28) {
-      // Phase 1: Waddles/hops playfully onto center stage
-      var ep = p / 0.28;
-      var ease = 1 - Math.pow(1 - ep, 3);
-      ox = -160 + (640 - (-160)) * ease;
-      oy = 510 - Math.abs(Math.sin(ep * Math.PI * 3)) * 38;
-      waddle = Math.sin(ep * Math.PI * 6);
-      envX = ox + 36; envY = oy + 16;
-      if (!otterHopDone && ep > 0.08) {
-        playChime(392.00, 0); playChime(493.88, 0.12); playChime(587.33, 0.24);
-        otterHopDone = true;
-      }
-    } else if (p < 0.48) {
-      // Phase 2: Sits up proudly, blinks, holds envelope up with speech bubble
-      var pp = (p - 0.28) / 0.20;
-      pawLift = Math.min(1, pp * 2.2) * 0.55;
-      envY = 518 - pawLift * 24;
-      envScale = 1.0 + pp * 0.14;
-    } else if (p < 0.78) {
-      // Phase 3: Pops red heart wax seal, flips flap open, tugs glowing letter upward
-      var op = (p - 0.48) / 0.30;
-      pawLift = 0.55 + Math.sin(op * Math.PI) * 0.45;
-      envY = 504; envScale = 1.14;
-      if (op > 0.14) {
-        if (!otterPopDone) {
-          playChime(587.33, 0); playChime(739.99, 0.09); playChime(880.00, 0.18); playChime(1174.66, 0.28);
-          otterPopDone = true;
-        }
-        popBurst = Math.min(1, (op - 0.14) / 0.45);
-        flapOpen = Math.min(1, (op - 0.14) / 0.35);
-      }
-      if (op > 0.38) letterPull = Math.min(1, (op - 0.38) / 0.55);
+    // Ch 8 = Tender Hug; Ch 9 = Stop hugging, stand side-by-side holding hands watching fireworks!
+    if (isFinale) {
+      drawWatchingFireworksCouple(640, 396, 1.04, rimCol);
     } else {
-      // Phase 4: Expands seamlessly into the 2027 New Year Letter card
-      var xp = (p - 0.78) / 0.22;
-      oy = 500 + xp * 22; pawLift = 0.4;
-      envY = 504 + xp * 36; envScale = 1.14;
-      flapOpen = 1; letterPull = 1;
-      expandAmt = xp * xp * (3 - 2 * xp);
+      drawHuggingCouple(640, 396, 1.05);
     }
 
-    var blink = (p > 0.33 && p < 0.37) || (p > 0.62 && p < 0.65);
-    drawRealisticOtter(ctx, ox, oy, 1.18, { waddle: waddle, blink: blink, pawLift: pawLift });
-
-    // Speech bubble: "For you, Poornima ♥"
-    if (p >= 0.28 && p < 0.54) {
-      var ba = p < 0.34 ? (p - 0.28) / 0.06 : (p > 0.48 ? (0.54 - p) / 0.06 : 1);
-      ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, ba));
-      sketchRect(465, 304, 350, 62, 26, "#fcf7ec", INK, 840, 2.5);
-      ctx.fillStyle = INK; ctx.textAlign = "center";
-      ctx.font = "700 24px Georgia, serif";
-      ctx.fillText("For you, Poornima \u2665", 640, 343);
-      ctx.restore();
+    // Animated realistic river otter delivering and opening the 2027 letter
+    if (otterPhase !== null) {
+      drawOtterDelivery(otterPhase);
     }
-
-    // Cream Sketchbook Envelope with Red Heart Wax Seal
-    ctx.save();
-    ctx.translate(envX, envY);
-    ctx.scale(envScale, envScale);
-    var ew = 156, eh = 102;
-    sketchRect(-ew * 0.5, -eh * 0.5, ew, eh, 8, "#f5ebd6", INK, 842, 2.2);
-
-    // Emerging glowing cream 2027 letter
-    if (letterPull > 0.01) {
-      var ly = -eh * 0.4 - letterPull * 115;
-      var lw = ew * 0.82 + expandAmt * 380;
-      var lh = eh * 0.88 + expandAmt * 320;
-      var lx = -lw * 0.5;
-      var fy = ly - expandAmt * 120;
-      var lg = ctx.createRadialGradient(0, fy + lh * 0.5, 10, 0, fy + lh * 0.5, Math.max(lw, lh) * 0.7);
-      lg.addColorStop(0, "rgba(255,232,174,0.55)"); lg.addColorStop(1, "rgba(255,232,174,0)");
-      ctx.fillStyle = lg; ctx.fillRect(lx - 60, fy - 60, lw + 120, lh + 120);
-      sketchRect(lx, fy, lw, lh, 10, "#fbf6ea", INK, 844, 2.2);
-    }
-
-    // Front bottom V-fold
-    ctx.fillStyle = "#efe2c6"; ctx.strokeStyle = INK; ctx.lineWidth = 2.0;
-    ctx.beginPath(); ctx.moveTo(-ew * 0.5, eh * 0.5); ctx.lineTo(0, 4); ctx.lineTo(ew * 0.5, eh * 0.5); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    // Flipping flap
-    var flapTipY = 12 - flapOpen * 116;
-    ctx.fillStyle = flapOpen > 0.5 ? "#e8d7b5" : "#f7eedb";
-    ctx.beginPath(); ctx.moveTo(-ew * 0.5, -eh * 0.5); ctx.lineTo(0, flapTipY); ctx.lineTo(ew * 0.5, -eh * 0.5); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    // Red heart wax seal
-    if (flapOpen < 0.15) {
-      sketchCircle(0, 8, 15, 15, "#d64558", INK, 846, 2.0);
-      ctx.fillStyle = "#fff5f7"; ctx.font = "700 14px Georgia, serif"; ctx.textAlign = "center";
-      ctx.fillText("\u2665", 0, 13);
-    }
-
-    // Burst of golden sparkles, confetti dots & floating hearts
-    if (popBurst > 0 && popBurst < 1) {
-      ctx.save(); ctx.globalAlpha = 1 - popBurst;
-      for (var k = 0; k < 14; k++) {
-        var ang = (k / 14) * Math.PI * 2;
-        var dist = 24 + popBurst * 115;
-        ctx.fillStyle = k % 3 === 0 ? "#ff6b8b" : (k % 3 === 1 ? "#ffd166" : "#7ee8fa");
-        ctx.font = "700 16px Georgia, serif"; ctx.textAlign = "center";
-        ctx.fillText(k % 2 === 0 ? "\u2665" : "\u2726", Math.cos(ang) * dist, 6 + Math.sin(ang) * dist - popBurst * 24);
-      }
-      ctx.restore();
-    }
-
-    ctx.restore();
-    ctx.restore();
   }
 
   // =========================================================================
-  // 7. PLAYBACK STATE MACHINE & MASTER 60FPS LOOP
+  // 9. MASTER ANIMATION LOOP & UI SYNC
   // =========================================================================
-  function getBeatAt(sec) {
-    for (var i = 0; i < timeline.length; i++) {
-      if (sec < timeline[i].end) return timeline[i];
-    }
-    return timeline[timeline.length - 1];
+  var lastFrame = 0;
+
+  function showLetterOverlay() {
+    state.letterShown = true;
+    state.letterDismissed = false;
+    letterOverlay.classList.add("visible");
+    readLetterFab.classList.remove("visible");
+    setupDPR();
+    resetKissOtter();
   }
 
-  function syncUI(beat, localP) {
-    var idx = timeline.indexOf(beat);
-    if (idx !== state.lastBeatIdx) {
-      chBadge.textContent = beat.badge;
-      subtitleText.textContent = beat.text;
-      state.lastBeatIdx = idx;
-    }
-    beatFill.style.width = (localP * 100).toFixed(1) + "%";
-    var pctStr = Math.min(100, (state.filmTime / totalDur) * 100).toFixed(2) + "%";
-    scrubFill.style.width = pctStr;
-    if (scrubThumb) scrubThumb.style.left = pctStr;
-    timeLabel.textContent = fmtTime(state.filmTime) + " / " + fmtTime(totalDur);
+  function hideLetterOverlay() {
+    state.letterShown = false;
+    letterOverlay.classList.remove("visible");
+    readLetterFab.classList.remove("visible");
   }
 
-  var lastNow = 0;
   function animate(now) {
     requestAnimationFrame(animate);
-    if (!lastNow) lastNow = now;
-    var dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
-    lastNow = now;
+    if (!lastFrame) lastFrame = now;
+    var dt = clamp((now - lastFrame) / 1000, 0, 0.05);
+    lastFrame = now;
+
     state.wallTime += dt;
-    boilFrame = Math.floor(state.wallTime * 6); // Authentic 6 fps sketchbook line boil
+    state.boilFrame = Math.floor(state.wallTime * 6); // Authentic 6 fps sketchbook line boil
 
     if (state.started && state.playing) {
-      state.filmTime = Math.min(totalDur, state.filmTime + dt);
-      if (state.filmTime >= totalDur - 0.08 && !state.letterShown && !state.letterDismissed) {
-        state.letterShown = true;
-        letterOverlay.classList.add("visible");
-        resetKissOtter();
-      }
+      state.filmTime = Math.min(TOTAL_DUR, state.filmTime + dt);
     }
 
-    var beat = getBeatAt(state.filmTime);
-    var localP = Math.max(0, Math.min(1, (state.filmTime - beat.start) / beat.dur));
-    if (beat.ci === 8) updateFireworks(dt);
-    if (letterOverlay.classList.contains("visible")) {
-      renderPeekingOtter();
-      updateAndRenderKissOtter(dt);
-    }
-    syncUI(beat, localP);
+    var info = getBeatAt(state.filmTime);
+    var beat = info.beat;
+    var localT = clamp((state.filmTime - beat.start) / beat.dur, 0, 1);
 
-    // Render active chapter
-    ctx.clearRect(0, 0, VW, VH);
+    if (beat.scene === "finale2027") {
+      updateFireworks(dt);
+    }
+
+    // Update bottom subtitle dock & chapter badge
+    if (state.started && info.idx !== state.lastBeatIdx) {
+      state.lastBeatIdx = info.idx;
+      chBadge.textContent = beat.badge;
+      subtitleText.textContent = beat.text;
+    }
+
+    // Trigger 2027 Letter reveal right after the Otter opens the envelope
+    if (state.started && beat.revealLetter && !state.letterShown && !state.letterDismissed) {
+      showLetterOverlay();
+    } else if (!beat.revealLetter && state.letterShown) {
+      hideLetterOverlay();
+    }
+
+    // Update progress bars & time label
+    var pct = (state.filmTime / TOTAL_DUR) * 100;
+    scrubFill.style.width = pct.toFixed(2) + "%";
+    if (scrubThumb) scrubThumb.style.left = pct.toFixed(2) + "%";
+    beatFill.style.width = (localT * 100).toFixed(1) + "%";
+    timeLabel.textContent = fmtTime(state.filmTime) + " / " + fmtTime(TOTAL_DUR);
+
+    // Render active sketchbook scene
     try {
-      if (!state.started || beat.ci === 0) drawScene1(localP, beat.bi);
-      else if (beat.ci === 1) drawScene2(localP, beat.bi);
-      else if (beat.ci === 2) drawCourtyard(false, false);
-      else if (beat.ci === 3) drawScene4(localP, beat.bi);
-      else if (beat.ci === 4) drawCourtyard(true, true);
-      else if (beat.ci === 5) drawBenchLane(localP, beat.bi, false);
-      else if (beat.ci === 6) drawScene7();
-      else if (beat.ci === 7) {
-        if (beat.bi === 0) drawBenchLane(localP, 0, true);
-        else drawStairwell(false);
-      } else {
-        drawStairwell(true);
-        if (beat.isOtter) drawOtterDelivery(localP);
+      ctx.clearRect(0, 0, VW, VH);
+      if (!state.started || beat.scene === "conference") {
+        drawSceneConference(localT, beat.bi);
+      } else if (beat.scene === "officeFloor") {
+        drawSceneOfficeFloor(localT, beat.bi);
+      } else if (beat.scene === "courtyardWalk") {
+        drawSceneCourtyard(false, false);
+      } else if (beat.scene === "midnightBus") {
+        drawSceneMidnightBus(localT, beat.bi);
+      } else if (beat.scene === "goldenWalk") {
+        drawSceneCourtyard(true, true);
+      } else if (beat.scene === "benchConfession") {
+        drawSceneBenchLane(localT, beat.bi, false);
+      } else if (beat.scene === "deskSparks") {
+        drawSceneDesks();
+      } else if (beat.scene === "stairwellAndBench") {
+        if (beat.bi === 0) drawSceneBenchLane(localT, 0, true);
+        else drawSceneStairwell(false, localT, null);
+      } else if (beat.scene === "finale2027") {
+        var otterP = beat.otterDelivery ? localT : null;
+        drawSceneStairwell(true, localT, otterP);
       }
     } catch (err) {
-      fillPaperBg();
+      ctx.fillStyle = "#faf4e8";
+      ctx.fillRect(0, 0, VW, VH);
+    }
+
+    // Keep peeking otter gently blinking & second kissing otter animated while letter is open
+    if (state.letterShown && !state.letterDismissed) {
+      renderPeekingOtter();
+      updateAndDrawKissOtter(dt);
     }
   }
 
-  // Controls
+  // =========================================================================
+  // 10. CONTROLS, TOUCH SCRUBBING, FULLSCREEN & PHONE LIFECYCLE
+  // =========================================================================
   playBtn.addEventListener("click", function () {
     initAudio();
     state.started = true;
     state.playing = true;
-    pauseBtn.textContent = "❚❚";
+    pauseBtn.textContent = "\u275a\u275a";
     titleOverlay.classList.add("hidden");
+    startCustomSong(true);
   });
 
   pauseBtn.addEventListener("click", function () {
     if (!state.started) { playBtn.click(); return; }
     state.playing = !state.playing;
-    pauseBtn.textContent = state.playing ? "❚❚" : "▶";
+    pauseBtn.textContent = state.playing ? "\u275a\u275a" : "\u25b6";
+    if (state.playing) startCustomSong(false);
+    else pauseCustomSong();
   });
 
   muteBtn.addEventListener("click", function () {
     audio.muted = !audio.muted;
-    muteBtn.textContent = audio.muted ? "♪ Off" : "♪ On";
+    muteBtn.textContent = audio.muted ? "\u266a Off" : "\u266a On";
     try {
-      if (audio.master && audio.ctx) audio.master.gain.setTargetAtTime(audio.muted ? 0 : 0.45, audio.ctx.currentTime, 0.08);
+      if (bgSong) bgSong.muted = audio.muted;
+      if (audio.master && audio.ctx) {
+        audio.master.gain.setTargetAtTime(audio.muted ? 0 : 0.45, audio.ctx.currentTime, 0.08);
+      }
     } catch (e) {}
   });
 
   // One-tap Fullscreen & automatic landscape hint on Android/Pixel Chrome
-  var canFullscreen = !!(cinemaShell && (cinemaShell.requestFullscreen || cinemaShell.webkitRequestFullscreen));
-  if (!canFullscreen && fsBtn) {
-    fsBtn.style.display = "none";
-  } else if (fsBtn) {
-    fsBtn.addEventListener("click", function () {
-      try {
-        var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-        if (!fsEl) {
-          var req = cinemaShell.requestFullscreen ? cinemaShell.requestFullscreen() : cinemaShell.webkitRequestFullscreen();
-          if (req && typeof req.then === "function") {
-            req.then(function () {
-              try {
-                if (screen.orientation && screen.orientation.lock) {
-                  screen.orientation.lock("landscape").catch(function () {});
-                }
-              } catch (e) {}
+  fsBtn.addEventListener("click", function () {
+    try {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        var req = cinemaShell.requestFullscreen || cinemaShell.webkitRequestFullscreen;
+        if (req) {
+          var p = req.call(cinemaShell);
+          if (p && p.then) {
+            p.then(function () {
+              if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock("landscape").catch(function () {});
+              }
             }).catch(function () {});
           }
-        } else {
-          if (document.exitFullscreen) document.exitFullscreen();
-          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
         }
-      } catch (e) {}
-    });
-  }
+      } else {
+        var ex = document.exitFullscreen || document.webkitExitFullscreen;
+        if (ex) ex.call(document);
+      }
+    } catch (e) {}
+  });
 
-  // Smooth touch & pointer timeline scrubbing
-  var isScrubbing = false;
+  // Thumb-friendly Mouse & Touch Scrubbing on Timeline
+  var scrubbing = false;
   function seekFromClientX(clientX) {
     var rect = scrubTrack.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    var ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    state.filmTime = ratio * totalDur;
+    var ratio = clamp((clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+    state.filmTime = ratio * TOTAL_DUR;
     state.lastBeatIdx = -1;
     lastBusChatCount = 0;
-    otterHopDone = false; otterPopDone = false;
-    state.letterShown = false; state.letterDismissed = false;
-    letterOverlay.classList.remove("visible");
-    readLetterFab.classList.remove("visible");
+    otterHopDone = false;
+    otterPopDone = false;
+    state.letterDismissed = false;
     if (!state.started) playBtn.click();
   }
 
-  scrubTrack.addEventListener("pointerdown", function (e) {
-    isScrubbing = true;
-    try { scrubTrack.setPointerCapture(e.pointerId); } catch (err) {}
+  scrubTrack.addEventListener("mousedown", function (e) {
+    scrubbing = true;
     seekFromClientX(e.clientX);
   });
-  scrubTrack.addEventListener("pointermove", function (e) {
-    if (!isScrubbing) return;
-    seekFromClientX(e.clientX);
+  window.addEventListener("mousemove", function (e) {
+    if (scrubbing) seekFromClientX(e.clientX);
   });
-  scrubTrack.addEventListener("pointerup", function () { isScrubbing = false; });
-  scrubTrack.addEventListener("pointercancel", function () { isScrubbing = false; });
+  window.addEventListener("mouseup", function () { scrubbing = false; });
+
+  scrubTrack.addEventListener("touchstart", function (e) {
+    scrubbing = true;
+    if (e.touches && e.touches[0]) seekFromClientX(e.touches[0].clientX);
+  }, { passive: true });
+  scrubTrack.addEventListener("touchmove", function (e) {
+    if (scrubbing && e.touches && e.touches[0]) seekFromClientX(e.touches[0].clientX);
+  }, { passive: true });
+  scrubTrack.addEventListener("touchend", function () { scrubbing = false; }, { passive: true });
 
   // Pause cleanly if Poornima locks her phone or switches apps
   var wasPlayingBeforeHide = false;
@@ -2492,56 +2879,62 @@
         wasPlayingBeforeHide = state.playing;
         if (state.playing) {
           state.playing = false;
-          pauseBtn.textContent = "▶";
+          pauseBtn.textContent = "\u25b6";
         }
+        pauseCustomSong();
         if (audio.ctx && audio.ctx.state === "running") audio.ctx.suspend();
       } else {
         if (audio.ctx && audio.ctx.state === "suspended" && !audio.muted) audio.ctx.resume();
         if (wasPlayingBeforeHide && state.started) {
           state.playing = true;
-          pauseBtn.textContent = "❚❚";
+          pauseBtn.textContent = "\u275a\u275a";
+          startCustomSong(false);
         }
       }
     } catch (e) {}
   });
 
   watchFwBtn.addEventListener("click", function () {
+    state.letterDismissed = true;
     letterOverlay.classList.remove("visible");
     readLetterFab.classList.add("visible");
-    state.letterDismissed = true;
   });
 
   readLetterFab.addEventListener("click", function () {
-    readLetterFab.classList.remove("visible");
-    letterOverlay.classList.add("visible");
-    resetKissOtter();
+    showLetterOverlay();
   });
 
   replayOtterBtn.addEventListener("click", function () {
-    var otterBeat = timeline[timeline.length - 1];
-    state.filmTime = otterBeat.start + 0.02;
+    hideLetterOverlay();
+    state.letterDismissed = false;
+    otterHopDone = false;
+    otterPopDone = false;
+    state.filmTime = OTTER_START_TIME;
     state.lastBeatIdx = -1;
-    otterHopDone = false; otterPopDone = false;
-    state.letterShown = false; state.letterDismissed = false;
-    letterOverlay.classList.remove("visible");
-    readLetterFab.classList.remove("visible");
     state.playing = true;
-    pauseBtn.textContent = "❚❚";
+    pauseBtn.textContent = "\u275a\u275a";
   });
 
   replayBtn.addEventListener("click", function () {
     state.filmTime = 0;
     state.lastBeatIdx = -1;
     lastBusChatCount = 0;
-    otterHopDone = false; otterPopDone = false;
-    state.letterShown = false; state.letterDismissed = false;
-    letterOverlay.classList.remove("visible");
-    readLetterFab.classList.remove("visible");
+    otterHopDone = false;
+    otterPopDone = false;
+    rockets.length = 0;
+    sparks.length = 0;
+    hideLetterOverlay();
+    state.letterDismissed = false;
     state.playing = true;
-    pauseBtn.textContent = "❚❚";
+    pauseBtn.textContent = "\u275a\u275a";
+    startCustomSong(true);
   });
 
-  requestAnimationFrame(animate);
+  window.onload = function () {
+    setupDPR();
+    renderPeekingOtter();
+    requestAnimationFrame(animate);
+  };
 })();
 </script>
 </body>
