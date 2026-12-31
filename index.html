@@ -1,1677 +1,2548 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tower-Cliff → 2027: For Poornima</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-    html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow: hidden; background: #070b14;
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #f8fafc;
-      touch-action: none;
-    }
-    .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="March 2024 — Orientation Day">
+<meta property="og:description" content="Charan & Poornima · Happy New Year 2027">
+<meta property="og:type" content="website">
+<title>March 2024 — Orientation Day</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #14110f;
+    color: #f4ede2;
+    font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #cinema-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    background: #14110f;
+  }
+  /* TOP STAGE: Crisp 16:9 Canvas Container */
+  #stage-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #110e0d;
+    overflow: hidden;
+    padding: 6px;
+  }
+  #filmCanvas {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 16 / 9;
+    width: auto;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 12px 42px rgba(0, 0, 0, 0.65);
+    background: #faf4e8;
+  }
+  /* OPENING TITLE OVERLAY */
+  #titleOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at center, rgba(20, 16, 14, 0.52) 0%, rgba(12, 10, 9, 0.84) 100%);
+    transition: opacity 0.65s ease;
+  }
+  #titleOverlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .title-card {
+    width: 100%;
+    max-width: 470px;
+    padding: 34px 26px;
+    border-radius: 20px;
+    text-align: center;
+    background: rgba(24, 20, 18, 0.90);
+    border: 1.5px solid rgba(232, 198, 148, 0.38);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
+  }
+  .title-card h1 {
+    font-size: clamp(24px, 4.8vw, 38px);
+    font-weight: 700;
+    color: #faf3e6;
+    line-height: 1.2;
+  }
+  .title-card .t-sub {
+    margin-top: 10px;
+    font-size: clamp(17px, 3vw, 22px);
+    font-style: italic;
+    color: #e6c38e;
+  }
+  #playBtn {
+    margin-top: 26px;
+    padding: 13px 38px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #dfae6d, #c77b58);
+    color: #1a1310;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(215, 160, 95, 0.32);
+    transition: transform 0.15s ease;
+  }
+  #playBtn:active {
+    transform: scale(0.95);
+  }
+  .t-hint {
+    margin-top: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 11px;
+    color: rgba(236, 226, 212, 0.62);
+  }
 
-    #scene-canvas {
-      position: fixed; inset: 0; width: 100%; height: 100%; display: block;
-    }
+  /* 2027 NEW YEAR LETTER OVERLAY */
+  #letterOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 22;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: rgba(8, 10, 20, 0.38);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  #letterOverlay.visible {
+    display: flex;
+  }
+  .letter-stack {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    max-width: 550px;
+    max-height: 92%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #kissOtterCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 12;
+    pointer-events: none;
+  }
+  #peekOtterCanvas {
+    width: 140px;
+    height: 70px;
+    margin-bottom: -14px;
+    z-index: 2;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+    animation: otterBob 2.8s ease-in-out infinite;
+  }
+  @keyframes otterBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  .letter-card {
+    width: 100%;
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding: 24px 24px 20px;
+    border-radius: 20px;
+    background: linear-gradient(165deg, rgba(20, 23, 36, 0.90) 0%, rgba(13, 15, 25, 0.94) 100%);
+    border: 1.5px solid rgba(234, 198, 144, 0.42);
+    color: #f4ede2;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+  }
+  .l-kicker {
+    text-align: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: #e6c286;
+  }
+  .l-title {
+    text-align: center;
+    margin-top: 4px;
+    font-size: clamp(20px, 3.4vw, 26px);
+    color: #fbf5ea;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(234, 198, 144, 0.22);
+  }
+  .l-body {
+    margin-top: 12px;
+    font-size: clamp(13px, 2vw, 15.2px);
+    line-height: 1.64;
+    color: #ede5d8;
+  }
+  .l-body p {
+    margin-bottom: 11px;
+  }
+  .l-sign {
+    margin-top: 8px;
+    font-style: italic;
+    color: #f0cf97;
+  }
+  .l-actions {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(234, 198, 144, 0.22);
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .l-btn {
+    min-height: 38px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(234, 198, 144, 0.44);
+    background: rgba(234, 198, 144, 0.14);
+    color: #f5e2c0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .l-btn.primary {
+    border: none;
+    background: linear-gradient(135deg, #dfae6d, #c77b58);
+    color: #1a1310;
+  }
+  .l-btn:active { transform: scale(0.95); }
 
-    /* Subtle Cinema Film Grain & Vignette */
-    .film-grain {
-      position: fixed; inset: 0; pointer-events: none; z-index: 12; opacity: 0.045;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-    .cinema-vignette {
-      position: fixed; inset: 0; pointer-events: none; z-index: 11;
-      background: radial-gradient(circle at center, transparent 52%, rgba(4, 7, 15, 0.58) 100%);
-    }
+  #readLetterFab {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 24;
+    display: none;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(234, 198, 144, 0.48);
+    background: rgba(16, 19, 32, 0.84);
+    color: #f5e2c0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  #readLetterFab.visible { display: block; }
 
-    /* Glassmorphic Surfaces */
-    .glass-dark {
-      background: rgba(10, 15, 28, 0.68);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
-    .glass-pill {
-      background: rgba(10, 15, 28, 0.52);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
+  /* DEDICATED MATTE DARK BOTTOM SUBTITLE & PLAYBACK DOCK */
+  #dock {
+    flex: 0 0 auto;
+    background: #1c1714;
+    border-top: 1px solid rgba(232, 196, 144, 0.20);
+    padding: 9px 14px calc(11px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    z-index: 26;
+  }
+  .dock-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #chBadge {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #e4be84;
+    background: rgba(228, 190, 132, 0.10);
+    border: 1px solid rgba(228, 190, 132, 0.28);
+    padding: 2px 11px;
+    border-radius: 999px;
+  }
+  #subtitleBox {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+  }
+  #subtitleText {
+    text-align: center;
+    max-width: 820px;
+    font-size: clamp(13.5px, 2.1vw, 17.5px);
+    line-height: 1.42;
+    color: #f4ece0;
+  }
+  .beat-bar {
+    width: 100%;
+    max-width: 860px;
+    height: 2px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  #beatFill {
+    width: 0%;
+    height: 100%;
+    background: rgba(232, 196, 144, 0.55);
+  }
+  .player-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .pbtn {
+    height: 34px;
+    min-width: 38px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.07);
+    color: #f0e8dc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pbtn:active { transform: scale(0.94); }
+  #scrubTrack {
+    position: relative;
+    flex: 1 1 auto;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    touch-action: none;
+  }
+  #scrubBg {
+    position: relative;
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+  #scrubFill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #cf9a5d, #f0d09c);
+  }
+  #scrubThumb {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #f5dbb0;
+    border: 2px solid #261d17;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .ch-tick {
+    position: absolute;
+    top: -2px;
+    width: 2px;
+    height: 9px;
+    background: rgba(255, 255, 255, 0.35);
+    pointer-events: none;
+  }
+  #timeLabel {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: #b5aba0;
+    min-width: 68px;
+    text-align: right;
+    flex-shrink: 0;
+  }
 
-    /* Scene Crossfade Veil */
-    #transition-veil {
-      position: fixed; inset: 0; z-index: 35; pointer-events: none;
-      background: #060a13; opacity: 0;
-      transition: opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+  /* MOBILE PORTRAIT OPTIMIZATION (Pixel & standard phones) */
+  @media (max-width: 680px) and (orientation: portrait) {
+    #stage-wrap {
+      padding: 4px;
     }
+    #filmCanvas {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+    .title-card {
+      padding: 26px 20px;
+    }
+    #playBtn {
+      padding: 14px 40px;
+      font-size: 15px;
+    }
+    #letterOverlay {
+      padding: 10px;
+    }
+    .letter-stack {
+      max-height: 95%;
+    }
+    #peekOtterCanvas {
+      width: 118px;
+      height: 59px;
+      margin-bottom: -12px;
+    }
+    .letter-card {
+      padding: 18px 16px 16px;
+      border-radius: 16px;
+    }
+    .l-body {
+      font-size: 13.8px;
+      line-height: 1.58;
+    }
+    #dock {
+      padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+      gap: 8px;
+    }
+    #subtitleBox {
+      min-height: 56px;
+    }
+    #subtitleText {
+      font-size: 15px;
+      line-height: 1.44;
+    }
+    .player-row {
+      gap: 7px;
+    }
+    #timeLabel {
+      min-width: 60px;
+      font-size: 10.5px;
+    }
+  }
 
-    /* Caption Fade */
-    .caption-box {
-      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  /* MOBILE LANDSCAPE CINEMA MODE (Pixel rotated horizontally) */
+  @media (max-height: 520px) and (orientation: landscape) {
+    #stage-wrap {
+      padding: 3px;
     }
-    .caption-hidden { opacity: 0; transform: translateY(12px); }
-    .caption-visible { opacity: 1; transform: translateY(0); }
-
-    /* Floating Love Pings (Chapter 7) */
-    @keyframes floatPing {
-      0% { transform: translate(-50%, 10px) scale(0.8); opacity: 0; }
-      18% { opacity: 1; transform: translate(-50%, -14px) scale(1); }
-      82% { opacity: 1; transform: translate(-50%, -70px) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -105px) scale(0.92); }
+    #filmCanvas {
+      border-radius: 6px;
     }
-    .love-ping {
-      position: fixed; pointer-events: none; z-index: 22;
-      animation: floatPing 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      white-space: nowrap;
+    .title-card {
+      padding: 18px 22px;
+      max-width: 420px;
     }
-
-    /* Glowing Interactive Pulse Ring */
-    @keyframes ringPulse {
-      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.65); }
-      70% { transform: scale(1.03); box-shadow: 0 0 0 18px rgba(251, 113, 133, 0); }
-      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(251, 113, 133, 0); }
+    #playBtn {
+      margin-top: 14px;
+      padding: 10px 30px;
     }
-    .pulse-ring { animation: ringPulse 2.2s infinite; }
-
-    /* Hold Progress Ring */
-    #hold-ring-progress {
-      transition: stroke-dashoffset 0.06s linear;
+    .t-hint {
+      margin-top: 8px;
     }
-
-    .letter-scroll::-webkit-scrollbar { width: 4px; }
-    .letter-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.28); border-radius: 999px; }
-  </style>
+    #letterOverlay {
+      padding: 8px 14px;
+    }
+    .letter-stack {
+      max-height: 96%;
+      max-width: 560px;
+    }
+    #peekOtterCanvas {
+      width: 96px;
+      height: 48px;
+      margin-bottom: -10px;
+    }
+    .letter-card {
+      padding: 12px 18px 12px;
+      border-radius: 14px;
+    }
+    .l-title {
+      font-size: 18px;
+      padding-bottom: 6px;
+    }
+    .l-body {
+      margin-top: 8px;
+      font-size: 13px;
+      line-height: 1.48;
+    }
+    .l-body p {
+      margin-bottom: 8px;
+    }
+    .l-actions {
+      margin-top: 10px;
+      padding-top: 8px;
+    }
+    .l-btn {
+      min-height: 32px;
+      padding: 6px 13px;
+      font-size: 10.5px;
+    }
+    #dock {
+      padding: 5px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+      gap: 4px;
+    }
+    #chBadge {
+      font-size: 9px;
+      padding: 1px 9px;
+    }
+    #subtitleBox {
+      min-height: 28px;
+    }
+    #subtitleText {
+      font-size: 13.5px;
+      line-height: 1.3;
+    }
+    .pbtn {
+      height: 28px;
+      min-width: 34px;
+      font-size: 11px;
+    }
+    #scrubTrack {
+      height: 24px;
+    }
+  }
+</style>
 </head>
 <body>
-  <!-- Fullscreen 3D WebGL Canvas -->
-  <canvas id="scene-canvas"></canvas>
+<div id="cinema-shell">
+  <main id="stage-wrap">
+    <canvas id="filmCanvas" width="1280" height="720"></canvas>
 
-  <!-- Cinema Post-Process Overlays -->
-  <div class="cinema-vignette"></div>
-  <div class="film-grain"></div>
-  <div id="transition-veil"></div>
-
-  <!-- Floating 2D Layer for Chapter 7 "I love you" Pings -->
-  <div id="ping-layer" class="fixed inset-0 pointer-events-none z-20 overflow-hidden"></div>
-
-  <!-- ===================================================================== -->
-  <!-- TITLE / PRELOADER SCREEN                                              -->
-  <!-- ===================================================================== -->
-  <div id="title-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#070b14] via-[#0d1424] to-[#070b14] transition-opacity duration-1000">
-    <div class="max-w-md space-y-5">
-      <p class="text-[11px] uppercase tracking-[0.32em] text-amber-200/80 font-medium">
-        March 2024 — January 2027
-      </p>
-      <h1 class="font-editorial text-5xl sm:text-6xl font-semibold tracking-tight text-white leading-[1.08]">
-        Tower-Cliff <span class="text-rose-300 italic font-normal">to</span> 2027
-      </h1>
-      <p class="font-editorial italic text-xl sm:text-2xl text-slate-300/90">
-        For Poornima
-      </p>
-      <p class="text-xs sm:text-sm text-slate-400 leading-relaxed pt-1">
-        Put on your earphones if you can. Drag gently to look around as our story plays.
-      </p>
-      <div class="pt-4">
-        <button id="begin-btn" class="pulse-ring px-8 py-3.5 rounded-full bg-gradient-to-r from-rose-400 to-amber-300 text-slate-950 font-semibold text-sm tracking-wide shadow-xl active:scale-95 transition">
-          Begin Our Story
-        </button>
+    <!-- OPENING TITLE SCREEN -->
+    <div id="titleOverlay">
+      <div class="title-card">
+        <h1>March 2024 — Orientation Day</h1>
+        <div class="t-sub">Charan &amp; Poornima</div>
+        <button id="playBtn" type="button">Play Film</button>
+        <div class="t-hint">Sound on recommended · Rotate phone for full cinema view</div>
       </div>
     </div>
-  </div>
 
-  <!-- ===================================================================== -->
-  <!-- TOP EDITORIAL CHAPTER HEADER                                          -->
-  <!-- ===================================================================== -->
-  <header id="top-hud" class="fixed top-0 left-0 right-0 z-30 p-4 sm:p-5 flex items-start justify-between pointer-events-none opacity-0 transition-opacity duration-700">
-    <div class="glass-pill rounded-2xl px-4 py-2 pointer-events-auto">
-      <div id="chapter-date" class="text-[10px] uppercase tracking-[0.22em] text-amber-200/85 font-semibold">March 2024</div>
-      <div id="chapter-title" class="font-editorial text-lg sm:text-xl text-white leading-tight">Orientation</div>
-    </div>
-
-    <!-- Bus Clock (Visible only in Chapter 4) -->
-    <div id="bus-clock" class="hidden glass-pill rounded-full px-4 py-1.5 text-xs font-mono tracking-[0.2em] text-sky-200 border border-sky-300/25">
-      12:00 AM
-    </div>
-
-    <!-- Subtle Sky Tap Hint (Visible in Chapter 9) -->
-    <div id="sky-hint" class="hidden glass-pill rounded-full px-3.5 py-1.5 text-[11px] text-amber-200/90">
-      Tap sky for fireworks ✨
-    </div>
-  </header>
-
-  <!-- ===================================================================== -->
-  <!-- CINEMATIC NARRATION / DIALOGUE & TACTILE INTERACTION OVERLAY          -->
-  <!-- ===================================================================== -->
-  <section id="story-overlay" class="fixed bottom-20 sm:bottom-24 left-0 right-0 z-30 px-4 flex flex-col items-center pointer-events-none opacity-0 transition-opacity duration-700">
-    <!-- Tactile Interactive Prompt (Only shown at the 4 key moments) -->
-    <div id="interactive-prompt" class="hidden mb-4 pointer-events-auto flex flex-col items-center gap-2">
-      <button id="interactive-btn" class="relative flex items-center gap-3 px-6 py-3 rounded-full glass-dark border border-rose-300/40 text-white text-xs sm:text-sm font-semibold tracking-wide pulse-ring active:scale-95 transition">
-        <svg id="hold-ring-svg" class="hidden w-6 h-6 -rotate-90" viewBox="0 0 36 36">
-          <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="3"></circle>
-          <circle id="hold-ring-progress" cx="18" cy="18" r="15" fill="none" stroke="#fda4af" stroke-width="3" stroke-dasharray="94.2" stroke-dashoffset="94.2" stroke-linecap="round"></circle>
-        </svg>
-        <span id="interactive-btn-label">Tap to Continue</span>
-      </button>
-    </div>
-
-    <!-- Editorial Caption Card -->
-    <div id="caption-card" class="caption-box caption-hidden glass-dark rounded-3xl px-5 py-4 sm:px-7 sm:py-5 max-w-xl w-full text-center pointer-events-auto">
-      <div id="speaker-tag" class="hidden mb-1.5 text-[10px] uppercase tracking-[0.24em] font-semibold text-rose-300">
-        Charan
+    <!-- 2027 NEW YEAR LETTER OVERLAY WITH PEEKING REALISTIC OTTER -->
+    <div id="letterOverlay">
+      <div class="letter-stack">
+        <canvas id="peekOtterCanvas" width="220" height="110"></canvas>
+        <div class="letter-card">
+          <div class="l-kicker">Happy New Year · 2027</div>
+          <div class="l-title">For Poornima</div>
+          <div class="l-body">
+            <p>My dearest Poornima,</p>
+            <p>There is a quiet, unmistakable grace in the way you move through the world—your calm composure, the steady firmness with which you stand your ground, your extraordinary patience, and the genuine warmth and respect you show to everyone around you. Even in the busiest rooms, your big expressive eyes have always been my favorite place to rest.</p>
+            <p>Thank you for standing by my side when no one else was there. Thank you for holding steady with me when it felt like the whole world was against me. You have been the anchor who kept me standing through my darkest days, and I truly do not know where I would be today if it weren't for you.</p>
+            <p class="l-sign">Wishing you the most beautiful Happy New Year 2027.<br>— Always yours, Charan</p>
+          </div>
+          <div class="l-actions">
+            <button id="watchFwBtn" class="l-btn" type="button">Watch Fireworks</button>
+            <button id="replayOtterBtn" class="l-btn" type="button">Replay Otter</button>
+            <button id="replayBtn" class="l-btn primary" type="button">Replay Film</button>
+          </div>
+        </div>
       </div>
-      <p id="caption-text" class="font-editorial text-lg sm:text-[22px] leading-snug text-white/95 font-medium"></p>
+      <!-- SECOND OTTER OVERLAY: LEANS IN & GIVES KISSES TO THE SCREEN WITH HEARTS -->
+      <canvas id="kissOtterCanvas"></canvas>
     </div>
-  </section>
 
-  <!-- ===================================================================== -->
-  <!-- SLEEK UNOBTRUSIVE BOTTOM HUD BAR                                      -->
-  <!-- ===================================================================== -->
-  <footer id="bottom-hud" class="fixed bottom-0 left-0 right-0 z-30 p-3 sm:p-4 flex justify-center pointer-events-none opacity-0 transition-opacity duration-700">
-    <div class="glass-pill pointer-events-auto rounded-full px-3 py-1.5 flex items-center gap-2 sm:gap-3 max-w-full">
-      <!-- Play / Pause Auto-Story -->
-      <button id="play-pause-btn" aria-label="Play or Pause" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white active:scale-95 transition">
-        <svg id="icon-pause" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-        <svg id="icon-play" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-      </button>
+    <button id="readLetterFab" type="button">Read Letter</button>
+  </main>
 
-      <!-- 9-Chapter Timeline Dots -->
-      <div id="timeline-dots" class="flex items-center gap-1.5 px-1"></div>
-
-      <!-- Music / SFX Toggle -->
-      <button id="audio-btn" aria-label="Toggle Music" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-amber-200 active:scale-95 transition">
-        <svg id="icon-audio-on" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
-        </svg>
-        <svg id="icon-audio-off" class="w-3.5 h-3.5 hidden opacity-50" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
-        </svg>
-      </button>
-
-      <!-- Optional Voice Narration (Web Speech API, OFF by default) -->
-      <button id="voice-btn" aria-label="Toggle Voice Narration" title="Voice Narration (Off)" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 active:scale-95 transition">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3zM19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/>
-        </svg>
-      </button>
+  <!-- DEDICATED MATTE DARK SUBTITLE & PLAYBACK DOCK -->
+  <footer id="dock" aria-live="polite">
+    <div class="dock-top"><span id="chBadge">Chapter 01 · March 2024</span></div>
+    <div id="subtitleBox"><div id="subtitleText">March 2024. A sunlit conference room filled with new joiners.</div></div>
+    <div class="beat-bar"><div id="beatFill"></div></div>
+    <div class="player-row">
+      <button id="pauseBtn" class="pbtn" type="button" aria-label="Play or Pause">❚❚</button>
+      <div id="scrubTrack" title="Seek timeline">
+        <div id="scrubBg"><div id="scrubFill"></div><span id="scrubThumb"></span></div>
+      </div>
+      <span id="timeLabel">0:00 / 2:20</span>
+      <button id="muteBtn" class="pbtn" type="button" aria-label="Mute or Unmute">♪ On</button>
+      <button id="fsBtn" class="pbtn" type="button" aria-label="Toggle Fullscreen" title="Fullscreen">⛶</button>
     </div>
   </footer>
+</div>
 
-  <!-- ===================================================================== -->
-  <!-- FINAL 2027 NEW YEAR LETTER MODAL                                      -->
-  <!-- ===================================================================== -->
-  <div id="letter-modal" class="fixed inset-0 z-40 hidden flex items-center justify-center p-4 bg-slate-950/35 backdrop-blur-[4px]">
-    <div class="glass-dark rounded-3xl w-full max-w-lg max-h-[84vh] flex flex-col p-6 sm:p-8 border border-white/15">
-      <div class="text-center mb-4">
-        <span class="inline-block text-[10px] uppercase tracking-[0.28em] text-amber-200/90 font-semibold mb-1.5">Happy New Year 2027</span>
-        <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-white">For Poornima</h2>
-      </div>
-      <div class="letter-scroll overflow-y-auto pr-1.5 space-y-3.5 text-sm sm:text-[15px] leading-relaxed text-slate-200/95">
-        <p>Last year I typed you a small note and sent it to you. This year, even while you are away on vacation, I wanted to build you our world—from the conference room where we sat diagonally across from each other in March 2024, all the way up to the top of the stairs.</p>
-        <p>You are calm, composed, grounded, and the most patient human I have ever come across. You stand firmly for what matters, yet you treat everyone around you with quiet love, equality, and respect.</p>
-        <p>From that pitch-dark Diwali bus ride to our laughs, our fights, and our quiet talks on those curved benches—you never stopped being my safe place.</p>
-        <p class="pt-1.5 font-editorial text-lg sm:text-xl italic text-amber-100 border-l-2 border-rose-300/70 pl-4 leading-snug">
-          "Thank you for being with me when no one else was. Thank you for standing by me when it felt like the whole world was against me. I genuinely don't know where I'd be today if it weren't for you. Happy New Year 2027, Poornima."
-        </p>
-        <p class="text-right font-editorial italic text-rose-200 text-2xl pt-1">— Charan</p>
-      </div>
-      <div class="mt-5 pt-4 border-t border-white/10 flex flex-wrap gap-2.5 justify-center">
-        <button id="hide-letter-btn" class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white/12 hover:bg-white/20 text-white active:scale-95 transition">
-          Hide Card / Watch Fireworks
-        </button>
-        <button id="replay-story-btn" class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-gradient-to-r from-rose-400 to-amber-300 text-slate-950 active:scale-95 transition">
-          Replay Story
-        </button>
-      </div>
-    </div>
-  </div>
+<script>
+(function () {
+  "use strict";
 
-  <!-- Floating Re-open Letter Pill when Watching Fireworks -->
-  <button id="show-letter-btn" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 hidden glass-dark rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold text-amber-200 border border-amber-300/30 active:scale-95 transition">
-    Read 2027 Letter
-  </button>
+  var VW = 1280, VH = 720;
+  var INK = "#28211c";
+  var PAPER = "#faf4e8";
 
-  <script>
-    // =========================================================================
-    // 1. PROCEDURAL WEB AUDIO API SOUNDTRACK & SFX ENGINE (ZERO EXTERNAL FILES)
-    // =========================================================================
-    class AudioEngine {
-      constructor() {
-        this.ctx = null;
-        this.master = null;
-        this.reverbSend = null;
-        this.enabled = true;
-        this.currentMood = 'office';
-        this.chordTimer = null;
-        this.busNodes = null;
-        this.step = 0;
+  var canvas = document.getElementById("filmCanvas");
+  var ctx = canvas.getContext("2d");
+  var peekCanvas = document.getElementById("peekOtterCanvas");
+  var pctx = peekCanvas.getContext("2d");
+  var kissCanvas = document.getElementById("kissOtterCanvas");
+  var kctx = kissCanvas.getContext("2d");
+
+  var titleOverlay = document.getElementById("titleOverlay");
+  var playBtn = document.getElementById("playBtn");
+  var letterOverlay = document.getElementById("letterOverlay");
+  var watchFwBtn = document.getElementById("watchFwBtn");
+  var replayOtterBtn = document.getElementById("replayOtterBtn");
+  var replayBtn = document.getElementById("replayBtn");
+  var readLetterFab = document.getElementById("readLetterFab");
+
+  var chBadge = document.getElementById("chBadge");
+  var subtitleText = document.getElementById("subtitleText");
+  var beatFill = document.getElementById("beatFill");
+  var pauseBtn = document.getElementById("pauseBtn");
+  var scrubTrack = document.getElementById("scrubTrack");
+  var scrubBg = document.getElementById("scrubBg");
+  var scrubFill = document.getElementById("scrubFill");
+  var scrubThumb = document.getElementById("scrubThumb");
+  var timeLabel = document.getElementById("timeLabel");
+  var muteBtn = document.getElementById("muteBtn");
+  var fsBtn = document.getElementById("fsBtn");
+  var cinemaShell = document.getElementById("cinema-shell");
+
+  // High-DPI setup (capped at 2)
+  function setupDPR() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(VW * dpr);
+    canvas.height = Math.floor(VH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  setupDPR();
+
+  var kissW = 800, kissH = 500;
+  function resizeKissCanvas() {
+    try {
+      var rect = letterOverlay.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      kissW = rect.width;
+      kissH = rect.height;
+      kissCanvas.width = Math.floor(kissW * dpr);
+      kissCanvas.height = Math.floor(kissH * dpr);
+      kctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    } catch (e) {}
+  }
+  window.addEventListener("resize", resizeKissCanvas);
+  window.addEventListener("orientationchange", function () {
+    setTimeout(function () {
+      setupDPR();
+      resizeKissCanvas();
+    }, 150);
+  });
+
+  // Playback & animation state (declared early so all renderers can read wallTime safely)
+  var state = {
+    started: false,
+    playing: false,
+    filmTime: 0,
+    wallTime: 0,
+    lastBeatIdx: -1,
+    letterShown: false,
+    letterDismissed: false
+  };
+
+  // =========================================================================
+  // 1. STORY CHAPTERS & TIMELINE (EXACT 9 CHAPTERS)
+  // =========================================================================
+  var CHAPTERS = [
+    {
+      badge: "Chapter 01 · March 2024",
+      mood: "office",
+      beats: [
+        { dur: 6.8, text: "March 2024. A sunlit conference room filled with new joiners, notebooks open and futures unspoken." },
+        { dur: 7.4, text: "Seated diagonally across the long walnut table, two quiet glances crossed—neither of us knowing our story had just begun." }
+      ]
+    },
+    {
+      badge: "Chapter 02 · Same Team & Floor",
+      mood: "office",
+      beats: [
+        { dur: 6.8, text: "By sweet coincidence, we landed on the same team—sharing the same floor, deadlines, and easy everyday laughter." },
+        { dur: 7.2, text: "Slowly, the room's cheerful chatter softened until our favorite conversations were the ones meant just for us." }
+      ]
+    },
+    {
+      badge: "Chapter 03 · First Breaks & Courtyard Walks",
+      mood: "bright",
+      beats: [
+        { dur: 7.2, text: "Coffee breaks turned into unhurried lunches, dinners, and long walks beneath the twin glass-banded towers." },
+        { dur: 7.4, text: "Step by step past the white-flowering plumeria trees, a colleague quietly became the best part of every day." }
+      ]
+    },
+    {
+      badge: "Chapter 04 · Diwali Holidays · 12–3 AM",
+      mood: "bus",
+      beats: [
+        { dur: 7.8, text: "Then came the Diwali holidays. On a dark overnight bus racing down the highway, only my phone screen lit the night." },
+        { dur: 8.6, text: "From midnight until three, miles apart, quiet fears about home and the future poured out between passing streetlamps." },
+        { dur: 7.8, text: "Neither of us had said the word love yet—yet in that dark silence, we already knew how deeply we belonged." }
+      ]
+    },
+    {
+      badge: "Chapter 05 · Back From Diwali",
+      mood: "golden",
+      beats: [
+        { dur: 7.0, text: "When the holidays ended and we returned, the golden afternoon light felt warmer than it ever had before." },
+        { dur: 7.4, text: "Walking side by side along our familiar path, your fingers slipped naturally into mine—and neither of us wanted to let go." }
+      ]
+    },
+    {
+      badge: "Chapter 06 · December 2024 · The Bench Lane",
+      mood: "warm",
+      beats: [
+        { dur: 7.2, text: "On an ordinary December break along the curved bench lane, 'love you' simply slipped out mid-sentence." },
+        { dur: 7.8, text: "You turned with that bright, amused smile and teased me right away—making that wonderfully silly moment unforgettable." }
+      ]
+    },
+    {
+      badge: "Chapter 07 · Back at the Desks",
+      mood: "bright",
+      beats: [
+        { dur: 7.5, text: "The very next day we sat at our desks trying to look completely professional—while quiet 'I love you' notes drifted back and forth all day." }
+      ]
+    },
+    {
+      badge: "Chapter 08 · Benches & Steel Stairwell",
+      mood: "dusk",
+      beats: [
+        { dur: 7.4, text: "Not every evening was effortless. On those same benches we sat through hard talks—and still softened and reached for each other." },
+        { dur: 7.8, text: "Up the tall steel emergency stairwell to our quiet top landing, a steady embrace healed everything." }
+      ]
+    },
+    {
+      badge: "Chapter 09 · Happy New Year 2027",
+      mood: "finale",
+      beats: [
+        { dur: 8.8, text: "On the top landing overlooking Hyderabad's twinkling skyline, we stood side by side holding hands as the sky bloomed for 2027." },
+        { dur: 9.2, text: "Wait… a special little friend has one last delivery to open for you tonight.", isOtter: true }
+      ]
+    }
+  ];
+
+  var timeline = [];
+  var totalDur = 0;
+  for (var ci = 0; ci < CHAPTERS.length; ci++) {
+    CHAPTERS[ci].start = totalDur;
+    for (var bi = 0; bi < CHAPTERS[ci].beats.length; bi++) {
+      var b = CHAPTERS[ci].beats[bi];
+      timeline.push({
+        ci: ci, bi: bi, badge: CHAPTERS[ci].badge, mood: CHAPTERS[ci].mood,
+        text: b.text, dur: b.dur, isOtter: !!b.isOtter,
+        start: totalDur, end: totalDur + b.dur
+      });
+      totalDur += b.dur;
+    }
+  }
+
+  // Add chapter tick markers
+  for (var tk = 1; tk < CHAPTERS.length; tk++) {
+    var el = document.createElement("span");
+    el.className = "ch-tick";
+    el.style.left = ((CHAPTERS[tk].start / totalDur) * 100) + "%";
+    scrubBg.appendChild(el);
+  }
+
+  function fmtTime(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  // =========================================================================
+  // 2. PROCEDURAL PAPER GRAIN & SKETCHBOOK DRAWING HELPERS (6 FPS LINE BOIL)
+  // =========================================================================
+  var paperPat = null;
+  function buildPaperPattern() {
+    try {
+      var oc = document.createElement("canvas");
+      oc.width = 128; oc.height = 128;
+      var ox = oc.getContext("2d");
+      ox.fillStyle = PAPER;
+      ox.fillRect(0, 0, 128, 128);
+      for (var i = 0; i < 600; i++) {
+        var rx = (i * 47.3) % 128;
+        var ry = (i * 73.1) % 128;
+        ox.fillStyle = (i % 2 === 0) ? "rgba(120,96,70,0.045)" : "rgba(255,252,245,0.07)";
+        ox.fillRect(rx, ry, 1.5, 1.5);
       }
+      paperPat = ctx.createPattern(oc, "repeat");
+    } catch (e) { paperPat = null; }
+  }
+  buildPaperPattern();
 
-      init() {
-        if (this.ctx) {
-          if (this.ctx.state === 'suspended') this.ctx.resume();
-          return;
-        }
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        this.ctx = new AC();
+  var boilFrame = 0;
+  function jitter(seed, amp) {
+    var v = Math.sin(seed * 12.9898 + boilFrame * 78.233) * 43758.5453;
+    return ((v - Math.floor(v)) * 2 - 1) * (amp || 1.2);
+  }
 
-        this.master = this.ctx.createGain();
-        this.master.gain.value = this.enabled ? 0.55 : 0.0;
-        this.master.connect(this.ctx.destination);
+  // Safe custom rounded rectangle helper (never uses ctx.roundRect)
+  function rRect(c, x, y, w, h, r) {
+    var rad = Math.max(0, Math.min(r, w * 0.5, h * 0.5));
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.arcTo(x + w, y, x + w, y + h, rad);
+    c.arcTo(x + w, y + h, x, y + h, rad);
+    c.arcTo(x, y + h, x, y, rad);
+    c.arcTo(x, y, x + w, y, rad);
+    c.closePath();
+  }
 
-        // Lush Stereo Delay/Reverb Bus
-        const delay = this.ctx.createDelay(1.0);
-        delay.delayTime.value = 0.38;
-        const fb = this.ctx.createGain();
-        fb.gain.value = 0.42;
-        const lp = this.ctx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.value = 1800;
+  function sketchLine(x1, y1, x2, y2, seed, col, lw, amp) {
+    var a = amp !== undefined ? amp : 1.1;
+    ctx.strokeStyle = col || INK;
+    ctx.lineWidth = lw || 2.1;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x1 + jitter(seed, a), y1 + jitter(seed + 1, a));
+    ctx.lineTo(x2 + jitter(seed + 2, a), y2 + jitter(seed + 3, a));
+    ctx.stroke();
+  }
 
-        this.reverbSend = this.ctx.createGain();
-        this.reverbSend.gain.value = 0.45;
-        this.reverbSend.connect(delay);
-        delay.connect(lp);
-        lp.connect(fb);
-        fb.connect(delay);
-        lp.connect(this.master);
+  function sketchRect(x, y, w, h, r, fill, stroke, seed, lw) {
+    var jx = jitter(seed, 0.9), jy = jitter(seed + 4, 0.9);
+    rRect(ctx, x + jx, y + jy, w, h, r || 0);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2.0; ctx.stroke(); }
+  }
 
-        this.startMusicLoop();
+  function sketchCircle(cx, cy, rx, ry, fill, stroke, seed, lw) {
+    var jx = jitter(seed, 0.8), jy = jitter(seed + 5, 0.8);
+    ctx.beginPath();
+    ctx.ellipse(cx + jx, cy + jy, Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, Math.PI * 2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2.0; ctx.stroke(); }
+  }
+
+  // =========================================================================
+  // 3. PURE WEB AUDIO API SCORE (G MAJOR / E MINOR ACOUSTIC FELT PIANO + PAD)
+  // =========================================================================
+  var audio = { ctx: null, master: null, reverb: null, busGain: null, muted: false, started: false, step: 0 };
+
+  // G Major / E Minor warm progressions
+  var PROGS = {
+    office: [[196.00, 246.94, 293.66, 369.99], [164.81, 246.94, 293.66, 329.63], [130.81, 196.00, 246.94, 329.63], [146.83, 220.00, 293.66, 369.99]],
+    bright: [[196.00, 246.94, 293.66, 392.00], [130.81, 196.00, 246.94, 329.63], [164.81, 196.00, 246.94, 329.63], [146.83, 220.00, 293.66, 369.99]],
+    bus:    [[164.81, 196.00, 246.94, 293.66], [130.81, 196.00, 246.94, 329.63], [146.83, 220.00, 246.94, 293.66], [164.81, 196.00, 246.94, 329.63]],
+    golden: [[196.00, 246.94, 293.66, 369.99], [130.81, 196.00, 246.94, 329.63], [146.83, 220.00, 293.66, 369.99], [164.81, 246.94, 293.66, 392.00]],
+    warm:   [[130.81, 196.00, 246.94, 329.63], [196.00, 246.94, 293.66, 369.99], [146.83, 220.00, 293.66, 369.99], [196.00, 246.94, 293.66, 392.00]],
+    dusk:   [[164.81, 196.00, 246.94, 329.63], [130.81, 196.00, 246.94, 293.66], [146.83, 220.00, 293.66, 369.99], [196.00, 246.94, 293.66, 329.63]],
+    finale: [[196.00, 246.94, 293.66, 392.00], [130.81, 196.00, 246.94, 392.00], [164.81, 246.94, 293.66, 392.00], [146.83, 220.00, 293.66, 369.99]]
+  };
+
+  function initAudio() {
+    if (audio.started) {
+      try { if (audio.ctx && audio.ctx.state === "suspended") audio.ctx.resume(); } catch (e) {}
+      return;
+    }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audio.ctx = new AC();
+      audio.master = audio.ctx.createGain();
+      audio.master.gain.value = audio.muted ? 0 : 0.45;
+      audio.master.connect(audio.ctx.destination);
+
+      // Gentle 2.2s stereo hall reverb
+      var sr = audio.ctx.sampleRate;
+      var len = Math.floor(sr * 2.2);
+      var buf = audio.ctx.createBuffer(2, len, sr);
+      for (var c = 0; c < 2; c++) {
+        var d = buf.getChannelData(c);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5) * 0.28;
       }
+      audio.reverb = audio.ctx.createConvolver();
+      audio.reverb.buffer = buf;
+      var rg = audio.ctx.createGain();
+      rg.gain.value = 0.38;
+      audio.reverb.connect(rg); rg.connect(audio.master);
 
-      setEnabled(on) {
-        this.enabled = on;
-        if (this.master && this.ctx) {
-          this.master.gain.setTargetAtTime(on ? 0.55 : 0.0, this.ctx.currentTime, 0.15);
-        }
+      // Soft filtered bus rain & engine hum bed
+      var nbuf = audio.ctx.createBuffer(1, sr * 2, sr);
+      var nd = nbuf.getChannelData(0);
+      for (var j = 0; j < nd.length; j++) nd[j] = Math.random() * 2 - 1;
+      var nsrc = audio.ctx.createBufferSource();
+      nsrc.buffer = nbuf; nsrc.loop = true;
+      var nflt = audio.ctx.createBiquadFilter();
+      nflt.type = "lowpass"; nflt.frequency.value = 230;
+      audio.busGain = audio.ctx.createGain();
+      audio.busGain.gain.value = 0.0001;
+      nsrc.connect(nflt); nflt.connect(audio.busGain); audio.busGain.connect(audio.master);
+      nsrc.start();
+
+      audio.started = true;
+      scheduleScore();
+    } catch (e) {}
+  }
+
+  function playPiano(freq, dur, vol, delay) {
+    try {
+      if (!audio.ctx || audio.muted) return;
+      var now = audio.ctx.currentTime + (delay || 0);
+      var o = audio.ctx.createOscillator();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(freq, now);
+      var flt = audio.ctx.createBiquadFilter();
+      flt.type = "lowpass";
+      flt.frequency.setValueAtTime(980, now);
+      flt.frequency.exponentialRampToValueAtTime(340, now + dur);
+      var g = audio.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.035);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(flt); flt.connect(g); g.connect(audio.master);
+      if (audio.reverb) g.connect(audio.reverb);
+      o.start(now); o.stop(now + dur + 0.08);
+    } catch (e) {}
+  }
+
+  function playPad(freqs, dur, vol) {
+    try {
+      if (!audio.ctx || audio.muted) return;
+      var now = audio.ctx.currentTime;
+      var flt = audio.ctx.createBiquadFilter();
+      flt.type = "lowpass"; flt.frequency.value = 420;
+      var g = audio.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 1.0);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      flt.connect(g); g.connect(audio.master);
+      if (audio.reverb) g.connect(audio.reverb);
+      for (var i = 0; i < freqs.length; i++) {
+        var o = audio.ctx.createOscillator();
+        o.type = "sawtooth"; o.frequency.value = freqs[i];
+        o.connect(flt); o.start(now); o.stop(now + dur + 0.08);
       }
+    } catch (e) {}
+  }
 
-      playFeltNote(freq, dur = 2.4, vol = 0.11, delaySec = 0) {
-        if (!this.ctx || !this.enabled) return;
-        const t = this.ctx.currentTime + delaySec;
-        const osc1 = this.ctx.createOscillator();
-        const osc2 = this.ctx.createOscillator();
-        const filter = this.ctx.createBiquadFilter();
-        const gain = this.ctx.createGain();
+  function playChime(freq, delay) {
+    try {
+      if (!audio.ctx || audio.muted) return;
+      var now = audio.ctx.currentTime + (delay || 0);
+      var o = audio.ctx.createOscillator();
+      o.type = "sine"; o.frequency.setValueAtTime(freq || 659.25, now);
+      var g = audio.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.075, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+      o.connect(g); g.connect(audio.master);
+      if (audio.reverb) g.connect(audio.reverb);
+      o.start(now); o.stop(now + 0.6);
+    } catch (e) {}
+  }
 
-        osc1.type = 'triangle';
-        osc2.type = 'sine';
-        osc1.frequency.setValueAtTime(freq, t);
-        osc2.frequency.setValueAtTime(freq * 2, t);
+  function playKissSfx() {
+    try {
+      if (!audio.ctx || audio.muted) return;
+      var now = audio.ctx.currentTime;
+      // Soft playful "mwah" smooch pop
+      var o = audio.ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(340, now);
+      o.frequency.exponentialRampToValueAtTime(760, now + 0.065);
+      o.frequency.exponentialRampToValueAtTime(480, now + 0.13);
+      var g = audio.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.085, now + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+      o.connect(g); g.connect(audio.master);
+      if (audio.reverb) g.connect(audio.reverb);
+      o.start(now); o.stop(now + 0.18);
+      // Warm sparkling heart chime
+      playChime(880, 0.06);
+      playChime(1174.66, 0.14);
+    } catch (e) {}
+  }
 
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(1100, t);
-        filter.frequency.exponentialRampToValueAtTime(340, t + dur);
+  function playFwPop() {
+    try {
+      if (!audio.ctx || audio.muted) return;
+      var now = audio.ctx.currentTime;
+      var o = audio.ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(92 + Math.random() * 24, now);
+      o.frequency.exponentialRampToValueAtTime(34, now + 0.34);
+      var g = audio.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.095, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+      o.connect(g); g.connect(audio.master);
+      if (audio.reverb) g.connect(audio.reverb);
+      o.start(now); o.stop(now + 0.42);
+    } catch (e) {}
+  }
 
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.linearRampToValueAtTime(vol, t + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-
-        osc1.connect(filter);
-        osc2.connect(filter);
-        filter.connect(gain);
-        gain.connect(this.master);
-        gain.connect(this.reverbSend);
-
-        osc1.start(t); osc2.start(t);
-        osc1.stop(t + dur + 0.05); osc2.stop(t + dur + 0.05);
+  function scheduleScore() {
+    try {
+      if (!audio.ctx) return;
+      var cur = getBeatAt(state.filmTime);
+      var mood = cur.mood;
+      if (state.playing && !audio.muted) {
+        var prog = PROGS[mood] || PROGS.office;
+        var ch = prog[audio.step % prog.length];
+        playPad([ch[0], ch[1], ch[2]], 3.6, 0.028);
+        playPiano(ch[0], 2.6, 0.085, 0.0);
+        playPiano(ch[1], 2.3, 0.070, 0.52);
+        playPiano(ch[2], 2.3, 0.072, 1.08);
+        playPiano(ch[3], 2.6, 0.075, 1.72);
       }
-
-      playPadSwell(freqs, dur = 4.5, vol = 0.035) {
-        if (!this.ctx || !this.enabled) return;
-        const t = this.ctx.currentTime;
-        freqs.forEach((f) => {
-          const osc = this.ctx.createOscillator();
-          const filter = this.ctx.createBiquadFilter();
-          const gain = this.ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(f, t);
-          filter.type = 'lowpass';
-          filter.frequency.value = 520;
-          gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(vol, t + dur * 0.4);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-          osc.connect(filter); filter.connect(gain);
-          gain.connect(this.master); gain.connect(this.reverbSend);
-          osc.start(t); osc.stop(t + dur + 0.1);
-        });
+      if (audio.busGain && audio.ctx) {
+        var tb = (state.playing && !audio.muted && mood === "bus") ? 0.052 : 0.0001;
+        audio.busGain.gain.setTargetAtTime(tb, audio.ctx.currentTime, 0.45);
       }
+      audio.step++;
+      setTimeout(scheduleScore, 3300);
+    } catch (e) {}
+  }
 
-      playPingChime() {
-        if (!this.ctx || !this.enabled) return;
-        this.playFeltNote(880, 0.7, 0.09, 0);
-        this.playFeltNote(1174.66, 0.9, 0.07, 0.09);
-      }
+  // =========================================================================
+  // 4. DOODLE CHARACTER RENDERERS (SEATED, WALKING, HOLDING HANDS, HUG, WATCH)
+  // =========================================================================
+  function drawSeated(x, y, s, opts) {
+    opts = opts || {};
+    var isP = !!opts.isP;
+    var facing = opts.facing || 1;
+    var shirt = isP ? "#d48d9a" : (opts.shirt || "#749ec7");
+    var glance = opts.glance || 0;
+    var smile = opts.smile !== undefined ? opts.smile : 0.5;
+    var t = state.wallTime;
+    var blink = Math.sin(t * 1.2 + x) > 0.97;
 
-      playPhoneTick() {
-        if (!this.ctx || !this.enabled) return;
-        this.playFeltNote(523.25, 0.25, 0.06, 0);
-      }
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
 
-      playFireworkBurst() {
-        if (!this.ctx || !this.enabled) return;
-        const t = this.ctx.currentTime;
-        // Soft crackle noise burst
-        const bufferSize = this.ctx.sampleRate * 0.55;
-        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
-        }
-        const noise = this.ctx.createBufferSource();
-        noise.buffer = buffer;
-        const bp = this.ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.setValueAtTime(650 + Math.random() * 500, t);
-        const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.14, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
-        noise.connect(bp); bp.connect(g); g.connect(this.master); g.connect(this.reverbSend);
-        noise.start(t);
-      }
-
-      setBusAmbience(active) {
-        if (!this.ctx) return;
-        if (active && !this.busNodes) {
-          const t = this.ctx.currentTime;
-          // Deep diesel engine hum
-          const osc = this.ctx.createOscillator();
-          osc.type = 'sawtooth';
-          osc.frequency.value = 54;
-          const lp = this.ctx.createBiquadFilter();
-          lp.type = 'lowpass';
-          lp.frequency.value = 115;
-          const g = this.ctx.createGain();
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(0.065, t + 1.4);
-          osc.connect(lp); lp.connect(g); g.connect(this.master);
-          osc.start(t);
-
-          // Soft highway rain/wind shimmer
-          const bufLen = this.ctx.sampleRate * 2;
-          const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
-          const d = buf.getChannelData(0);
-          for (let i = 0; i < bufLen; i++) d[i] = Math.random() * 2 - 1;
-          const rain = this.ctx.createBufferSource();
-          rain.buffer = buf; rain.loop = true;
-          const rbp = this.ctx.createBiquadFilter();
-          rbp.type = 'bandpass'; rbp.frequency.value = 950; rbp.Q.value = 0.8;
-          const rg = this.ctx.createGain();
-          rg.gain.setValueAtTime(0.0001, t);
-          rg.gain.linearRampToValueAtTime(0.028, t + 1.5);
-          rain.connect(rbp); rbp.connect(rg); rg.connect(this.master);
-          rain.start(t);
-
-          this.busNodes = { osc, rain, g, rg };
-        } else if (!active && this.busNodes) {
-          const t = this.ctx.currentTime;
-          const { osc, rain, g, rg } = this.busNodes;
-          g.gain.setTargetAtTime(0.0001, t, 0.35);
-          rg.gain.setTargetAtTime(0.0001, t, 0.35);
-          setTimeout(() => {
-            try { osc.stop(); rain.stop(); } catch (e) {}
-          }, 900);
-          this.busNodes = null;
-        }
-      }
-
-      setMood(mood) {
-        this.currentMood = mood;
-        this.setBusAmbience(mood === 'bus');
-      }
-
-      startMusicLoop() {
-        const progressions = {
-          office: [[261.63, 329.63, 392.00, 493.88], [174.61, 220.00, 261.63, 329.63], [220.00, 261.63, 329.63, 392.00], [196.00, 246.94, 293.66, 392.00]],
-          bus: [[220.00, 261.63, 329.63], [174.61, 220.00, 261.63], [146.83, 174.61, 220.00], [164.81, 207.65, 246.94]],
-          golden: [[293.66, 369.99, 440.00, 554.37], [246.94, 293.66, 369.99, 440.00], [196.00, 246.94, 293.66, 369.99], [220.00, 277.18, 329.63, 440.00]],
-          finale: [[261.63, 329.63, 392.00, 523.25], [220.00, 261.63, 329.63, 493.88], [174.61, 220.00, 261.63, 392.00], [196.00, 246.94, 329.63, 392.00]]
-        };
-
-        const tick = () => {
-          const prog = progressions[this.currentMood] || progressions.office;
-          const chord = prog[this.step % prog.length];
-          this.step++;
-          if (this.currentMood === 'finale') {
-            this.playPadSwell(chord.map(f => f * 0.5), 4.6, 0.032);
-          }
-          chord.forEach((f, idx) => {
-            this.playFeltNote(f, 3.2, this.currentMood === 'bus' ? 0.075 : 0.095, idx * 0.24);
-          });
-        };
-        tick();
-        this.chordTimer = setInterval(tick, 3400);
-      }
+    if (!opts.noChair) {
+      // Grounded office chair with caster legs firmly on the floor
+      ctx.fillStyle = "rgba(40,33,28,0.16)";
+      ctx.beginPath(); ctx.ellipse(0, 68, 28, 6, 0, 0, Math.PI * 2); ctx.fill();
+      sketchLine(0, 18, 0, 56, x + 1, "#2f333d", 4.2, 0.5);
+      sketchLine(0, 54, -24, 66, x + 2, "#2f333d", 3.4, 0.5);
+      sketchLine(0, 54, 24, 66, x + 3, "#2f333d", 3.4, 0.5);
+      sketchCircle(-24, 67, 3.8, 3.8, "#1f232c", INK, x + 4, 1.4);
+      sketchCircle(24, 67, 3.8, 3.8, "#1f232c", INK, x + 5, 1.4);
+      sketchRect(-26, -62, 52, 68, 10, "#464d5c", INK, x + 6, 2.0);
+      sketchRect(-28, 6, 56, 14, 6, "#545c6e", INK, x + 7, 2.0);
     }
 
-    const audio = new AudioEngine();
+    // Torso
+    sketchRect(-21, -56, 42, 62, 12, shirt, INK, x + 8, 2.1);
+    if (isP) {
+      ctx.strokeStyle = "#f4e6d4"; ctx.lineWidth = 6.5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-14, -50); ctx.quadraticCurveTo(0, -24, 15, -4); ctx.stroke();
+    }
 
-    // =========================================================================
-    // 2. PROCEDURAL CANVAS TEXTURE FACTORY (ZERO FLAT PLASTIC SURFACES)
-    // =========================================================================
-    const TextureFactory = {
-      interlockPaver() {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#9a9389'; ctx.fillRect(0, 0, 512, 512);
-        const cols = 8, rows = 12, cw = 512 / cols, ch = 512 / rows;
-        for (let r = 0; r < rows; r++) {
-          for (let col = 0; col < cols; col++) {
-            const x = ((col * cw) + (r % 2) * (cw * 0.5)) % 512;
-            const y = r * ch;
-            const shade = 195 + ((r * 13 + col * 29) % 28);
-            ctx.fillStyle = `rgb(${shade}, ${shade - 6}, ${shade - 14})`;
-            ctx.fillRect(x + 2, y + 2, cw - 4, ch - 4);
-            ctx.fillStyle = 'rgba(255,255,255,0.08)';
-            ctx.fillRect(x + 2, y + 2, cw - 4, 3);
-          }
+    // Head
+    ctx.save();
+    ctx.translate(0, -80);
+    if (isP) {
+      // Flowing wavy dark hair behind
+      ctx.fillStyle = "#221b1d"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(-2, 14, 23, 32, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+    sketchCircle(0, 0, 19, 21, isP ? "#ebd0b8" : "#dfba9a", INK, x + 9, 2.1);
+    // Hair cap
+    ctx.fillStyle = "#221b1d"; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.arc(0, -4, 19.5, Math.PI * 1.02, Math.PI * 1.98);
+    ctx.quadraticCurveTo(8, -10, -19, -4);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Eyes
+    var ex = facing * 5 + glance * 2.5;
+    if (blink) {
+      sketchLine(ex - 4, -2, ex + 4, -2, x + 10, INK, 1.8, 0.3);
+    } else {
+      ctx.fillStyle = "#1a1416";
+      ctx.beginPath(); ctx.ellipse(ex, -2, isP ? 3.2 : 2.4, isP ? 3.8 : 2.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(ex + 1, -3.5, 1.1, 0, Math.PI * 2); ctx.fill();
+    }
+    // Smile
+    ctx.strokeStyle = "#5c362e"; ctx.lineWidth = 1.7; ctx.lineCap = "round";
+    ctx.beginPath();
+    if (smile >= 0) ctx.arc(facing * 4, 6, 4.5, 0.15 * Math.PI, (0.38 + smile * 0.44) * Math.PI);
+    else ctx.arc(facing * 4, 11, 4.5, 1.2 * Math.PI, 1.8 * Math.PI);
+    ctx.stroke();
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawWalker(x, y, s, isP, phase, coffee) {
+    var bob = Math.abs(Math.cos(phase)) * 5;
+    var stride = Math.sin(phase) * 18;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+
+    ctx.fillStyle = "rgba(40,33,28,0.16)";
+    ctx.beginPath(); ctx.ellipse(0, 3, 24, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Legs
+    sketchLine(-3, -64 - bob, -stride, -2, x + 1, isP ? "#3a3442" : "#2e3545", 9.5, 0.6);
+    sketchLine(3, -64 - bob, stride, -2, x + 2, isP ? "#484052" : "#3a4254", 9.5, 0.6);
+
+    // Torso
+    sketchRect(-18, -124 - bob, 36, 64, 12, isP ? "#d48d9a" : "#749ec7", INK, x + 3, 2.2);
+    if (isP) {
+      ctx.strokeStyle = "#f4e6d4"; ctx.lineWidth = 6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-8, -118 - bob); ctx.quadraticCurveTo(-24, -84 - bob, -28, -56 - bob); ctx.stroke();
+    }
+    if (coffee) {
+      sketchRect(18, -96 - bob, 13, 17, 3, "#f7ead4", INK, x + 4, 1.6);
+      sketchLine(24, -100 - bob, 26, -112 - bob, x + 5, "rgba(120,105,95,0.5)", 1.5, 1.2);
+    }
+
+    // Head
+    ctx.save();
+    ctx.translate(2, -148 - bob);
+    if (isP) {
+      ctx.fillStyle = "#221b1d"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(-6, 16, 20, 30, 0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    sketchCircle(0, 0, 18, 20, isP ? "#ebd0b8" : "#dfba9a", INK, x + 6, 2.1);
+    ctx.fillStyle = "#221b1d";
+    ctx.beginPath(); ctx.arc(-1, -4, 18.5, Math.PI * 0.95, Math.PI * 2.02); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#1a1416";
+    ctx.beginPath(); ctx.ellipse(8, -2, isP ? 3 : 2.3, isP ? 3.6 : 2.7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#5c362e"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(8, 6, 4.2, 0.1 * Math.PI, 0.78 * Math.PI); ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawHoldingHandsCouple(cx, y, s, phase) {
+    var bob = Math.abs(Math.cos(phase)) * 4.5;
+    var stride = Math.sin(phase) * 16;
+    ctx.save();
+    ctx.translate(cx, y);
+    ctx.scale(s, s);
+
+    ctx.fillStyle = "rgba(40,33,28,0.16)";
+    ctx.beginPath(); ctx.ellipse(0, 3, 56, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Charan (left)
+    var lx = -30;
+    sketchLine(lx - 2, -64 - bob, lx - stride, -2, 11, "#2e3545", 9.5, 0.6);
+    sketchLine(lx + 3, -64 - bob, lx + stride, -2, 12, "#3a4254", 9.5, 0.6);
+    sketchRect(lx - 18, -126 - bob, 36, 66, 12, "#749ec7", INK, 13, 2.2);
+    sketchCircle(lx + 1, -150 - bob, 18, 20, "#dfba9a", INK, 14, 2.1);
+    ctx.fillStyle = "#221b1d"; ctx.beginPath(); ctx.arc(lx, -154 - bob, 18.5, Math.PI * 0.95, Math.PI * 2.02); ctx.fill();
+
+    // Poornima (right)
+    var rx = 30;
+    sketchLine(rx - 2, -62 - bob, rx + stride, -2, 15, "#3a3442", 9, 0.6);
+    sketchLine(rx + 3, -62 - bob, rx - stride, -2, 16, "#484052", 9, 0.6);
+    sketchRect(rx - 17, -120 - bob, 34, 62, 12, "#d48d9a", INK, 17, 2.2);
+    ctx.fillStyle = "#221b1d"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(rx - 6, -128 - bob, 19, 29, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    sketchCircle(rx, -144 - bob, 17.5, 19.5, "#ebd0b8", INK, 18, 2.1);
+    ctx.fillStyle = "#221b1d"; ctx.beginPath(); ctx.arc(rx - 1, -148 - bob, 18, Math.PI * 0.95, Math.PI * 2.02); ctx.fill();
+
+    // Intertwined inner arms & clasped hands
+    var hy = -72 - bob + Math.sin(phase) * 3;
+    sketchLine(lx + 16, -112 - bob, -2, hy, 19, "#749ec7", 8, 0.5);
+    sketchLine(rx - 15, -108 - bob, 2, hy, 20, "#d48d9a", 7.5, 0.5);
+    sketchCircle(0, hy + 1, 7.5, 5.5, "#e2be9e", INK, 21, 1.7);
+
+    ctx.restore();
+  }
+
+  function drawHuggingCouple(cx, y, s) {
+    var br = Math.sin(state.wallTime * 1.7) * 1.8;
+    ctx.save();
+    ctx.translate(cx, y);
+    ctx.scale(s, s);
+
+    ctx.fillStyle = "rgba(18,16,24,0.28)";
+    ctx.beginPath(); ctx.ellipse(0, 3, 42, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Legs
+    sketchLine(-18, -64, -18, -2, 31, "#2e3545", 10, 0.5);
+    sketchLine(-6, -64, -6, -2, 32, "#3a4254", 10, 0.5);
+    sketchLine(8, -60, 8, -2, 33, "#3a3442", 9.5, 0.5);
+    sketchLine(19, -60, 19, -2, 34, "#484052", 9.5, 0.5);
+
+    // Torsos nestled close
+    sketchRect(-32, -126 + br, 36, 64, 12, "#6c92b8", INK, 35, 2.2);
+    sketchRect(-2, -120 + br, 34, 60, 12, "#cc8693", INK, 36, 2.2);
+
+    // Charan's arm wrapped warmly across Poornima's back
+    ctx.strokeStyle = INK; ctx.lineWidth = 11; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-20, -112 + br); ctx.quadraticCurveTo(4, -98 + br, 26, -98 + br); ctx.stroke();
+    ctx.strokeStyle = "#6c92b8"; ctx.lineWidth = 7.5;
+    ctx.beginPath(); ctx.moveTo(-20, -112 + br); ctx.quadraticCurveTo(4, -98 + br, 26, -98 + br); ctx.stroke();
+
+    // Heads resting gently together (eyes peacefully closed)
+    sketchCircle(-12, -148 + br, 18, 20, "#dfba9a", INK, 37, 2.1);
+    ctx.fillStyle = "#221b1d"; ctx.beginPath(); ctx.arc(-13, -152 + br, 18.5, Math.PI * 0.9, Math.PI * 2.02); ctx.fill();
+    sketchLine(-6, -148 + br, 0, -148 + br, 38, INK, 1.7, 0.3);
+
+    ctx.fillStyle = "#221b1d"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(18, -126 + br, 16, 26, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    sketchCircle(10, -140 + br, 17, 19, "#ebd0b8", INK, 39, 2.1);
+    ctx.fillStyle = "#221b1d"; ctx.beginPath(); ctx.arc(12, -144 + br, 17.5, Math.PI * 0.98, Math.PI * 2.1); ctx.fill();
+    sketchLine(2, -140 + br, 8, -140 + br, 40, INK, 1.7, 0.3);
+
+    ctx.restore();
+  }
+
+  function drawWatchingFireworksCouple(cx, y, s, rim) {
+    var br = Math.sin(state.wallTime * 1.6) * 1.5;
+    var breeze = Math.sin(state.wallTime * 2.2) * 4.5;
+    ctx.save();
+    ctx.translate(cx, y);
+    ctx.scale(s, s);
+
+    ctx.fillStyle = "rgba(6,8,18,0.42)";
+    ctx.beginPath(); ctx.ellipse(0, 3, 52, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+    var lx = -26, rx = 26;
+    sketchLine(lx - 6, -64, lx - 6, -2, 51, "#262d3d", 10, 0.4);
+    sketchLine(lx + 6, -64, lx + 6, -2, 52, "#2f374a", 10, 0.4);
+    sketchLine(rx - 6, -60, rx - 6, -2, 53, "#302b38", 9.5, 0.4);
+    sketchLine(rx + 6, -60, rx + 6, -2, 54, "#3b3545", 9.5, 0.4);
+
+    // Torsos facing away/skyward
+    sketchRect(lx - 18, -126 + br, 36, 64, 12, "#5b7fa6", INK, 55, 2.2);
+    sketchRect(rx - 17, -120 + br, 34, 60, 12, "#bd7c89", INK, 56, 2.2);
+
+    // Holding hands between them
+    sketchLine(lx + 16, -112 + br, 0, -76 + br, 57, "#5b7fa6", 8, 0.4);
+    sketchLine(rx - 15, -108 + br, 0, -76 + br, 58, "#bd7c89", 7.5, 0.4);
+    sketchCircle(0, -75 + br, 7, 5.5, "#d9b08e", INK, 59, 1.6);
+
+    // Heads tilted up looking at the fireworks (back view)
+    sketchCircle(lx, -148 + br, 18.5, 20, "#20191c", INK, 60, 2.0);
+    // Poornima's flowing wavy hair fluttering in the night breeze
+    ctx.fillStyle = "#20191c"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(rx, -142 + br, 18, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(rx - 15, -138 + br);
+    ctx.quadraticCurveTo(rx - 20 + breeze * 0.5, -104 + br, rx - 10 + breeze, -82 + br);
+    ctx.quadraticCurveTo(rx + 4 + breeze, -74 + br, rx + 16 + breeze, -86 + br);
+    ctx.quadraticCurveTo(rx + 20 + breeze * 0.4, -110 + br, rx + 15, -138 + br);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Colored firework rim light on heads & shoulders
+    if (rim && rim.a > 0.04) {
+      ctx.strokeStyle = "rgba(" + rim.r + "," + rim.g + "," + rim.b + "," + (rim.a * 0.85) + ")";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(lx, -149 + br, 19, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+      ctx.beginPath(); ctx.arc(rx, -143 + br, 18.5, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 5. ANATOMICALLY REALISTIC, RICHLY SHADED 3D-FEEL RIVER OTTER
+  //    (Sleek flattened oval head, TINY low-set side ears, diamond leather nose,
+  //     glossy chestnut-brown volumetric fur + pale cream throat/belly,
+  //     curved white whiskers, nimble paws, LONG thick tapering muscular tail!)
+  // =========================================================================
+  function drawRealisticOtter(c, cx, cy, s, opts) {
+    opts = opts || {};
+    var wt = (state && typeof state.wallTime === "number") ? state.wallTime : 0;
+    var waddle = opts.waddle || 0;
+    var blink = !!opts.blink;
+    var pawLift = opts.pawLift || 0;
+    var tailWag = Math.sin(wt * 5.8) * 14;
+    var peekOnly = !!opts.peekOnly;
+    var kissing = opts.kissing || 0; // 0..1 intensity when leaning in to kiss the screen
+    var headTilt = opts.headTilt || 0;
+    var isHoney = opts.furTone === "honey";
+
+    // Distinct fur palette for the second otter (warm honey-chestnut) vs first otter (rich chestnut)
+    var furHi = isHoney ? "#b38968" : "#9a7458";
+    var furMid = isHoney ? "#835c40" : "#6e4e39";
+    var furLo = isHoney ? "#4d3322" : "#3e291c";
+    var earCol = isHoney ? "#6e4c34" : "#5c3f2d";
+    var pawHi = isHoney ? "#9c7253" : "#855f45";
+    var pawLo = isHoney ? "#543826" : "#442d1f";
+
+    c.save();
+    c.translate(cx, cy);
+    c.scale(s, s);
+    c.rotate(waddle * 0.055 + headTilt);
+
+    if (!peekOnly) {
+      // Soft grounded shadow
+      c.fillStyle = "rgba(8, 10, 20, 0.36)";
+      c.beginPath(); c.ellipse(0, 96, 68, 14, 0, 0, Math.PI * 2); c.fill();
+
+      // LONG, THICK, TAPERING MUSCULAR OTTER TAIL curling out behind
+      var tg = c.createLinearGradient(-30, 56, -150, 20 + tailWag);
+      tg.addColorStop(0, furLo);
+      tg.addColorStop(0.45, furMid);
+      tg.addColorStop(1, furLo);
+      c.fillStyle = tg;
+      c.strokeStyle = "#2b1c14"; c.lineWidth = 2.2;
+      c.beginPath();
+      c.moveTo(-26, 66);
+      c.bezierCurveTo(-78, 86, -124, 62 + tailWag * 0.6, -148, 28 + tailWag);
+      c.quadraticCurveTo(-152, 20 + tailWag, -140, 18 + tailWag);
+      c.bezierCurveTo(-110, 38 + tailWag * 0.4, -74, 48, -28, 36);
+      c.closePath();
+      c.fill(); c.stroke();
+
+      // Webbed hind feet grounded firmly
+      [-32, 32].forEach(function (fx) {
+        var fg = c.createRadialGradient(fx, 86, 2, fx, 88, 20);
+        fg.addColorStop(0, pawHi); fg.addColorStop(1, pawLo);
+        c.fillStyle = fg; c.strokeStyle = "#261811"; c.lineWidth = 1.8;
+        c.beginPath(); c.ellipse(fx, 88, 20, 10, fx < 0 ? -0.15 : 0.15, 0, Math.PI * 2);
+        c.fill(); c.stroke();
+      });
+
+      // Sleek elongated pear-shaped otter torso sitting upright on haunches
+      var bg = c.createRadialGradient(-14, 18, 8, 0, 36, 72);
+      bg.addColorStop(0, furHi);
+      bg.addColorStop(0.48, furMid);
+      bg.addColorStop(1, furLo);
+      c.fillStyle = bg; c.strokeStyle = "#2b1c14"; c.lineWidth = 2.2;
+      c.beginPath();
+      c.moveTo(-34, -18);
+      c.bezierCurveTo(-56, 16, -62, 68, -42, 88);
+      c.quadraticCurveTo(0, 98, 42, 88);
+      c.bezierCurveTo(62, 68, 56, 16, 34, -18);
+      c.closePath();
+      c.fill(); c.stroke();
+
+      // Pale creamy-beige / champagne throat & sleek belly
+      var cg = c.createRadialGradient(0, 14, 4, 0, 36, 48);
+      cg.addColorStop(0, "#f5ebdc");
+      cg.addColorStop(0.65, "#ede0cc");
+      cg.addColorStop(1, "#d5c1a6");
+      c.fillStyle = cg;
+      c.beginPath();
+      c.moveTo(-22, -16);
+      c.bezierCurveTo(-34, 14, -36, 56, -22, 78);
+      c.quadraticCurveTo(0, 86, 22, 78);
+      c.bezierCurveTo(36, 56, 34, 14, 22, -16);
+      c.closePath();
+      c.fill();
+    }
+
+    // TINY, LOW-SET ROUNDED OTTER EARS tucked far down on the sides (NEVER big cat/bear ears!)
+    [-46, 46].forEach(function (ex) {
+      c.fillStyle = earCol; c.strokeStyle = "#2b1c14"; c.lineWidth = 2.0;
+      c.beginPath(); c.ellipse(ex, -34, 9.5, 8.5, ex < 0 ? -0.35 : 0.35, 0, Math.PI * 2);
+      c.fill(); c.stroke();
+      c.fillStyle = "#c9a78c";
+      c.beginPath(); c.ellipse(ex, -34, 4.5, 4, 0, 0, Math.PI * 2); c.fill();
+    });
+
+    // SLEEK, WIDE, SLIGHTLY FLATTENED OVAL OTTER HEAD (Volumetric 3D Fur Shading)
+    var hg = c.createRadialGradient(-12, -52, 6, 0, -34, 54);
+    hg.addColorStop(0, furHi);
+    hg.addColorStop(0.45, furMid);
+    hg.addColorStop(1, furLo);
+    c.fillStyle = hg; c.strokeStyle = "#2b1c14"; c.lineWidth = 2.2;
+    c.beginPath();
+    c.ellipse(0, -34, 48, 31, 0, 0, Math.PI * 2);
+    c.fill(); c.stroke();
+
+    // Subtle sunlit fur specular sheen across forehead
+    c.fillStyle = "rgba(255, 238, 214, 0.16)";
+    c.beginPath(); c.ellipse(-6, -51, 24, 8, -0.08, 0, Math.PI * 2); c.fill();
+
+    // Creamy-beige lower cheeks & broad rounded whiskery muzzle (puffs slightly forward when kissing)
+    var muzzleScale = 1 + kissing * 0.08;
+    var mg = c.createRadialGradient(0, -24, 4, 0, -20, 34 * muzzleScale);
+    mg.addColorStop(0, "#f6ede0");
+    mg.addColorStop(0.7, "#e8d8c0");
+    mg.addColorStop(1, "#ceb89b");
+    c.fillStyle = mg;
+    c.beginPath();
+    c.ellipse(0, -19, 32 * muzzleScale, 18 * muzzleScale, 0, 0, Math.PI * 2);
+    c.fill();
+
+    // Plump twin whisker pads
+    c.fillStyle = "#f2e6d5";
+    c.beginPath(); c.ellipse(-11, -18, 12, 9, -0.1, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(11, -18, 12, 9, 0.1, 0, Math.PI * 2); c.fill();
+
+    // Warm rosy blush when giving kisses
+    if (kissing > 0.05) {
+      c.fillStyle = "rgba(242, 118, 138, " + (0.48 * kissing) + ")";
+      c.beginPath(); c.ellipse(-26, -24, 9.5, 6, 0, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(26, -24, 9.5, 6, 0, 0, Math.PI * 2); c.fill();
+    }
+
+    // Expressive glossy dark espresso eyes (or happy squeezed "^ ^" eyes while kissing)
+    if (kissing > 0.45) {
+      c.strokeStyle = "#221611"; c.lineWidth = 2.8; c.lineCap = "round";
+      c.beginPath(); c.arc(-19, -35, 6.5, 1.15 * Math.PI, 1.85 * Math.PI); c.stroke();
+      c.beginPath(); c.arc(19, -35, 6.5, 1.15 * Math.PI, 1.85 * Math.PI); c.stroke();
+    } else if (blink) {
+      c.strokeStyle = "#221611"; c.lineWidth = 2.6; c.lineCap = "round";
+      c.beginPath(); c.arc(-19, -37, 6, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+      c.beginPath(); c.arc(19, -37, 6, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    } else {
+      [-19, 19].forEach(function (ex) {
+        c.fillStyle = "#1b110d";
+        c.beginPath(); c.ellipse(ex, -37, 6.2, 6.8, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#ffffff";
+        c.beginPath(); c.arc(ex - 2.1, -39.5, 2.2, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(ex + 2.0, -35.0, 1.0, 0, Math.PI * 2); c.fill();
+      });
+    }
+
+    // Broad dark leathery diamond/shield-shaped otter nose with wet highlight
+    c.fillStyle = "#261914";
+    c.beginPath();
+    c.moveTo(0, -31);
+    c.quadraticCurveTo(10, -31, 11, -25);
+    c.quadraticCurveTo(9, -19, 0, -17);
+    c.quadraticCurveTo(-9, -19, -11, -25);
+    c.quadraticCurveTo(-10, -31, 0, -31);
+    c.closePath();
+    c.fill();
+    c.fillStyle = "rgba(255, 250, 245, 0.48)";
+    c.beginPath(); c.ellipse(-3, -27, 3.6, 1.8, -0.25, 0, Math.PI * 2); c.fill();
+
+    // Warm gentle smile OR puckered rosy kissy mouth
+    if (kissing > 0.35) {
+      var kr = 4.2 + kissing * 2.4;
+      c.fillStyle = "#e0627d";
+      c.strokeStyle = "#4d232e"; c.lineWidth = 1.6;
+      c.beginPath();
+      c.ellipse(0, -10.5, kr * 1.15, kr * 0.9, 0, 0, Math.PI * 2);
+      c.fill(); c.stroke();
+      c.fillStyle = "rgba(255, 232, 238, 0.65)";
+      c.beginPath(); c.ellipse(-1.6, -12, 1.8, 1.1, -0.3, 0, Math.PI * 2); c.fill();
+    } else {
+      c.strokeStyle = "#3a251c"; c.lineWidth = 2.0; c.lineCap = "round";
+      c.beginPath(); c.moveTo(0, -17); c.lineTo(0, -13); c.stroke();
+      c.beginPath(); c.arc(-5, -13, 5, 0.05 * Math.PI, 0.85 * Math.PI); c.stroke();
+      c.beginPath(); c.arc(5, -13, 5, 0.15 * Math.PI, 0.95 * Math.PI); c.stroke();
+    }
+
+    // Curved pale-cream/white otter whiskers fanning gracefully outward
+    var tw = Math.sin(wt * 7.5) * 1.8;
+    c.strokeStyle = "rgba(250, 244, 232, 0.88)"; c.lineWidth = 1.6; c.lineCap = "round";
+    [-1, 1].forEach(function (dir) {
+      c.beginPath(); c.moveTo(dir * 16, -21); c.quadraticCurveTo(dir * 38, -26 + tw, dir * 56, -22 + tw); c.stroke();
+      c.beginPath(); c.moveTo(dir * 17, -17); c.quadraticCurveTo(dir * 40, -17, dir * 58, -12 - tw); c.stroke();
+      c.beginPath(); c.moveTo(dir * 15, -13); c.quadraticCurveTo(dir * 36, -9, dir * 52, -3); c.stroke();
+    });
+
+    // Short nimble chestnut front paws with rounded toes (press up on screen glass when kissing!)
+    var py = peekOnly ? 4 : (22 - pawLift * 24 - kissing * 18);
+    var pxOff = peekOnly ? 38 : (30 + kissing * 16);
+    [-pxOff, pxOff].forEach(function (px) {
+      var pg = c.createRadialGradient(px - 2, py - 2, 2, px, py, 16);
+      pg.addColorStop(0, pawHi); pg.addColorStop(1, pawLo);
+      c.fillStyle = pg; c.strokeStyle = "#261811"; c.lineWidth = 1.9;
+      c.beginPath(); c.ellipse(px, py, 13.5 + kissing * 2, 9.5 + kissing * 2.5, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      // Little toe lines
+      c.strokeStyle = "#2b1c14"; c.lineWidth = 1.3;
+      c.beginPath(); c.moveTo(px - 4, py + 2); c.lineTo(px - 4, py + 8); c.moveTo(px + 4, py + 2); c.lineTo(px + 4, py + 8); c.stroke();
+    });
+
+    c.restore();
+  }
+
+  // Render the constrained peeking otter onto the Letter Card's <canvas>
+  function renderPeekingOtter() {
+    pctx.clearRect(0, 0, 220, 110);
+    var wt = (state && typeof state.wallTime === "number") ? state.wallTime : 0;
+    var peekBlink = Math.sin(wt * 1.1) > 0.97;
+    drawRealisticOtter(pctx, 110, 88, 1.15, { peekOnly: true, blink: peekBlink });
+  }
+  renderPeekingOtter();
+
+  // =========================================================================
+  // 5B. SECOND OTTER OVERLAY: POPS UP WHILE LETTER IS OPEN & KISSES SCREEN
+  // =========================================================================
+  var kissState = {
+    openTime: 0,
+    hearts: [],
+    marks: [],
+    lastKissId: -1
+  };
+
+  function resetKissOtter() {
+    kissState.openTime = 0;
+    kissState.hearts = [];
+    kissState.marks = [];
+    kissState.lastKissId = -1;
+    resizeKissCanvas();
+  }
+
+  function spawnScreenKiss(x, y, scale) {
+    playKissSfx();
+    // Rosy translucent kiss mark printed right onto the screen glass
+    kissState.marks.push({
+      x: x,
+      y: y,
+      rot: (Math.random() - 0.5) * 0.45,
+      scale: scale * (0.9 + Math.random() * 0.25),
+      life: 1.0
+    });
+    // Burst of floating hearts & sparkles drifting across the screen
+    var heartColors = ["#ff5c8a", "#ff85a1", "#ff3d6e", "#ffd166", "#ffb3c6"];
+    for (var i = 0; i < 14; i++) {
+      var ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 2.1;
+      var spd = 55 + Math.random() * 110;
+      kissState.hearts.push({
+        x: x + (Math.random() - 0.5) * 22,
+        y: y + (Math.random() - 0.5) * 16,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 30,
+        size: (12 + Math.random() * 14) * Math.max(0.75, scale),
+        col: heartColors[i % heartColors.length],
+        phase: Math.random() * Math.PI * 2,
+        life: 1.0,
+        decay: 0.32 + Math.random() * 0.22,
+        isSparkle: i % 4 === 3
+      });
+    }
+  }
+
+  function drawLipKissMark(c, x, y, sc, rot, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(rot);
+    c.scale(sc, sc);
+    c.globalAlpha = alpha * 0.78;
+    // Upper lip bow
+    c.fillStyle = "#e84a72";
+    c.beginPath();
+    c.moveTo(-18, 0);
+    c.quadraticCurveTo(-9, -12, 0, -5);
+    c.quadraticCurveTo(9, -12, 18, 0);
+    c.quadraticCurveTo(8, -2, 0, -1);
+    c.quadraticCurveTo(-8, -2, -18, 0);
+    c.closePath();
+    c.fill();
+    // Lower plush lip
+    c.beginPath();
+    c.moveTo(-16, 2);
+    c.quadraticCurveTo(0, 15, 16, 2);
+    c.quadraticCurveTo(0, 5, -16, 2);
+    c.closePath();
+    c.fill();
+    // Soft glossy glass highlight
+    c.fillStyle = "rgba(255, 235, 242, 0.55)";
+    c.beginPath(); c.ellipse(-5, 6, 4.5, 1.8, 0.15, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
+  function drawFloatingHeart(c, x, y, size, col, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.globalAlpha = alpha;
+    c.fillStyle = col;
+    var r = size * 0.5;
+    c.beginPath();
+    c.moveTo(0, r * 0.65);
+    c.bezierCurveTo(-r * 1.25, -r * 0.15, -r * 1.05, -r * 1.15, 0, -r * 0.35);
+    c.bezierCurveTo(r * 1.05, -r * 1.15, r * 1.25, -r * 0.15, 0, r * 0.65);
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
+
+  function updateAndRenderKissOtter(dt) {
+    if (kissCanvas.width < 10 || kissCanvas.height < 10) resizeKissCanvas();
+    kctx.clearRect(0, 0, kissW, kissH);
+    kissState.openTime += dt;
+
+    var minDim = Math.min(kissW, kissH);
+    var isNarrowPhone = kissW < 520;
+    var baseScale = isNarrowPhone
+      ? Math.max(0.46, Math.min(0.68, kissW / 620))
+      : Math.max(0.56, Math.min(1.04, minDim / 520));
+    var cycleDur = 6.2;
+    var cycleIdx = Math.floor(kissState.openTime / cycleDur);
+    var lt = kissState.openTime % cycleDur;
+    // Alternates sides: starts bottom-right, next visit bottom-left (keeps center letter clear)
+    var side = (cycleIdx % 2 === 0) ? 1 : -1;
+    var marginX = isNarrowPhone ? Math.max(58, kissW * 0.16) : Math.min(126, kissW * 0.20);
+    var anchorX = side > 0 ? (kissW - marginX) : marginX;
+    var anchorY = kissH - (isNarrowPhone ? 44 : Math.min(72, kissH * 0.12));
+
+    var ox = anchorX;
+    var oy = kissH + 170 * baseScale;
+    var sc = baseScale;
+    var kissing = 0;
+    var headTilt = 0;
+    var waddle = 0;
+    var visible = false;
+
+    if (lt >= 0.7 && lt < 5.7) {
+      visible = true;
+      if (lt < 1.55) {
+        // Phase 1: Pops & hops cheerfully onto screen from bottom corner
+        var ep = (lt - 0.7) / 0.85;
+        var ease = 1 - Math.pow(1 - ep, 3);
+        oy = (kissH + 150 * baseScale) + (anchorY - (kissH + 150 * baseScale)) * ease - Math.abs(Math.sin(ep * Math.PI * 2)) * 18 * baseScale;
+        waddle = Math.sin(ep * Math.PI * 4) * 0.8;
+      } else if (lt < 2.55) {
+        // Phase 2: Leans right up to the screen for KISS #1!
+        var kp1 = (lt - 1.55) / 1.0;
+        var kCurve1 = Math.sin(kp1 * Math.PI);
+        oy = anchorY - kCurve1 * 28 * baseScale;
+        ox = anchorX - side * kCurve1 * 24 * baseScale;
+        sc = baseScale * (1 + kCurve1 * 0.44);
+        kissing = kCurve1;
+        headTilt = -side * kCurve1 * 0.16;
+        if (kp1 > 0.45 && kissState.lastKissId < cycleIdx * 2) {
+          kissState.lastKissId = cycleIdx * 2;
+          spawnScreenKiss(ox, oy - 16 * sc, baseScale);
         }
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(6, 6);
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      },
-
-      towerFacade(wallHex, glassTop, glassBot, bands = 7) {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = wallHex; ctx.fillRect(0, 0, 512, 512);
-        const bh = 512 / bands;
-        for (let i = 0; i < bands; i++) {
-          const y = i * bh;
-          // Architectural concrete seam
-          ctx.fillStyle = 'rgba(0,0,0,0.07)'; ctx.fillRect(0, y, 512, 3);
-          // Glass curtain band
-          const gy = y + bh * 0.24, gh = bh * 0.54;
-          const grad = ctx.createLinearGradient(0, gy, 512, gy + gh);
-          grad.addColorStop(0, glassTop);
-          grad.addColorStop(0.55, glassBot);
-          grad.addColorStop(1, glassTop);
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, gy, 512, gh);
-          // Diagonal sky reflection highlight
-          ctx.fillStyle = 'rgba(255,255,255,0.14)';
-          ctx.beginPath();
-          ctx.moveTo(60, gy); ctx.lineTo(150, gy); ctx.lineTo(95, gy + gh); ctx.lineTo(10, gy + gh);
-          ctx.fill();
-          // Mullions
-          ctx.fillStyle = 'rgba(15,23,42,0.45)';
-          for (let x = 0; x < 512; x += 64) ctx.fillRect(x, gy, 3, gh);
+      } else if (lt < 3.15) {
+        // Phase 3: Pulls back slightly, giggles & blinks happily
+        var gp = (lt - 2.55) / 0.6;
+        oy = anchorY - Math.sin(gp * Math.PI) * 8 * baseScale;
+        waddle = Math.sin(gp * Math.PI * 2) * 0.45;
+      } else if (lt < 4.2) {
+        // Phase 4: Leans in again for KISS #2!
+        var kp2 = (lt - 3.15) / 1.05;
+        var kCurve2 = Math.sin(kp2 * Math.PI);
+        oy = anchorY - kCurve2 * 34 * baseScale;
+        ox = anchorX - side * kCurve2 * 30 * baseScale;
+        sc = baseScale * (1 + kCurve2 * 0.50);
+        kissing = kCurve2;
+        headTilt = side * kCurve2 * 0.15;
+        if (kp2 > 0.45 && kissState.lastKissId < cycleIdx * 2 + 1) {
+          kissState.lastKissId = cycleIdx * 2 + 1;
+          spawnScreenKiss(ox, oy - 18 * sc, baseScale * 1.08);
         }
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      },
-
-      woodGrain(base = '#7c5539', dark = '#5e3d26') {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = base; ctx.fillRect(0, 0, 512, 512);
-        for (let i = 0; i < 90; i++) {
-          ctx.strokeStyle = i % 2 === 0 ? dark : 'rgba(255,230,200,0.09)';
-          ctx.lineWidth = 1 + Math.random() * 3;
-          ctx.beginPath();
-          const y = Math.random() * 512;
-          ctx.moveTo(0, y);
-          ctx.bezierCurveTo(170, y + (Math.random() - 0.5) * 18, 340, y + (Math.random() - 0.5) * 18, 512, y);
-          ctx.stroke();
-        }
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      },
-
-      busFabric() {
-        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#141e33'; ctx.fillRect(0, 0, 256, 256);
-        for (let y = 0; y < 256; y += 6) {
-          for (let x = 0; x < 256; x += 6) {
-            ctx.fillStyle = (x + y) % 12 === 0 ? 'rgba(96,165,250,0.08)' : 'rgba(255,255,255,0.03)';
-            ctx.fillRect(x, y, 3, 3);
-          }
-        }
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(3, 3);
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      },
-
-      brushedSteel() {
-        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#64748b'; ctx.fillRect(0, 0, 256, 256);
-        for (let y = 0; y < 256; y += 2) {
-          ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.08})`;
-          ctx.fillRect(0, y, 256, 1);
-        }
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      },
-
-      welcomeScreen() {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 256;
-        const ctx = c.getContext('2d');
-        const g = ctx.createLinearGradient(0, 0, 512, 256);
-        g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#1e293b');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 256);
-        ctx.strokeStyle = 'rgba(251,113,133,0.45)'; ctx.lineWidth = 3; ctx.strokeRect(16, 16, 480, 224);
-        ctx.fillStyle = '#fde68a'; ctx.font = '600 18px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('MARCH 2024 · ORIENTATION DAY', 256, 86);
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px Georgia, serif';
-        ctx.fillText('Welcome to Tower-Cliff', 256, 138);
-        ctx.fillStyle = 'rgba(226,232,240,0.65)'; ctx.font = '16px sans-serif';
-        ctx.fillText('Madhapur, Hyderabad', 256, 182);
-        const tex = new THREE.CanvasTexture(c);
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      },
-
-      bokehSprite() {
-        const c = document.createElement('canvas'); c.width = 128; c.height = 128;
-        const ctx = c.getContext('2d');
-        const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
-        g.addColorStop(0, 'rgba(255,255,255,1)');
-        g.addColorStop(0.35, 'rgba(255,255,255,0.65)');
-        g.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
-        return new THREE.CanvasTexture(c);
-      }
-    };
-
-    // =========================================================================
-    // 3. THREE.JS RENDERER, SCENE, LIGHTING & SHARED MATERIALS
-    // =========================================================================
-    const canvas = document.getElementById('scene-canvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-    renderer.outputEncoding = THREE.sRGBEncoding;
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x070b14);
-    scene.fog = new THREE.FogExp2(0x070b14, 0.022);
-
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 160);
-    camera.position.set(0, 4.5, 11);
-
-    // Dynamic Lighting Rig
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
-    scene.add(ambientLight);
-    const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.5);
-    scene.add(hemiLight);
-    const dirLight = new THREE.DirectionalLight(0xfff4e6, 1.0);
-    dirLight.position.set(12, 20, 14);
-    dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(1024, 1024);
-    dirLight.shadow.camera.near = 1;
-    dirLight.shadow.camera.far = 55;
-    dirLight.shadow.camera.left = -18;
-    dirLight.shadow.camera.right = 18;
-    dirLight.shadow.camera.top = 18;
-    dirLight.shadow.camera.bottom = -18;
-    scene.add(dirLight);
-
-    // Shared Textured Materials
-    const texPaver = TextureFactory.interlockPaver();
-    const texCreamTower = TextureFactory.towerFacade('#ede2d2', '#1e3a5f', '#3b6d96', 7);
-    const texWhiteTower = TextureFactory.towerFacade('#f1f5f9', '#172e4d', '#335c85', 8);
-    const texWood = TextureFactory.woodGrain();
-    const texBusFabric = TextureFactory.busFabric();
-    const texSteel = TextureFactory.brushedSteel();
-    const texBokeh = TextureFactory.bokehSprite();
-
-    const matWood = new THREE.MeshStandardMaterial({ map: texWood, roughness: 0.55 });
-    const matDarkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.38, metalness: 0.65 });
-    const matSteel = new THREE.MeshStandardMaterial({ map: texSteel, roughness: 0.42, metalness: 0.72 });
-
-    // =========================================================================
-    // 4. SCULPTED ARTICULATED 3D CHARACTERS (CHARAN & POORNIMA)
-    // =========================================================================
-    function createCharacter({ skin, hair, shirt, pants, wavyHair = false, height = 1.0, seated = false }) {
-      const g = new THREE.Group();
-      const skinM = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.6 });
-      const hairM = new THREE.MeshStandardMaterial({ color: hair, roughness: 0.75 });
-      const shirtM = new THREE.MeshStandardMaterial({ color: shirt, roughness: 0.65 });
-      const pantsM = new THREE.MeshStandardMaterial({ color: pants, roughness: 0.75 });
-
-      const bodyGroup = new THREE.Group();
-      g.add(bodyGroup);
-
-      // Legs
-      if (!seated) {
-        const legGeo = new THREE.CylinderGeometry(0.095, 0.075, 0.72, 14);
-        const lL = new THREE.Mesh(legGeo, pantsM); lL.position.set(-0.11, 0.36, 0); lL.castShadow = true;
-        const lR = new THREE.Mesh(legGeo, pantsM); lR.position.set(0.11, 0.36, 0); lR.castShadow = true;
-        bodyGroup.add(lL, lR);
-        g.userData.leftLeg = lL; g.userData.rightLeg = lR;
+      } else if (lt < 4.95) {
+        // Phase 5: Happy wiggle & smile
+        var wp = (lt - 4.2) / 0.75;
+        oy = anchorY - Math.abs(Math.sin(wp * Math.PI * 2)) * 10 * baseScale;
+        waddle = Math.sin(wp * Math.PI * 4) * 0.7;
       } else {
-        const thighGeo = new THREE.CylinderGeometry(0.095, 0.085, 0.44, 12);
-        const tL = new THREE.Mesh(thighGeo, pantsM); tL.rotation.x = Math.PI / 2; tL.position.set(-0.11, 0.48, 0.16);
-        const tR = new THREE.Mesh(thighGeo, pantsM); tR.rotation.x = Math.PI / 2; tR.position.set(0.11, 0.48, 0.16);
-        const calfGeo = new THREE.CylinderGeometry(0.08, 0.07, 0.44, 12);
-        const cL = new THREE.Mesh(calfGeo, pantsM); cL.position.set(-0.11, 0.24, 0.35);
-        const cR = new THREE.Mesh(calfGeo, pantsM); cR.position.set(0.11, 0.24, 0.35);
-        bodyGroup.add(tL, tR, cL, cR);
+        // Phase 6: Ducks playfully back down before popping up on the other side
+        var dp = (lt - 4.95) / 0.75;
+        var dease = dp * dp;
+        oy = anchorY + ((kissH + 165 * baseScale) - anchorY) * dease;
       }
-
-      const torsoY = seated ? 0.88 : 1.04;
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.68, 16), shirtM);
-      torso.position.y = torsoY; torso.castShadow = true;
-      bodyGroup.add(torso);
-
-      // Shoulders
-      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 10), shirtM);
-      sh.scale.set(1.25, 0.52, 0.85); sh.position.y = torsoY + 0.28;
-      bodyGroup.add(sh);
-
-      // Articulated Arms
-      const armGeo = new THREE.CylinderGeometry(0.058, 0.048, 0.56, 12);
-      const armLPivot = new THREE.Group(); armLPivot.position.set(-0.25, torsoY + 0.25, 0);
-      const aL = new THREE.Mesh(armGeo, shirtM); aL.position.y = -0.26; aL.castShadow = true;
-      const handL = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), skinM); handL.position.y = -0.55;
-      armLPivot.add(aL, handL); bodyGroup.add(armLPivot);
-
-      const armRPivot = new THREE.Group(); armRPivot.position.set(0.25, torsoY + 0.25, 0);
-      const aR = new THREE.Mesh(armGeo, shirtM); aR.position.y = -0.26; aR.castShadow = true;
-      const handR = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), skinM); handR.position.y = -0.55;
-      armRPivot.add(aR, handR); bodyGroup.add(armRPivot);
-
-      g.userData.armL = armLPivot;
-      g.userData.armR = armRPivot;
-
-      // Head Group
-      const headGroup = new THREE.Group();
-      headGroup.position.y = torsoY + 0.56;
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 20), skinM);
-      head.scale.set(0.96, 1.04, 0.96); head.castShadow = true;
-      headGroup.add(head);
-
-      // Hair Cap
-      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.235, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), hairM);
-      hairCap.position.y = 0.03; headGroup.add(hairCap);
-
-      if (wavyHair) {
-        // Flowing sculpted wavy hair for Poornima
-        const back = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.27, 0.56, 16), hairM);
-        back.position.set(0, -0.2, -0.1); headGroup.add(back);
-        [-0.18, 0.18].forEach((x) => {
-          const wave1 = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), hairM);
-          wave1.position.set(x, -0.14, -0.02);
-          const wave2 = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), hairM);
-          wave2.position.set(x * 1.08, -0.32, -0.06);
-          headGroup.add(wave1, wave2);
-        });
-      }
-
-      // Expressive Eyes
-      const eyeM = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-      const eL = new THREE.Mesh(new THREE.SphereGeometry(wavyHair ? 0.026 : 0.022, 10, 10), eyeM);
-      const eR = new THREE.Mesh(new THREE.SphereGeometry(wavyHair ? 0.026 : 0.022, 10, 10), eyeM);
-      eL.position.set(-0.075, 0.01, 0.2);
-      eR.position.set(0.075, 0.01, 0.2);
-      headGroup.add(eL, eR);
-
-      bodyGroup.add(headGroup);
-      g.userData.head = headGroup;
-      g.userData.body = bodyGroup;
-      g.scale.setScalar(height);
-      return g;
     }
 
-    const createCharan = (seated = false) => createCharacter({ skin: 0xd8a37e, hair: 0x171412, shirt: 0x3b6ea5, pants: 0x1e293b, wavyHair: false, height: 1.06, seated });
-    const createPoornima = (seated = false) => createCharacter({ skin: 0xe9c2a2, hair: 0x191210, shirt: 0xf4b6c2, pants: 0x334155, wavyHair: true, height: 0.96, seated });
-
-    function createTree(flowerColor = 0xffffff, scale = 1.0) {
-      const g = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 1.6, 10), new THREE.MeshStandardMaterial({ color: 0x523e2d, roughness: 0.9 }));
-      trunk.position.y = 0.8; trunk.castShadow = true; g.add(trunk);
-      const leafM = new THREE.MeshStandardMaterial({ color: 0x346b42, roughness: 0.85 });
-      [[0, 2.1, 0, 1.1], [-0.6, 1.85, 0.35, 0.78], [0.6, 1.9, -0.3, 0.82]].forEach(([x, y, z, r]) => {
-        const crown = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), leafM);
-        crown.position.set(x, y, z); crown.castShadow = true; g.add(crown);
-      });
-      if (flowerColor) {
-        const flM = new THREE.MeshBasicMaterial({ color: flowerColor });
-        for (let i = 0; i < 16; i++) {
-          const fl = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), flM);
-          const a = (i / 16) * Math.PI * 2;
-          fl.position.set(Math.cos(a) * 0.82, 1.95 + Math.sin(i * 2.3) * 0.48, Math.sin(a) * 0.76);
-          g.add(fl);
-        }
-      }
-      g.scale.setScalar(scale);
-      return g;
+    // Draw fading rosy kiss marks on the screen glass
+    for (var m = kissState.marks.length - 1; m >= 0; m--) {
+      var mk = kissState.marks[m];
+      mk.life -= dt * 0.34;
+      if (mk.life <= 0) { kissState.marks.splice(m, 1); continue; }
+      drawLipKissMark(kctx, mk.x, mk.y, mk.scale, mk.rot, Math.min(1, mk.life * 1.4));
     }
 
-    // =========================================================================
-    // 5. BUILD ALL 9 ARCHITECTURAL 3D SCENES
-    // =========================================================================
-    const sceneGroups = {};
-    const sceneAnimators = {};
-    const sceneRefs = {};
+    // Draw the second realistic honey-chestnut river otter
+    if (visible) {
+      var kBlink = (lt > 2.75 && lt < 2.90);
+      drawRealisticOtter(kctx, ox, oy, sc, {
+        furTone: "honey",
+        waddle: waddle,
+        blink: kBlink,
+        kissing: kissing,
+        headTilt: headTilt,
+        pawLift: kissing * 0.55
+      });
 
-    function registerScene(id, group, animateFn) {
-      group.visible = false;
-      scene.add(group);
-      sceneGroups[id] = group;
-      if (animateFn) sceneAnimators[id] = animateFn;
+      // Cute floating "Mwah! ♥" pill during kiss moments
+      if (kissing > 0.55) {
+        kctx.save();
+        kctx.globalAlpha = Math.min(1, (kissing - 0.55) * 2.5);
+        var bx = Math.max(66, Math.min(kissW - 66, ox - side * 14 * baseScale));
+        var by = Math.max(32, oy - 86 * sc);
+        rRect(kctx, bx - 52, by - 17, 104, 34, 17);
+        kctx.fillStyle = "rgba(255, 245, 247, 0.94)";
+        kctx.fill();
+        kctx.strokeStyle = "#e05a7a";
+        kctx.lineWidth = 2;
+        kctx.stroke();
+        kctx.fillStyle = "#b82d52";
+        kctx.font = "700 14px Georgia, serif";
+        kctx.textAlign = "center";
+        kctx.fillText("Mwah! \u2665", bx, by + 5);
+        kctx.restore();
+      }
     }
 
-    // --- CHAPTER 1: ORIENTATION CONFERENCE ROOM ---
-    (function buildCh1() {
-      const g = new THREE.Group();
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 20), new THREE.MeshStandardMaterial({ color: 0xdce3ec, roughness: 0.75 }));
-      floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; g.add(floor);
-
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(22, 7.5, 0.3), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.88 }));
-      backWall.position.set(0, 3.75, -7); g.add(backWall);
-
-      // Floor-to-ceiling sunlit window on right
-      const winGlass = new THREE.Mesh(new THREE.PlaneGeometry(14, 6.5), new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.55 }));
-      winGlass.rotation.y = -Math.PI / 2; winGlass.position.set(9.5, 3.4, -0.5); g.add(winGlass);
-
-      // Presentation screen
-      const screen = new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.4, 0.14), new THREE.MeshBasicMaterial({ map: TextureFactory.welcomeScreen() }));
-      screen.position.set(0, 3.3, -6.78); g.add(screen);
-
-      // Long polished conference table
-      const table = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.18, 3.4), matWood);
-      table.position.set(0, 0.88, -0.5); table.castShadow = true; table.receiveShadow = true; g.add(table);
-      [[-4.2, -1.7], [4.2, -1.7], [-4.2, 0.7], [4.2, 0.7]].forEach(([x, z]) => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.88, 0.22), matDarkMetal);
-        leg.position.set(x, 0.44, z); g.add(leg);
-      });
-
-      // 14 New Joiners — Charan (back-left) & Poornima (front-right) DIAGONAL
-      const palette = [0x475569, 0x64748b, 0x334155, 0x57534e, 0x4b5563];
-      for (let i = 0; i < 7; i++) {
-        const x = -4.2 + i * 1.4;
-        const isCharan = i === 1;
-        const pB = isCharan ? createCharan(true) : createCharacter({ skin: 0xd9a782, hair: 0x1e1b18, shirt: palette[i % palette.length], pants: 0x1e293b, seated: true, height: 0.96 });
-        pB.position.set(x, 0.16, -2.65); g.add(pB);
-
-        const isPoornima = i === 5;
-        const pF = isPoornima ? createPoornima(true) : createCharacter({ skin: 0xe6be9e, hair: 0x1e1b18, shirt: palette[(i + 2) % palette.length], pants: 0x1e293b, wavyHair: i % 2 === 0, seated: true, height: 0.94 });
-        pF.position.set(x, 0.16, 1.65); pF.rotation.y = Math.PI; g.add(pF);
-
-        if (isCharan || isPoornima) {
-          const halo = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.56, 32), new THREE.MeshBasicMaterial({ color: 0xfb7185, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
-          halo.rotation.x = -Math.PI / 2; halo.position.set(x, 0.03, isCharan ? -2.65 : 1.65); g.add(halo);
-        }
+    // Update & draw floating hearts & sparkles
+    for (var h = kissState.hearts.length - 1; h >= 0; h--) {
+      var ht = kissState.hearts[h];
+      ht.x += (ht.vx + Math.sin(kissState.openTime * 4 + ht.phase) * 24) * dt;
+      ht.y += ht.vy * dt;
+      ht.vx *= 0.97;
+      ht.vy = Math.max(-130, ht.vy - 18 * dt);
+      ht.life -= ht.decay * dt;
+      if (ht.life <= 0) { kissState.hearts.splice(h, 1); continue; }
+      var al = Math.min(1, ht.life * 1.5);
+      if (ht.isSparkle) {
+        kctx.save();
+        kctx.globalAlpha = al;
+        kctx.fillStyle = ht.col;
+        kctx.font = "700 " + Math.round(ht.size) + "px Georgia, serif";
+        kctx.textAlign = "center";
+        kctx.fillText("\u2726", ht.x, ht.y);
+        kctx.restore();
+      } else {
+        drawFloatingHeart(kctx, ht.x, ht.y, ht.size, ht.col, al);
       }
-
-      // Soft curved golden-rose light arc connecting their diagonal seats
-      const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-2.8, 1.35, -2.5), new THREE.Vector3(0, 2.5, -0.5), new THREE.Vector3(2.8, 1.35, 1.5));
-      const arcGeo = new THREE.TubeGeometry(curve, 32, 0.025, 8, false);
-      const arcMat = new THREE.MeshBasicMaterial({ color: 0xfda4af, transparent: true, opacity: 0.75 });
-      const arc = new THREE.Mesh(arcGeo, arcMat);
-      g.add(arc);
-
-      registerScene('ch1', g, (t) => {
-        arcMat.opacity = 0.45 + Math.sin(t * 2.2) * 0.3;
-      });
-    })();
-
-    // --- CHAPTER 2 & 7: MODERN OFFICE FLOOR (TEAM BANTER & NEXT-DAY PINGS) ---
-    function buildOfficeScene(id, isPingScene) {
-      const g = new THREE.Group();
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 20), new THREE.MeshStandardMaterial({ color: isPingScene ? 0xf3ece4 : 0xe2e8f0, roughness: 0.8 }));
-      floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; g.add(floor);
-
-      const deskMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
-      const monColor = isPingScene ? 0xfda4af : 0x38bdf8;
-      function addDesk(x, z) {
-        const d = new THREE.Group();
-        const top = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.09, 1.1), deskMat); top.position.y = 0.82; top.castShadow = true; d.add(top);
-        const legL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.82, 0.9), matDarkMetal); legL.position.set(-1.0, 0.41, 0); d.add(legL);
-        const legR = legL.clone(); legR.position.x = 1.0; d.add(legR);
-        const mon = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.56, 0.05), matDarkMetal); mon.position.set(0, 1.24, -0.28); d.add(mon);
-        const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.48), new THREE.MeshBasicMaterial({ color: monColor })); scr.position.set(0, 1.24, -0.25); d.add(scr);
-        d.position.set(x, 0, z); g.add(d);
-      }
-
-      addDesk(-1.55, -0.8); addDesk(1.55, -0.8);
-      addDesk(-4.6, -0.8); addDesk(4.6, -0.8);
-      const plant = createTree(null, 0.55); plant.position.set(-6.4, 0, -3.2); g.add(plant);
-
-      const charan = createCharan(true); charan.position.set(-1.55, 0.16, 0.05); charan.rotation.y = isPingScene ? 0.55 : Math.PI; g.add(charan);
-      const poornima = createPoornima(true); poornima.position.set(1.55, 0.16, 0.05); poornima.rotation.y = isPingScene ? -0.55 : Math.PI; g.add(poornima);
-
-      const tm1 = createCharacter({ skin: 0xd9a782, hair: 0x1e1b18, shirt: 0x64748b, pants: 0x1e293b, seated: true, height: 0.95 });
-      tm1.position.set(-4.6, 0.16, 0.05); tm1.rotation.y = Math.PI; g.add(tm1);
-      const tm2 = createCharacter({ skin: 0xe6be9e, hair: 0x1e1b18, shirt: 0x94a3b8, pants: 0x1e293b, wavyHair: true, seated: true, height: 0.93 });
-      tm2.position.set(4.6, 0.16, 0.05); tm2.rotation.y = Math.PI; g.add(tm2);
-
-      // Ambient floating chat particles
-      const pCount = 36;
-      const pGeo = new THREE.BufferGeometry();
-      const pPos = new Float32Array(pCount * 3);
-      for (let i = 0; i < pCount; i++) {
-        pPos[i * 3] = (Math.random() - 0.5) * 6;
-        pPos[i * 3 + 1] = 1.4 + Math.random() * 2.2;
-        pPos[i * 3 + 2] = (Math.random() - 0.5) * 2;
-      }
-      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-      const pts = new THREE.Points(pGeo, new THREE.PointsMaterial({ map: texBokeh, color: isPingScene ? 0xfb7185 : 0x7dd3fc, size: 0.24, transparent: true, opacity: 0.75, depthWrite: false }));
-      g.add(pts);
-
-      registerScene(id, g, (t) => {
-        charan.userData.head.rotation.y = Math.sin(t * 1.1) * 0.18;
-        poornima.userData.head.rotation.y = -Math.sin(t * 1.1) * 0.18;
-        const arr = pts.geometry.attributes.position.array;
-        for (let i = 0; i < pCount; i++) {
-          arr[i * 3 + 1] += 0.005;
-          if (arr[i * 3 + 1] > 3.8) arr[i * 3 + 1] = 1.3;
-        }
-        pts.geometry.attributes.position.needsUpdate = true;
-      });
     }
-    buildOfficeScene('ch2', false);
-    buildOfficeScene('ch7', true);
+  }
 
-    // --- CHAPTER 3 & 5: TOWER-CLIFF COURTYARD (DAYLIGHT & GOLDEN HOUR HOLDING HANDS) ---
-    function buildCourtyard(id, isGolden) {
-      const g = new THREE.Group();
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(52, 52), new THREE.MeshStandardMaterial({ map: texPaver, roughness: 0.85 }));
-      ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
+  // =========================================================================
+  // 6. SCENE RENDERERS (CHAPTERS 1 TO 9)
+  // =========================================================================
+  function fillPaperBg() {
+    ctx.fillStyle = paperPat || PAPER;
+    ctx.fillRect(0, 0, VW, VH);
+  }
 
-      // Left Tower (Cream glass-banded)
-      const leftTower = new THREE.Mesh(new THREE.BoxGeometry(8.2, 18, 7.5), new THREE.MeshStandardMaterial({ map: texCreamTower, roughness: 0.4 }));
-      leftTower.position.set(-6.2, 9, -8.5); leftTower.castShadow = true; g.add(leftTower);
+  // CH 1: ORIENTATION CONFERENCE ROOM (MARCH 2024)
+  function drawScene1(p, bi) {
+    fillPaperBg();
+    // Warm watercolor wall wash & visible wood-grain floor
+    var wg = ctx.createLinearGradient(0, 0, 0, 430);
+    wg.addColorStop(0, "rgba(222,208,186,0.55)"); wg.addColorStop(1, "rgba(238,228,210,0.4)");
+    ctx.fillStyle = wg; ctx.fillRect(0, 0, VW, 430);
+    var fg = ctx.createLinearGradient(0, 430, 0, VH);
+    fg.addColorStop(0, "#8c6d54"); fg.addColorStop(1, "#664c38");
+    ctx.fillStyle = fg; ctx.fillRect(0, 430, VW, VH - 430);
+    for (var fy = 456; fy < VH; fy += 30) sketchLine(0, fy, VW, fy, fy, "rgba(40,28,20,0.22)", 1.3, 0.5);
 
-      // Right Tower (White horizontal glass bands)
-      const rightTower = new THREE.Mesh(new THREE.BoxGeometry(8.2, 22, 7.5), new THREE.MeshStandardMaterial({ map: texWhiteTower, roughness: 0.38 }));
-      rightTower.position.set(5.8, 11, -9.2); rightTower.castShadow = true; g.add(rightTower);
+    // Wall Projection Screen — STRICTLY ONLY "MARCH 2024 · ORIENTATION DAY"
+    sketchRect(350, 48, 580, 194, 12, "#202938", INK, 101, 2.6);
+    sketchRect(364, 60, 552, 170, 8, "#29384f", null, 102, 0);
+    ctx.fillStyle = "#f7f0e2"; ctx.textAlign = "center";
+    ctx.font = "700 31px Georgia, serif";
+    ctx.fillText("MARCH 2024 \u00b7 ORIENTATION DAY", 640, 152);
+    sketchLine(470, 176, 810, 176, 103, "rgba(232,198,146,0.6)", 1.8, 0.6);
 
-      // Overhead Skybridge / White Trellis Canopy
-      const bridge = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.55, 2.4), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 }));
-      bridge.position.set(-0.2, 12.2, -8.5); g.add(bridge);
-      for (let i = -2; i <= 2; i++) {
-        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 2.8), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
-        rib.position.set(-0.2 + i * 0.95, 12.6, -8.5); g.add(rib);
-      }
+    // Right window blinds + sunbeam
+    sketchRect(1110, 44, 145, 340, 6, "#f7efe0", INK, 104, 2.0);
+    for (var by = 60; by < 375; by += 20) sketchLine(1116, by, 1248, by, by, "#b8ab98", 2.0, 0.4);
 
-      // Plumeria white-flowering shrubs & trees
-      [[-5.8, -3.2, 1.15], [-3.3, -3.8, 0.85], [4.6, -3.4, 1.05], [6.9, -1.5, 1.15], [-7.8, 0.8, 0.95]].forEach(([x, z, s]) => {
-        const tr = createTree(0xffffff, s); tr.position.set(x, 0, z); g.add(tr);
-      });
+    // Back row colleagues + POORNIMA in FAR-LEFT diagonal chair
+    drawSeated(265, 424, 0.94, { isP: true, facing: 1, glance: bi === 1 ? 0.9 : 0.2, smile: 0.65 });
+    var shirts = ["#779982", "#b88a6e", "#957da6", "#c4a362", "#6e92a6"];
+    for (var i = 0; i < 5; i++) drawSeated(410 + i * 135, 422, 0.88, { shirt: shirts[i], facing: i < 2 ? 1 : -1, smile: 0.35 });
 
-      const charan = createCharan(false);
-      const poornima = createPoornima(false);
-      charan.position.set(isGolden ? -0.95 : -0.75, 0, 1.4);
-      poornima.position.set(isGolden ? 0.95 : 0.75, 0, 1.4);
-      g.add(charan, poornima);
+    // Perspective walnut conference table
+    ctx.fillStyle = "#7a5338"; ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(290, 444); ctx.lineTo(990, 444); ctx.lineTo(1210, VH); ctx.lineTo(70, VH);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Sketchbook notebooks on table
+    [[370, 490], [820, 492], [300, 565], [880, 575]].forEach(function (n, idx) {
+      sketchRect(n[0], n[1], 56, 26, 4, "#faf3e6", INK, 120 + idx, 1.5);
+    });
 
-      // Golden heart/hand glow for Chapter 5
-      let handGlow = null;
-      if (isGolden) {
-        handGlow = new THREE.PointLight(0xfde68a, 0, 4.5);
-        handGlow.position.set(0, 1.05, 1.4);
-        g.add(handGlow);
-        sceneRefs.ch5 = { charan, poornima, handGlow, holdProgress: 0 };
-      }
+    // Front row colleagues + CHARAN in NEAR-RIGHT diagonal chair (swapped diagonal)
+    drawSeated(185, 576, 1.04, { shirt: "#8d9c7e", facing: 1, smile: 0.3 });
+    drawSeated(445, 592, 1.04, { shirt: "#a8838e", facing: 1, smile: 0.3 });
+    drawSeated(725, 592, 1.04, { shirt: "#8c7f70", facing: -1, smile: 0.3 });
+    drawSeated(1015, 588, 1.08, { isP: false, shirt: "#749ec7", facing: -1, glance: bi === 1 ? -0.9 : -0.2, smile: 0.7 });
 
-      // Drifting petals / golden dust motes
-      const count = 90;
-      const pGeo = new THREE.BufferGeometry();
-      const pos = new Float32Array(count * 3);
-      for (let i = 0; i < count; i++) {
-        pos[i * 3] = (Math.random() - 0.5) * 18;
-        pos[i * 3 + 1] = Math.random() * 9;
-        pos[i * 3 + 2] = (Math.random() - 0.5) * 14;
-      }
-      pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      const pts = new THREE.Points(pGeo, new THREE.PointsMaterial({ map: texBokeh, color: isGolden ? 0xfde68a : 0xffffff, size: isGolden ? 0.24 : 0.18, transparent: true, opacity: 0.85, depthWrite: false }));
-      g.add(pts);
-
-      registerScene(id, g, (t) => {
-        const arr = pts.geometry.attributes.position.array;
-        for (let i = 0; i < count; i++) {
-          arr[i * 3 + 1] -= isGolden ? 0.006 : 0.012;
-          arr[i * 3] += Math.sin(t + i) * 0.005;
-          if (arr[i * 3 + 1] < 0) arr[i * 3 + 1] = 9;
-        }
-        pts.geometry.attributes.position.needsUpdate = true;
-
-        // Subtle walking gait
-        if (!isGolden) {
-          charan.userData.leftLeg.rotation.x = Math.sin(t * 3.2) * 0.25;
-          charan.userData.rightLeg.rotation.x = -Math.sin(t * 3.2) * 0.25;
-          poornima.userData.leftLeg.rotation.x = Math.sin(t * 3.2 + 0.4) * 0.25;
-          poornima.userData.rightLeg.rotation.x = -Math.sin(t * 3.2 + 0.4) * 0.25;
-        } else {
-          const p = sceneRefs.ch5.holdProgress;
-          charan.position.x = THREE.MathUtils.lerp(-0.95, -0.34, p);
-          poornima.position.x = THREE.MathUtils.lerp(0.95, 0.34, p);
-          charan.userData.armR.rotation.z = THREE.MathUtils.lerp(0, 0.55, p);
-          poornima.userData.armL.rotation.z = THREE.MathUtils.lerp(0, -0.55, p);
-          handGlow.intensity = p * 2.6;
-        }
-      });
+    if (bi === 1) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(215, 140, 88, 0.45)";
+      ctx.lineWidth = 2.2; ctx.setLineDash([8, 10]);
+      ctx.beginPath(); ctx.moveTo(286, 354); ctx.lineTo(992, 496); ctx.stroke();
+      ctx.restore();
     }
-    buildCourtyard('ch3', false);
-    buildCourtyard('ch5', true);
+  }
 
-    // --- CHAPTER 4: FULL 3D OVERNIGHT BUS INTERIOR (12:00 AM – 3:00 AM) ---
-    (function buildCh4Bus() {
-      const g = new THREE.Group();
-      const cabin = new THREE.Group();
-      g.add(cabin);
+  // CH 2: SAME TEAM & FLOOR CHIT-CHAT
+  function drawScene2(p, bi) {
+    fillPaperBg();
+    ctx.fillStyle = "rgba(220,210,196,0.45)"; ctx.fillRect(0, 0, VW, 440);
+    ctx.fillStyle = "#6e5c4e"; ctx.fillRect(0, 440, VW, 280);
 
-      const shellMat = new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.85 });
-      const seatMat = new THREE.MeshStandardMaterial({ map: texBusFabric, roughness: 0.9 });
+    // Wide office window
+    sketchRect(80, 46, 1120, 210, 8, "rgba(186,216,238,0.45)", INK, 201, 2.2);
 
-      // Floor, Roof, Right Wall, Overhead Luggage Rack
-      const floor = new THREE.Mesh(new THREE.BoxGeometry(12, 0.2, 5.2), shellMat); floor.position.set(0, 0, 0); cabin.add(floor);
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(12, 0.25, 5.2), shellMat); roof.position.set(0, 3.8, 0); cabin.add(roof);
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(12, 3.8, 0.2), shellMat); backWall.position.set(0, 1.9, 2.5); cabin.add(backWall);
-      const rack = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.12, 1.1), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 }));
-      rack.position.set(0, 2.95, -1.55); cabin.add(rack);
+    // Background colleagues dimming in beat 1
+    ctx.save();
+    ctx.globalAlpha = bi === 1 ? 0.38 : 0.9;
+    drawSeated(235, 456, 0.94, { shirt: "#779982", facing: 1, smile: 0.45 });
+    drawSeated(1045, 456, 0.94, { shirt: "#b88a6e", facing: -1, smile: 0.45 });
+    ctx.restore();
 
-      // Left Window Wall with Sill, Pillars & Reflective Glass
-      const sill = new THREE.Mesh(new THREE.BoxGeometry(12, 1.1, 0.24), shellMat); sill.position.set(0, 0.65, -2.2); cabin.add(sill);
-      const topFrame = new THREE.Mesh(new THREE.BoxGeometry(12, 0.6, 0.24), shellMat); topFrame.position.set(0, 3.5, -2.2); cabin.add(topFrame);
-      [-4.2, -1.4, 1.4, 4.2].forEach((x) => {
-        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.3, 0.24), shellMat); pillar.position.set(x, 2.25, -2.2); cabin.add(pillar);
-      });
-      const glass = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 2.2), new THREE.MeshPhysicalMaterial({ color: 0x1e293b, transparent: true, opacity: 0.22, roughness: 0.1, metalness: 0.2 }));
-      glass.position.set(0, 2.25, -2.18); cabin.add(glass);
+    // Shared desk & monitors
+    sketchRect(130, 466, 1020, 42, 8, "#a68362", INK, 202, 2.4);
+    [475, 805].forEach(function (mx, idx) {
+      sketchRect(mx - 40, 404, 80, 52, 6, "#363e4d", INK, 205 + idx, 2.0);
+      sketchRect(mx - 34, 410, 68, 38, 4, "#b8d9f0", null, 207 + idx, 0);
+    });
 
-      // Rows of Upholstered Bus Seats
-      for (let row = -3; row <= 3; row += 1.65) {
-        const base = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.45, 0.9), seatMat); base.position.set(row, 0.45, -1.45);
-        const back = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.35, 0.9), seatMat); back.position.set(row - 0.36, 1.05, -1.45);
-        cabin.add(base, back);
+    // Little potted desk plant
+    sketchRect(622, 434, 36, 32, 6, "#c97d5d", INK, 210, 1.8);
+    sketchCircle(640, 424, 18, 12, "#6ea36e", INK, 211, 1.8);
+
+    drawSeated(540, 492, 1.06, { isP: true, facing: 1, smile: 0.85 });
+    drawSeated(740, 492, 1.06, { isP: false, shirt: "#749ec7", facing: -1, smile: 0.85 });
+  }
+
+  // CH 3 & CH 5: STRIDE-SYNCED MULTI-LAYER PARALLAX COURTYARD WALK
+  function drawCourtyard(isGolden, holdingHands) {
+    var t = state.wallTime;
+    var scroll = t * 92;
+    var phase = t * 4.5;
+
+    // Watercolor sky wash
+    var sg = ctx.createLinearGradient(0, 0, 0, 500);
+    if (isGolden) {
+      sg.addColorStop(0, "#5c6c99"); sg.addColorStop(0.55, "#d69474"); sg.addColorStop(1, "#f7d49c");
+    } else {
+      sg.addColorStop(0, "#84b4de"); sg.addColorStop(0.58, "#c7dff2"); sg.addColorStop(1, "#faf4e8");
+    }
+    ctx.fillStyle = sg; ctx.fillRect(0, 0, VW, 500);
+
+    // Distant skyline (0.16x)
+    var sOff = -(scroll * 0.16) % 380;
+    ctx.fillStyle = isGolden ? "rgba(138,104,116,0.45)" : "rgba(154,178,204,0.45)";
+    for (var sx = sOff - 380; sx < VW + 380; sx += 380) {
+      ctx.fillRect(sx + 20, 290, 90, 210);
+      ctx.fillRect(sx + 135, 240, 110, 260);
+      ctx.fillRect(sx + 270, 305, 85, 195);
+    }
+
+    // Twin Cream & White Glass-Banded Office Towers + Skybridge (0.45x)
+    var bOff = -(scroll * 0.45) % 880;
+    for (var bx = bOff - 880; bx < VW + 880; bx += 880) {
+      sketchRect(bx + 70, 68, 250, 432, 16, isGolden ? "#edd0b0" : "#f2e6d4", INK, 301, 2.1);
+      for (var wy = 102; wy < 450; wy += 50) {
+        sketchRect(bx + 80, wy, 230, 24, 4, isGolden ? "#4f6885" : "#4a789e", INK, 302, 1.3);
       }
-
-      // Charan sitting by the window seat in pitch darkness with glowing smartphone
-      const charan = createCharan(true);
-      charan.position.set(0.05, 0.25, -1.35);
-      charan.rotation.y = Math.PI / 2;
-      cabin.add(charan);
-
-      const phone = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.28, 0.16), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
-      phone.position.set(0.58, 1.24, -1.35); phone.rotation.z = 0.32;
-      cabin.add(phone);
-
-      const phoneLight = new THREE.PointLight(0x7dd3fc, 2.6, 4.8);
-      phoneLight.position.set(0.45, 1.35, -1.28);
-      cabin.add(phoneLight);
-
-      // Scrolling Outside Night Highway: Orange Streetlights, Guardrail & Silhouetted Trees
-      const highwayGroup = new THREE.Group();
-      g.add(highwayGroup);
-      const roadObjects = [];
-      for (let i = 0; i < 14; i++) {
-        const x = -22 + i * 3.8;
-        const lamp = new THREE.Group();
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 4.5, 6), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
-        pole.position.y = 1.8; lamp.add(pole);
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfb923c }));
-        bulb.position.y = 3.8; lamp.add(bulb);
-        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: texBokeh, color: 0xfb923c, transparent: true, opacity: 0.75 }));
-        glow.scale.set(2.2, 2.2, 1); glow.position.y = 3.8; lamp.add(glow);
-        lamp.position.set(x, -0.4, -6.5);
-        highwayGroup.add(lamp);
-        roadObjects.push(lamp);
-
-        // Silhouetted highway tree
-        const tr = new THREE.Mesh(new THREE.ConeGeometry(1.1, 3.8, 7), new THREE.MeshBasicMaterial({ color: 0x060a14 }));
-        tr.position.set(x + 1.9, 1.2, -9.2);
-        highwayGroup.add(tr);
-        roadObjects.push(tr);
+      sketchRect(bx + 318, 180, 116, 26, 6, "#f4f0e8", INK, 303, 1.8);
+      sketchRect(bx + 432, 52, 260, 448, 18, isGolden ? "#f5e3d2" : "#faf7f0", INK, 304, 2.1);
+      for (var wy2 = 88; wy2 < 450; wy2 += 50) {
+        sketchRect(bx + 442, wy2, 240, 24, 4, isGolden ? "#47607d" : "#426f96", INK, 305, 1.3);
       }
+    }
 
-      registerScene('ch4', g, (t) => {
-        // Subtle bus suspension sway
-        cabin.position.y = Math.sin(t * 5.2) * 0.022 + Math.sin(t * 11.4) * 0.008;
-        cabin.rotation.z = Math.sin(t * 2.1) * 0.006;
-        phoneLight.intensity = 2.3 + Math.sin(t * 3.8) * 0.35;
+    // White-flowering plumeria trees (0.76x)
+    var pOff = -(scroll * 0.76) % 280;
+    for (var px = pOff - 280; px < VW + 280; px += 280) {
+      sketchCircle(px + 80, 468, 56, 38, isGolden ? "#567549" : "#64995c", INK, 310, 2.0);
+      sketchCircle(px + 150, 476, 46, 32, isGolden ? "#4b6940" : "#588c52", INK, 311, 2.0);
+      sketchCircle(px + 65, 456, 6, 6, "#fffdf8", INK, 312, 1.1);
+      sketchCircle(px + 102, 466, 6, 6, "#fffdf8", INK, 313, 1.1);
+      sketchCircle(px + 146, 468, 5.5, 5.5, "#fffdf8", INK, 314, 1.1);
+    }
 
-        roadObjects.forEach((obj) => {
-          obj.position.x -= 0.24;
-          if (obj.position.x < -24) obj.position.x = 28;
-        });
-      });
-    })();
+    // Terracotta-striped pavers (1.0x stride-synced)
+    ctx.fillStyle = isGolden ? "#b59d8d" : "#c7bfb4";
+    ctx.fillRect(0, 496, VW, 224);
+    var gOff = -scroll % 140;
+    for (var gx = gOff - 140; gx < VW + 140; gx += 140) {
+      ctx.fillStyle = "rgba(182, 102, 78, 0.38)";
+      ctx.fillRect(gx, 548, 60, 56);
+      sketchLine(gx, 496, gx - 28, VH, 320, "rgba(40,33,28,0.22)", 1.4, 0.5);
+    }
 
-    // --- CHAPTER 6: CURVED BENCH LANE ("THE STUPID WAY") ---
-    (function buildCh6Bench() {
-      const g = new THREE.Group();
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshStandardMaterial({ map: texPaver, roughness: 0.85 }));
-      ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
+    // Couple
+    if (holdingHands) {
+      drawHoldingHandsCouple(640, 616, 1.24, phase);
+    } else {
+      drawWalker(580, 614, 1.20, false, phase, true);
+      drawWalker(695, 618, 1.18, true, phase + 0.35, true);
+    }
+  }
 
-      // Curved low garden bed with coral flowers
-      const bed = new THREE.Mesh(new THREE.TorusGeometry(7.2, 0.72, 8, 32, Math.PI * 0.78), new THREE.MeshStandardMaterial({ color: 0x2d4a1e, roughness: 0.95 }));
-      bed.rotation.x = Math.PI / 2; bed.rotation.z = -Math.PI * 0.12; bed.position.set(1.6, 0.14, -3.8); g.add(bed);
-      const coralM = new THREE.MeshBasicMaterial({ color: 0xfb7185 });
-      for (let i = 0; i < 22; i++) {
-        const a = -0.25 + i * 0.1;
-        const fl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), coralM);
-        fl.position.set(1.6 + Math.cos(a) * 7.1, 0.45, -3.8 + Math.sin(a) * 7.1); g.add(fl);
+  // CH 4: DIWALI HOLIDAYS & MIDNIGHT BUS NIGHT (12:00 AM -> 3:00 AM)
+  var lastBusChatCount = 0;
+  function drawScene4(p, bi) {
+    var t = state.wallTime;
+    var scroll = t * 420;
+    var bounce = Math.sin(t * 12) * 1.8;
+
+    // Deep indigo gel-pen & watercolor night sky
+    var sg = ctx.createLinearGradient(0, 0, 0, 520);
+    sg.addColorStop(0, "#070c1d"); sg.addColorStop(0.65, "#111b38"); sg.addColorStop(1, "#1c294c");
+    ctx.fillStyle = sg; ctx.fillRect(0, 0, VW, 520);
+
+    // Passing amber streetlamps
+    var lOff = -(scroll * 0.72) % 440;
+    for (var lx = lOff - 440; lx < VW + 440; lx += 440) {
+      ctx.strokeStyle = "#2b3552"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(lx + 180, 518); ctx.lineTo(lx + 180, 250); ctx.lineTo(lx + 216, 250); ctx.stroke();
+      var lg = ctx.createRadialGradient(lx + 216, 256, 4, lx + 216, 256, 120);
+      lg.addColorStop(0, "rgba(255, 204, 118, 0.58)"); lg.addColorStop(1, "rgba(255, 204, 118, 0)");
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx + 216, 256, 120, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Dark highway asphalt & dashed center line
+    ctx.fillStyle = "#141824"; ctx.fillRect(0, 515, VW, 205);
+    ctx.fillStyle = "rgba(236, 204, 122, 0.65)";
+    var dOff = -scroll % 150;
+    for (var dx = dOff - 150; dx < VW + 150; dx += 150) ctx.fillRect(dx, 598, 72, 6);
+
+    // Full visible side-profile intercity overnight bus
+    var bx = 240, by = 315 + bounce;
+    var hc = ctx.createLinearGradient(bx + 690, by + 165, bx + 1040, by + 205);
+    hc.addColorStop(0, "rgba(255, 232, 160, 0.45)"); hc.addColorStop(1, "rgba(255, 232, 160, 0)");
+    ctx.fillStyle = hc;
+    ctx.beginPath(); ctx.moveTo(bx + 690, by + 155); ctx.lineTo(bx + 1040, by + 115); ctx.lineTo(bx + 1040, by + 235); ctx.lineTo(bx + 690, by + 182); ctx.closePath(); ctx.fill();
+
+    sketchRect(bx, by, 700, 198, 22, "#293b54", "#0e1522", 401, 2.8);
+    ctx.fillStyle = "#d9b070"; ctx.fillRect(bx + 8, by + 126, 684, 12);
+
+    // Bus windows (Charan lit softly by his phone in window #2)
+    for (var w = 0; w < 5; w++) {
+      var wx = bx + 38 + w * 116;
+      sketchRect(wx, by + 28, 96, 78, 9, w === 2 ? "#1a2d4a" : "#111a2d", "#0c121f", 405 + w, 2.0);
+      if (w === 2) {
+        var pg = ctx.createRadialGradient(wx + 58, by + 76, 4, wx + 54, by + 72, 48);
+        pg.addColorStop(0, "rgba(162, 218, 255, 0.72)"); pg.addColorStop(1, "rgba(162, 218, 255, 0)");
+        ctx.fillStyle = pg; ctx.fillRect(wx, by + 28, 96, 78);
+        ctx.fillStyle = "#dfba9a"; ctx.beginPath(); ctx.ellipse(wx + 36, by + 64, 11, 13, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#1c1619"; ctx.beginPath(); ctx.arc(wx + 34, by + 60, 12, Math.PI * 0.85, Math.PI * 2.05); ctx.fill();
+        ctx.fillStyle = "#ddf2ff"; ctx.fillRect(wx + 56, by + 74, 8, 13);
       }
+    }
+    sketchRect(bx + 622, by + 28, 64, 94, 8, "#121d33", "#0c121f", 412, 2.0);
 
-      // Dark metal railings overlooking trees & distant water
-      for (let i = 0; i < 13; i++) {
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.2, 8), matDarkMetal);
-        post.position.set(-7.5 + i * 1.4, 0.6, -5.5); g.add(post);
-      }
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(17.5, 0.08, 0.08), matDarkMetal);
-      rail.position.set(0.8, 1.15, -5.5); g.add(rail);
+    // Spinning wheels
+    [bx + 150, bx + 550].forEach(function (wx) {
+      var wy = by + 198;
+      sketchCircle(wx, wy, 36, 36, "#12151e", "#090b10", 415, 2.2);
+      sketchCircle(wx, wy, 17, 17, "#6e778a", "#262b36", 416, 1.6);
+      ctx.save(); ctx.translate(wx, wy); ctx.rotate(t * 12);
+      ctx.strokeStyle = "#1f242e"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(14, 0); ctx.moveTo(0, -14); ctx.lineTo(0, 14); ctx.stroke();
+      ctx.restore();
+    });
 
-      // Distant water shimmer beyond railing
-      const lake = new THREE.Mesh(new THREE.PlaneGeometry(36, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.5, transparent: true, opacity: 0.45 }));
-      lake.rotation.x = -Math.PI / 2; lake.position.set(-4, -0.35, -16); g.add(lake);
+    // Dreamy circular upper-left vignette: Poornima at home in the quiet dark
+    ctx.save();
+    ctx.beginPath(); ctx.arc(128, 120, 70, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = "#1a182b"; ctx.fillRect(54, 46, 148, 148);
+    var pvg = ctx.createRadialGradient(148, 138, 6, 140, 132, 64);
+    pvg.addColorStop(0, "rgba(175, 218, 255, 0.48)"); pvg.addColorStop(1, "rgba(175, 218, 255, 0)");
+    ctx.fillStyle = pvg; ctx.fillRect(54, 46, 148, 148);
+    ctx.fillStyle = "#1f181c"; ctx.beginPath(); ctx.ellipse(122, 134, 30, 42, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ebd0b8"; ctx.beginPath(); ctx.ellipse(126, 124, 20, 23, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#dcf2ff"; ctx.fillRect(150, 138, 9, 14);
+    ctx.restore();
+    ctx.strokeStyle = "rgba(195, 218, 255, 0.45)"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(128, 120, 70, 0, Math.PI * 2); ctx.stroke();
 
-      // Cozy Wooden Bench
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 0.88), matWood); seat.position.set(0, 0.58, 0.1); seat.castShadow = true; g.add(seat);
-      const back = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.68, 0.12), matWood); back.position.set(0, 1.0, -0.3); g.add(back);
-      [-1.3, 1.3].forEach((x) => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.58, 0.74), matDarkMetal); leg.position.set(x, 0.29, 0.1); g.add(leg);
-      });
+    // Ticking 12:00 AM -> 3:00 AM clock
+    var mins = Math.floor(Math.min(1, (bi + p) / 3) * 180);
+    var hh = Math.floor(mins / 60);
+    var cStr = (hh === 0 ? 12 : hh) + ":" + String(mins % 60).padStart(2, "0") + " AM";
+    sketchRect(1082, 30, 162, 46, 22, "rgba(16,24,44,0.88)", "rgba(155,198,255,0.48)", 420, 1.8);
+    ctx.fillStyle = "#d8e9ff"; ctx.font = "700 20px monospace"; ctx.textAlign = "center";
+    ctx.fillText(cStr, 1163, 60);
 
-      // Parked motorbikes neatly along the left edge
-      [-5.6, -4.3, -3.0].forEach((x) => {
-        const bike = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.52, 1.18), matDarkMetal); body.position.y = 0.58; bike.add(body);
-        const w1 = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.08, 6, 12), new THREE.MeshStandardMaterial({ color: 0x0f172a })); w1.position.set(0, 0.3, -0.46); w1.rotation.y = Math.PI / 2; bike.add(w1);
-        const w2 = w1.clone(); w2.position.z = 0.46; bike.add(w2);
-        bike.position.set(x, 0, -2.8); bike.rotation.y = 0.45; g.add(bike);
-      });
-
-      [[-5.0, -5.8, 1.2], [5.8, -4.8, 1.15]].forEach(([x, z, s]) => { const t = createTree(0xffffff, s); t.position.set(x, 0, z); g.add(t); });
-
-      const charan = createCharan(true); charan.position.set(-0.56, 0.12, 0.16); charan.rotation.y = 0.38; g.add(charan);
-      const poornima = createPoornima(true); poornima.position.set(0.56, 0.12, 0.16); poornima.rotation.y = -0.38; g.add(poornima);
-
-      registerScene('ch6', g, (t) => {
-        charan.userData.head.rotation.y = 0.25 + Math.sin(t * 1.4) * 0.08;
-        poornima.userData.head.rotation.y = -0.25 - Math.sin(t * 1.4) * 0.08;
-      });
-    })();
-
-    // --- CHAPTER 8: EXTERIOR STEEL EMERGENCY STAIRWELL ---
-    (function buildCh8Stairwell() {
-      const g = new THREE.Group();
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(12, 22, 1.4), new THREE.MeshStandardMaterial({ color: 0xe7d6bd, roughness: 0.85 }));
-      wall.position.set(-2.8, 10, -2.6); g.add(wall);
-
-      // 4 Tall Vertical Steel Columns
-      [[-1.7, 0.7], [1.7, 0.7], [-1.7, -1.7], [1.7, -1.7]].forEach(([x, z]) => {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.24, 17, 0.24), matSteel);
-        col.position.set(x, 8.5, z); col.castShadow = true; g.add(col);
-      });
-
-      // 4 Levels with Cross X-Bracing & Railings
-      for (let lvl = 0; lvl < 4; lvl++) {
-        const y = lvl * 3.4;
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.18, 2.6), matSteel);
-        deck.position.set(0, y + 0.09, -0.5); g.add(deck);
-        if (lvl < 3) {
-          const b1 = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.12, 0.12), matSteel);
-          b1.position.set(0, y + 1.75, 0.72); b1.rotation.z = 0.78; g.add(b1);
-          const b2 = b1.clone(); b2.rotation.z = -0.78; g.add(b2);
-        }
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.08, 0.08), matSteel);
-        rail.position.set(0, y + 1.18, 0.72); g.add(rail);
-      }
-
-      // Charan & Poornima on Top Landing (Embrace / Hug Pose)
-      const charan = createCharan(false); charan.position.set(-0.26, 10.38, -0.45); charan.rotation.y = 0.75;
-      charan.userData.armR.rotation.x = -0.65; charan.userData.armL.rotation.x = -0.45;
-      const poornima = createPoornima(false); poornima.position.set(0.26, 10.38, -0.45); poornima.rotation.y = -0.75;
-      poornima.userData.armL.rotation.x = -0.65; poornima.userData.armR.rotation.x = -0.45;
-      g.add(charan, poornima);
-
-      registerScene('ch8', g, (t) => {
-        charan.position.y = 10.38 + Math.sin(t * 1.6) * 0.015;
-        poornima.position.y = 10.38 + Math.sin(t * 1.6 + 0.4) * 0.015;
-      });
-    })();
-
-    // --- CHAPTER 9: TOP LANDING → 2027 STARRY SKY & MULTI-STAGE 3D FIREWORKS ---
-    const fireworks = [];
-    let spawnFireworkFn = null;
-    (function buildCh9Finale() {
-      const g = new THREE.Group();
-      const topDeck = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.34, 4.6), matSteel);
-      topDeck.position.set(0, 0, 0); g.add(topDeck);
-      const railBack = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.1, 0.1), matSteel); railBack.position.set(0, 1.18, -2.2); g.add(railBack);
-      [-3.0, 0, 3.0].forEach((x) => {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.18, 0.12), matSteel); post.position.set(x, 0.59, -2.2); g.add(post);
-      });
-
-      const charan = createCharan(false); charan.position.set(-0.28, 0.17, 0.1); charan.rotation.y = 0.65;
-      charan.userData.armR.rotation.x = -0.5;
-      const poornima = createPoornima(false); poornima.position.set(0.28, 0.17, 0.1); poornima.rotation.y = -0.65;
-      poornima.userData.armL.rotation.x = -0.5;
-      g.add(charan, poornima);
-
-      // Deep Starfield
-      const sCount = 360;
-      const sGeo = new THREE.BufferGeometry();
-      const sPos = new Float32Array(sCount * 3);
-      for (let i = 0; i < sCount; i++) {
-        sPos[i * 3] = (Math.random() - 0.5) * 75;
-        sPos[i * 3 + 1] = 2 + Math.random() * 32;
-        sPos[i * 3 + 2] = -12 - Math.random() * 36;
-      }
-      sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
-      const stars = new THREE.Points(sGeo, new THREE.PointsMaterial({ map: texBokeh, color: 0xf8fafc, size: 0.28, transparent: true, opacity: 0.9, depthWrite: false }));
-      g.add(stars);
-
-      spawnFireworkFn = (xOverride) => {
-        const count = 64;
-        const geo = new THREE.BufferGeometry();
-        const pos = new Float32Array(count * 3);
-        const vel = [];
-        const cx = xOverride !== undefined ? xOverride : (Math.random() - 0.5) * 16;
-        const cy = 5.5 + Math.random() * 6.5;
-        const cz = -10 - Math.random() * 8;
-        const colors = [0xfde68a, 0xfda4af, 0x93c5fd, 0xffffff, 0xfb923c];
-        const col = colors[Math.floor(Math.random() * colors.length)];
-        for (let i = 0; i < count; i++) {
-          pos[i * 3] = cx; pos[i * 3 + 1] = cy; pos[i * 3 + 2] = cz;
-          const theta = Math.random() * Math.PI * 2;
-          const phi = Math.acos(2 * Math.random() - 1);
-          const sp = 0.06 + Math.random() * 0.14;
-          vel.push(new THREE.Vector3(Math.sin(phi) * Math.cos(theta) * sp, Math.sin(phi) * Math.sin(theta) * sp, Math.cos(phi) * sp));
-        }
-        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        const mat = new THREE.PointsMaterial({ map: texBokeh, color: col, size: 0.42, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending });
-        const pts = new THREE.Points(geo, mat);
-        g.add(pts);
-        fireworks.push({ pts, vel, life: 1.0 });
-        audio.playFireworkBurst();
-      };
-
-      let lastBurst = 0;
-      registerScene('ch9', g, (t) => {
-        if (t - lastBurst > 1.25) {
-          spawnFireworkFn();
-          lastBurst = t;
-        }
-        for (let i = fireworks.length - 1; i >= 0; i--) {
-          const fw = fireworks[i];
-          const arr = fw.pts.geometry.attributes.position.array;
-          for (let j = 0; j < fw.vel.length; j++) {
-            arr[j * 3] += fw.vel[j].x;
-            arr[j * 3 + 1] += fw.vel[j].y;
-            arr[j * 3 + 2] += fw.vel[j].z;
-            fw.vel[j].y -= 0.0022;
-            fw.vel[j].multiplyScalar(0.985);
-          }
-          fw.pts.geometry.attributes.position.needsUpdate = true;
-          fw.life -= 0.011;
-          fw.pts.material.opacity = Math.max(0, fw.life);
-          if (fw.life <= 0) {
-            g.remove(fw.pts);
-            fw.pts.geometry.dispose();
-            fw.pts.material.dispose();
-            fireworks.splice(i, 1);
-          }
-        }
-      });
-    })();
-
-    // =========================================================================
-    // 6. AUTO-FLOWING 9-CHAPTER STORY SCRIPT & 4 TACTILE INTERACTIVE MOMENTS
-    // =========================================================================
-    const CHAPTERS = [
-      {
-        id: 'ch1', title: 'Orientation', date: 'March 2024', mood: 'office',
-        bg: 0xe6edf5, fog: 0.018, amb: 0.65, dir: 1.0,
-        camStart: [1.5, 5.6, 11.4], camEnd: [-0.8, 4.6, 9.6], look: [0, 1.3, -0.5],
-        beats: [
-          { text: 'March 2024. Orientation day inside a big sunlit conference room—14 new joiners, fresh notebooks, and zero clue what lay ahead.', dur: 5400 },
-          { text: 'Sitting diagonal across the table from each other—neither of us knowing we would land on the same team, let alone become each other’s whole world.', dur: 5800 }
-        ]
-      },
-      {
-        id: 'ch2', title: 'Same Team, Same Floor', date: 'April 2024', mood: 'office',
-        bg: 0xe8eef4, fog: 0.02, amb: 0.65, dir: 0.95,
-        camStart: [4.8, 3.9, 8.2], camEnd: [0.4, 2.7, 6.2], look: [0, 1.2, -0.3],
-        beats: [
-          { text: 'Same team. Same work. It began as casual floor chit-chat and team banter across nearby desks.', dur: 4800 },
-          { speaker: 'Charan', text: 'Slowly, the group conversations narrowed down until all I looked forward to was talking directly to you.', dur: 5200 }
-        ]
-      },
-      {
-        id: 'ch3', title: 'Tower-Cliff Courtyard', date: 'Mid 2024', mood: 'office',
-        bg: 0xdbeafe, fog: 0.015, amb: 0.72, dir: 1.1,
-        camStart: [1.2, 4.6, 15.2], camEnd: [-0.6, 2.6, 9.8], look: [0, 2.8, -3.5],
-        beats: [
-          { text: 'Tower-Cliff, Madhapur. Twin glass-banded towers, white blossoms, and the wide paved walkway.', dur: 4800 },
-          { speaker: 'Charan', text: 'I broke the ice—asking you out for breaks, lunches, and dinners. Somewhere between those courtyard walks, we stopped being just colleagues.', dur: 6000 }
-        ]
-      },
-      {
-        id: 'ch4', title: 'The Midnight Bus', date: 'Sep 2024 · 12–3 AM', mood: 'bus',
-        bg: 0x040711, fog: 0.032, amb: 0.16, dir: 0.08,
-        camStart: [1.3, 1.65, 1.45], camEnd: [1.15, 1.55, 0.95], look: [-0.1, 1.25, -1.35],
-        beats: [
-          { text: 'Diwali holidays. The first time we were pulled apart. Pitch dark inside a night bus—only my phone screen lighting my face.', dur: 5400, clock: '12:00 AM' },
-          { speaker: 'Chat', text: 'Charan: "I really miss you. This quiet ride feels way too long without our usual breaks."', dur: 5000, clock: '12:55 AM', interactive: 'busPhone' },
-          { speaker: 'Chat', text: 'Poornima: "At home everything is so strict… caste, expectations. I am scared—what if it doesn’t work?"', dur: 5600, clock: '1:50 AM' },
-          { text: 'Both of us crying silently in the dark from 12 to 3 AM—confessing how much we missed each other without even saying the word "love" yet.', dur: 6000, clock: '3:00 AM' }
-        ]
-      },
-      {
-        id: 'ch5', title: 'Holding Hands', date: 'Post-Diwali 2024', mood: 'golden',
-        bg: 0xfde2c4, fog: 0.016, amb: 0.72, dir: 1.15,
-        camStart: [0.4, 2.5, 9.2], camEnd: [0, 2.0, 6.4], look: [0, 1.35, 1.2],
-        beats: [
-          { text: 'Returning from Diwali, we knew we could not live without each other. Same lunches, dinners, and golden courtyard walks—now closer than ever.', dur: 5600 },
-          { speaker: 'Charan', text: 'And quietly, right here, we started holding hands.', dur: 4400, interactive: 'holdHand' }
-        ]
-      },
-      {
-        id: 'ch6', title: 'The Curved Bench Lane', date: 'December 2024', mood: 'golden',
-        bg: 0xfde8d0, fog: 0.016, amb: 0.72, dir: 1.05,
-        camStart: [5.6, 3.2, 9.4], camEnd: [1.8, 2.2, 6.2], look: [0, 1.15, 0],
-        beats: [
-          { text: 'The curved interlock-paver lane behind Tower-Cliff. Metal railings, coral flowers, parked bikes, and our benches.', dur: 5000 },
-          { speaker: 'Charan', text: 'During one ordinary office break in December 2024, I casually slipped "love you" into a random sentence—not even a proper proposal.', dur: 5800 },
-          { speaker: 'Poornima', text: '"Nobody tells I love you in this stupid way :D"', dur: 5000 }
-        ]
-      },
-      {
-        id: 'ch7', title: 'Back at the Desks', date: 'The Next Day', mood: 'office',
-        bg: 0xf3ebe2, fog: 0.018, amb: 0.72, dir: 0.95,
-        camStart: [0.8, 3.1, 7.6], camEnd: [-0.4, 2.6, 6.4], look: [0, 1.3, -0.3],
-        beats: [
-          { text: 'We walked back to our desks pretending to look busy at our laptops.', dur: 4200 },
-          { speaker: 'Charan', text: 'The whole next day, barely any work happened—we just kept sending each other "I love you" across the floor.', dur: 5400, interactive: 'loveWave' }
-        ]
-      },
-      {
-        id: 'ch8', title: 'The Steel Stairwell', date: '2025 – 2026', mood: 'finale',
-        bg: 0x172038, fog: 0.02, amb: 0.45, dir: 0.55,
-        camStart: [5.4, 3.2, 11.4], camEnd: [3.2, 11.4, 6.2], look: [0, 8.8, -0.5],
-        beats: [
-          { text: 'The tall exterior cross-braced steel stairwell. We had plenty of fights, hard talks, and misunderstandings back on those curved benches.', dur: 5800 },
-          { text: 'Through every heavy day, you stayed patient, grounded, and firm—climbing with me up to the quiet top landing where every hug made it all okay.', dur: 6200 }
-        ]
-      },
-      {
-        id: 'ch9', title: '2027 Finale', date: 'New Year 2027', mood: 'finale',
-        bg: 0x060b18, fog: 0.014, amb: 0.36, dir: 0.35,
-        camStart: [0.8, 2.4, 7.2], camEnd: [0, 3.2, 10.6], look: [0, 2.6, -2.5],
-        beats: [
-          { text: 'Last year I typed you a small note. This year—even while you are away on vacation—I wanted to build you our world.', dur: 5600 },
-          { speaker: 'Charan', text: 'Happy New Year 2027, Poornima. Tap anywhere in the sky to launch fireworks—and here is my letter for you.', dur: 4600, openLetterAtEnd: true }
-        ]
-      }
+    // ALL 5 TIMESTAMPED TRANSLUCENT DARK-GLASS PHONE CHAT BUBBLES (Mobile-legible sizing)
+    var CHATS = [
+      { t: "12:18 AM", who: "Charan", msg: "Already missing our walks. Everything feels too quiet." },
+      { t: "12:54 AM", who: "Poornima", msg: "I'm scared of how strict home is\u2026 what if it doesn't work?" },
+      { t: "1:37 AM", who: "Charan", msg: "I don't know what comes next. I just don't want to lose you." },
+      { t: "2:14 AM", who: "Poornima", msg: "I don't want to lose you either." },
+      { t: "2:51 AM", who: "Charan", msg: "Still here with you in the dark. We don't have to rush." }
     ];
-
-    // =========================================================================
-    // 7. STORY ENGINE, INTERACTIVE GESTURES & HUD CONTROLS
-    // =========================================================================
-    let chIdx = 0, beatIdx = 0;
-    let isPlaying = true;
-    let isPausedForInteraction = false;
-    let voiceEnabled = false;
-    let beatTimer = null;
-    let sceneElapsed = 0;
-    let pingTimer = null;
-
-    // Camera targets + subtle thumb parallax
-    const camPosStart = new THREE.Vector3();
-    const camPosEnd = new THREE.Vector3();
-    const camLookTarget = new THREE.Vector3();
-    const currentLook = new THREE.Vector3();
-    let parallaxX = 0, parallaxY = 0;
-    let dragging = false, lastPX = 0, lastPY = 0;
-
-    canvas.addEventListener('pointerdown', (e) => {
-      dragging = true; lastPX = e.clientX; lastPY = e.clientY;
-      // Chapter 9 Interactive Moment (d): Tap sky for extra 3D fireworks
-      if (CHAPTERS[chIdx].id === 'ch9' && spawnFireworkFn) {
-        const nx = ((e.clientX / window.innerWidth) - 0.5) * 16;
-        spawnFireworkFn(nx);
-      }
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      parallaxX = Math.max(-1.6, Math.min(1.6, parallaxX - (e.clientX - lastPX) * 0.008));
-      parallaxY = Math.max(-0.8, Math.min(0.8, parallaxY + (e.clientY - lastPY) * 0.006));
-      lastPX = e.clientX; lastPY = e.clientY;
-    });
-    window.addEventListener('pointerup', () => { dragging = false; });
-
-    // UI Elements
-    const veil = document.getElementById('transition-veil');
-    const captionCard = document.getElementById('caption-card');
-    const speakerTag = document.getElementById('speaker-tag');
-    const captionText = document.getElementById('caption-text');
-    const chapterDate = document.getElementById('chapter-date');
-    const chapterTitle = document.getElementById('chapter-title');
-    const busClock = document.getElementById('bus-clock');
-    const skyHint = document.getElementById('sky-hint');
-    const interactivePrompt = document.getElementById('interactive-prompt');
-    const interactiveBtn = document.getElementById('interactive-btn');
-    const interactiveBtnLabel = document.getElementById('interactive-btn-label');
-    const holdRingSvg = document.getElementById('hold-ring-svg');
-    const holdRingProgress = document.getElementById('hold-ring-progress');
-    const timelineDots = document.getElementById('timeline-dots');
-    const letterModal = document.getElementById('letter-modal');
-    const showLetterBtn = document.getElementById('show-letter-btn');
-    const pingLayer = document.getElementById('ping-layer');
-
-    // Build 9 Timeline Dots
-    CHAPTERS.forEach((ch, idx) => {
-      const btn = document.createElement('button');
-      btn.className = 'w-2 h-2 rounded-full bg-white/30 transition-all duration-300 hover:bg-white/70';
-      btn.title = `${idx + 1}. ${ch.title}`;
-      btn.addEventListener('click', () => jumpToChapter(idx));
-      timelineDots.appendChild(btn);
-    });
-
-    function speakLine(text) {
-      if (!voiceEnabled || !('speechSynthesis' in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.rate = 0.92; u.pitch = 1.0;
-        window.speechSynthesis.speak(u);
-      } catch (e) {}
+    var count = bi === 0 ? (p > 0.14 ? 1 : 0) : bi === 1 ? (p > 0.45 ? 3 : 2) : (p > 0.44 ? 5 : 4);
+    if (count > lastBusChatCount) { playChime(659.25, 0); lastBusChatCount = count; }
+    var startIdx = Math.max(0, count - 2);
+    for (var k = startIdx; k < count; k++) {
+      var m = CHATS[k];
+      var row = k - startIdx;
+      var my = 86 + row * 94;
+      var mx = m.who === "Charan" ? 235 : 275;
+      rRect(ctx, mx, my, 790, 78, 18);
+      ctx.fillStyle = m.who === "Charan" ? "rgba(20, 34, 60, 0.90)" : "rgba(52, 26, 46, 0.90)";
+      ctx.fill();
+      ctx.strokeStyle = m.who === "Charan" ? "rgba(136, 194, 255, 0.58)" : "rgba(242, 168, 196, 0.58)";
+      ctx.lineWidth = 2.0; ctx.stroke();
+      ctx.textAlign = "left";
+      ctx.fillStyle = m.who === "Charan" ? "#a6d2ff" : "#f2b8ce";
+      ctx.font = "700 15.5px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(m.t + "  \u00b7  " + m.who, mx + 22, my + 27);
+      ctx.fillStyle = "#f7f9fc";
+      ctx.font = "600 21px Georgia, serif";
+      ctx.fillText(m.msg, mx + 22, my + 58);
     }
 
-    function spawnLovePingBurst(count = 5) {
-      const phrases = ['I love you ❤️', 'I love you too', 'Still pretending to work?', 'Love you always ✨', 'I love you'];
-      for (let i = 0; i < count; i++) {
-        setTimeout(() => {
-          const el = document.createElement('div');
-          el.className = 'love-ping glass-dark rounded-full px-4 py-1.5 text-xs font-semibold text-rose-200 border border-rose-300/30';
-          el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
-          el.style.left = `${22 + Math.random() * 56}%`;
-          el.style.top = `${38 + Math.random() * 20}%`;
-          pingLayer.appendChild(el);
-          audio.playPingChime();
-          setTimeout(() => el.remove(), 3500);
-        }, i * 320);
+    // Diagonal rain streaks
+    ctx.strokeStyle = "rgba(180, 212, 250, 0.22)"; ctx.lineWidth = 1.3;
+    for (var r = 0; r < 48; r++) {
+      var rx = ((r * 73 - t * 320) % VW + VW) % VW;
+      var ry = ((r * 47 + t * 500) % VH);
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 10, ry + 24); ctx.stroke();
+    }
+  }
+
+  // CH 6 & CH 8 BEAT 1: CURVED BENCH LANE
+  function drawBenchLane(p, bi, isTwilight) {
+    var sg = ctx.createLinearGradient(0, 0, 0, 420);
+    if (isTwilight) {
+      sg.addColorStop(0, "#232a47"); sg.addColorStop(0.6, "#4d4c70"); sg.addColorStop(1, "#947482");
+    } else {
+      sg.addColorStop(0, "#7eaad4"); sg.addColorStop(0.6, "#c2d9ea"); sg.addColorStop(1, "#f7e9d2");
+    }
+    ctx.fillStyle = sg; ctx.fillRect(0, 0, VW, 420);
+
+    // Trees & wrought-iron railing
+    for (var tx = 40; tx < VW + 80; tx += 120) {
+      sketchCircle(tx, 330, 62, 46, isTwilight ? "#2b3b34" : "#558254", INK, 500 + tx, 1.8);
+    }
+    sketchLine(0, 368, VW, 368, 520, "#222630", 4.2, 0.5);
+    for (var rx = 24; rx < VW; rx += 34) sketchLine(rx, 368, rx, 426, 521, "#222630", 2.2, 0.4);
+
+    // Curved interlock paver path
+    ctx.fillStyle = isTwilight ? "#696673" : "#bfb8ae";
+    ctx.beginPath(); ctx.moveTo(0, 422); ctx.quadraticCurveTo(640, 392, VW, 434); ctx.lineTo(VW, VH); ctx.lineTo(0, VH); ctx.closePath(); ctx.fill();
+
+    // Parked motorcycles along left edge
+    [[115, "#b84e44"], [215, "#466f9c"], [310, "#c99247"]].forEach(function (m, i) {
+      sketchCircle(m[0], 484, 18, 18, "#222630", INK, 530 + i, 1.8);
+      sketchCircle(m[0] + 44, 484, 18, 18, "#222630", INK, 535 + i, 1.8);
+      sketchRect(m[0] + 6, 450, 36, 18, 6, m[1], INK, 540 + i, 1.8);
+    });
+
+    // Low coral-flower garden strip on right
+    sketchRect(890, 468, 390, 36, 10, "#855e4a", INK, 545, 2.0);
+    for (var fl = 0; fl < 6; fl++) sketchCircle(930 + fl * 56, 462, 14, 10, "#e87858", INK, 550 + fl, 1.6);
+
+    // Wooden campus bench
+    sketchRect(470, 466, 340, 22, 6, "#8c613e", INK, 560, 2.2);
+    sketchRect(470, 496, 340, 22, 6, "#8c613e", INK, 561, 2.2);
+    ctx.fillStyle = "#242830"; ctx.fillRect(496, 518, 12, 54); ctx.fillRect(772, 518, 12, 54);
+
+    if (isTwilight) {
+      var soft = Math.max(0, Math.min(1, (p - 0.35) / 0.45));
+      drawSeated(575 + soft * 34, 512, 1.06, { noChair: true, isP: false, shirt: "#749ec7", facing: 1, smile: -0.25 + soft * 0.75 });
+      drawSeated(705 - soft * 34, 512, 1.06, { noChair: true, isP: true, facing: -1, smile: -0.25 + soft * 0.85 });
+      if (soft > 0.5) sketchCircle(640, 502, 8, 6, "#e0bc9c", INK, 565, 1.5);
+    } else {
+      drawSeated(592, 512, 1.08, { noChair: true, isP: false, shirt: "#749ec7", facing: 1, smile: 0.8 });
+      drawSeated(688, 512, 1.08, { noChair: true, isP: true, facing: -1, smile: 0.95 });
+      if (bi === 1 && p > 0.08) {
+        sketchRect(350, 286, 600, 72, 24, "#fcf7ec", INK, 570, 2.5);
+        ctx.fillStyle = INK; ctx.textAlign = "center";
+        ctx.font = "700 23px Georgia, serif";
+        ctx.fillText("Nobody says 'I love you' in this stupid way :D", 650, 330);
       }
     }
+  }
 
-    function jumpToChapter(idx) {
-      clearTimeout(beatTimer);
-      clearInterval(pingTimer);
-      pingLayer.innerHTML = '';
-      isPausedForInteraction = false;
-      interactivePrompt.classList.add('hidden');
-      letterModal.classList.add('hidden');
-      showLetterBtn.classList.add('hidden');
+  // CH 7: BACK AT THE DESKS — PASTEL "I LOVE YOU" BUBBLES ARCING ALL DAY
+  function drawScene7() {
+    fillPaperBg();
+    ctx.fillStyle = "rgba(220,210,196,0.45)"; ctx.fillRect(0, 0, VW, 450);
+    ctx.fillStyle = "#695749"; ctx.fillRect(0, 450, VW, 270);
 
-      veil.style.opacity = '1';
-      setTimeout(() => {
-        chIdx = idx;
-        beatIdx = 0;
-        sceneElapsed = 0;
-        parallaxX = 0; parallaxY = 0;
+    sketchRect(120, 468, 340, 42, 8, "#a17d5d", INK, 601, 2.3);
+    sketchRect(820, 468, 340, 42, 8, "#a17d5d", INK, 602, 2.3);
+    [360, 920].forEach(function (mx, idx) {
+      sketchRect(mx - 38, 404, 76, 50, 6, "#323947", INK, 605 + idx, 2.0);
+      sketchRect(mx - 32, 410, 64, 36, 4, "#b6d9f2", null, 607 + idx, 0);
+    });
 
-        const ch = CHAPTERS[chIdx];
-        Object.keys(sceneGroups).forEach((k) => { sceneGroups[k].visible = (k === ch.id); });
+    drawSeated(240, 496, 1.08, { isP: false, shirt: "#749ec7", facing: 1, smile: 0.9 });
+    drawSeated(1040, 496, 1.08, { isP: true, facing: -1, smile: 0.95 });
 
-        // Scene Lighting & Fog
-        scene.background.setHex(ch.bg);
-        scene.fog.color.setHex(ch.bg);
-        scene.fog.density = ch.fog;
-        ambientLight.intensity = ch.amb;
-        dirLight.intensity = ch.dir;
-        dirLight.color.setHex(ch.mood === 'golden' ? 0xffdfb8 : 0xfff5eb);
+    var msgs = ["I love you \u2665", "I love you too!", "\u2665", "I love you :)", "Thinking of you"];
+    for (var i = 0; i < 5; i++) {
+      var prog = (state.wallTime * 0.22 + i * 0.2) % 1;
+      var dir = i % 2 === 0;
+      var bx = (dir ? 380 : 900) + ((dir ? 900 : 380) - (dir ? 380 : 900)) * prog;
+      var by = 380 - Math.sin(prog * Math.PI) * (165 + (i % 3) * 32);
+      ctx.save();
+      ctx.globalAlpha = Math.sin(prog * Math.PI);
+      sketchRect(bx - 82, by - 22, 164, 44, 22, dir ? "#dceeff" : "#fce0ea", INK, 610 + i, 1.9);
+      ctx.fillStyle = INK; ctx.textAlign = "center";
+      ctx.font = "700 18px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(msgs[i], bx, by + 6);
+      ctx.restore();
+    }
+  }
 
-        camPosStart.set(...ch.camStart);
-        camPosEnd.set(...ch.camEnd);
-        camLookTarget.set(...ch.look);
-        camera.position.copy(camPosStart);
-        currentLook.copy(camLookTarget);
+  // CH 8 BEAT 2 & CH 9: STEEL STAIRWELL, BIG COLORFUL 2027 FIREWORKS & OTTER DELIVERY
+  var rockets = [], sparks = [], fwTimer = 0;
+  var rimFlash = { r: 255, g: 210, b: 120, a: 0 };
+  var FW_COLS = [
+    [255, 206, 92],  // Gold
+    [255, 82, 148],  // Magenta
+    [60, 232, 255],  // Turquoise
+    [58, 240, 165],  // Emerald
+    [255, 134, 88],  // Coral
+    [194, 126, 255]  // Violet
+  ];
 
-        chapterDate.textContent = ch.date;
-        chapterTitle.textContent = ch.title;
-        busClock.classList.toggle('hidden', ch.id !== 'ch4');
-        skyHint.classList.toggle('hidden', ch.id !== 'ch9');
-
-        Array.from(timelineDots.children).forEach((dot, dIdx) => {
-          dot.classList.toggle('w-5', dIdx === chIdx);
-          dot.classList.toggle('w-2', dIdx !== chIdx);
-          dot.classList.toggle('bg-rose-300', dIdx === chIdx);
-          dot.classList.toggle('bg-white/30', dIdx !== chIdx);
-        });
-
-        audio.setMood(ch.mood);
-        if (ch.id === 'ch5' && sceneRefs.ch5) sceneRefs.ch5.holdProgress = 0;
-        if (ch.id === 'ch7') {
-          pingTimer = setInterval(() => spawnLovePingBurst(1), 2200);
+  function updateFireworks(dt) {
+    fwTimer -= dt;
+    if (fwTimer <= 0) {
+      var col = FW_COLS[Math.floor(Math.random() * FW_COLS.length)];
+      rockets.push({
+        x: 150 + Math.random() * 980, y: 500,
+        vy: -(460 + Math.random() * 140),
+        ty: 75 + Math.random() * 185,
+        col: col, type: Math.floor(Math.random() * 4)
+      });
+      fwTimer = 0.50 + Math.random() * 0.42;
+    }
+    for (var i = rockets.length - 1; i >= 0; i--) {
+      var r = rockets[i];
+      r.y += r.vy * dt;
+      if (r.y <= r.ty) {
+        playFwPop();
+        rimFlash = { r: r.col[0], g: r.col[1], b: r.col[2], a: 0.92 };
+        var cnt = r.type === 2 ? 72 : 52;
+        for (var k = 0; k < cnt; k++) {
+          var ang = (k / cnt) * Math.PI * 2 + (Math.random() - 0.5) * 0.14;
+          var spd = (r.type === 2 && k % 2 === 0) ? (90 + Math.random() * 28) : (140 + Math.random() * 92);
+          sparks.push({
+            x: r.x, y: r.y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            life: 1.0, decay: r.type === 1 ? 0.34 : 0.46 + Math.random() * 0.24,
+            col: r.col, grav: r.type === 1 ? 88 : 64, sz: r.type === 3 ? 3.5 : 2.7
+          });
         }
-
-        veil.style.opacity = '0';
-        playBeat(0);
-      }, 420);
-    }
-
-    function playBeat(bIdx) {
-      clearTimeout(beatTimer);
-      beatIdx = bIdx;
-      const ch = CHAPTERS[chIdx];
-      const beat = ch.beats[bIdx];
-      if (!beat) {
-        if (chIdx < CHAPTERS.length - 1) jumpToChapter(chIdx + 1);
-        return;
+        rockets.splice(i, 1);
       }
+    }
+    for (var j = sparks.length - 1; j >= 0; j--) {
+      var sp = sparks[j];
+      sp.x += sp.vx * dt; sp.y += sp.vy * dt;
+      sp.vy += sp.grav * dt; sp.vx *= 0.985;
+      sp.life -= sp.decay * dt;
+      if (sp.life <= 0) sparks.splice(j, 1);
+    }
+    rimFlash.a = Math.max(0, rimFlash.a - dt * 1.1);
+  }
 
-      if (beat.clock) busClock.textContent = beat.clock;
+  function drawStairwell(isFinale) {
+    var sg = ctx.createLinearGradient(0, 0, 0, 520);
+    if (isFinale) {
+      sg.addColorStop(0, "#050918"); sg.addColorStop(0.65, "#0d1633"); sg.addColorStop(1, "#1b2548");
+    } else {
+      sg.addColorStop(0, "#2a3052"); sg.addColorStop(0.6, "#7a5b72"); sg.addColorStop(1, "#db9d72");
+    }
+    ctx.fillStyle = sg; ctx.fillRect(0, 0, VW, 520);
 
-      // Smooth caption transition
-      captionCard.classList.remove('caption-visible');
-      captionCard.classList.add('caption-hidden');
-      setTimeout(() => {
-        if (beat.speaker) {
-          speakerTag.textContent = beat.speaker;
-          speakerTag.classList.remove('hidden');
-        } else {
-          speakerTag.classList.add('hidden');
-        }
-        captionText.textContent = beat.text;
-        captionCard.classList.remove('caption-hidden');
-        captionCard.classList.add('caption-visible');
-        speakLine(beat.text);
-      }, 220);
-
-      // Handle the 3 mid-story tactile interactive moments
-      if (beat.interactive) {
-        setupInteractiveMoment(beat.interactive, beat.dur);
-        return;
+    if (isFinale) {
+      // Twinkling stars
+      for (var st = 0; st < 64; st++) {
+        ctx.fillStyle = "rgba(255,248,228," + (0.35 + 0.55 * Math.abs(Math.sin(state.wallTime * 1.8 + st))) + ")";
+        ctx.beginPath(); ctx.arc((st * 83.7) % VW, (st * 37.3) % 330, st % 3 === 0 ? 2 : 1.1, 0, Math.PI * 2); ctx.fill();
       }
-
-      scheduleNextBeat(beat.dur, beat.openLetterAtEnd);
-    }
-
-    function scheduleNextBeat(dur, openLetterAtEnd = false) {
-      clearTimeout(beatTimer);
-      if (!isPlaying) return;
-      beatTimer = setTimeout(() => {
-        if (openLetterAtEnd) {
-          letterModal.classList.remove('hidden');
-          return;
-        }
-        playBeat(beatIdx + 1);
-      }, dur);
-    }
-
-    function setupInteractiveMoment(type, resumeDur) {
-      isPausedForInteraction = true;
-      interactivePrompt.classList.remove('hidden');
-      holdRingSvg.classList.add('hidden');
-
-      // Clean old listeners by cloning button
-      const newBtn = interactiveBtn.cloneNode(true);
-      interactiveBtn.parentNode.replaceChild(newBtn, interactiveBtn);
-      const btn = document.getElementById('interactive-btn');
-      const label = document.getElementById('interactive-btn-label');
-      const ringSvg = document.getElementById('hold-ring-svg');
-      const ringProg = document.getElementById('hold-ring-progress');
-
-      if (type === 'busPhone') {
-        label.textContent = 'Tap glowing phone to read midnight chat';
-        btn.addEventListener('click', () => {
-          audio.playPhoneTick();
-          isPausedForInteraction = false;
-          interactivePrompt.classList.add('hidden');
-          playBeat(beatIdx + 1);
-        });
-      } else if (type === 'holdHand') {
-        label.textContent = 'Press & hold — Hold my hand';
-        ringSvg.classList.remove('hidden');
-        let holding = false;
-        let holdVal = 0;
-        let rafId = null;
-
-        const stepHold = () => {
-          if (!holding) return;
-          holdVal = Math.min(1, holdVal + 0.024);
-          if (sceneRefs.ch5) sceneRefs.ch5.holdProgress = holdVal;
-          ringProg.style.strokeDashoffset = (94.2 * (1 - holdVal)).toFixed(1);
-          if (holdVal >= 1) {
-            holding = false;
-            audio.playPingChime();
-            isPausedForInteraction = false;
-            interactivePrompt.classList.add('hidden');
-            scheduleNextBeat(2200);
-          } else {
-            rafId = requestAnimationFrame(stepHold);
-          }
-        };
-
-        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); holding = true; stepHold(); });
-        const stopHold = () => { holding = false; cancelAnimationFrame(rafId); };
-        btn.addEventListener('pointerup', stopHold);
-        btn.addEventListener('pointerleave', stopHold);
-      } else if (type === 'loveWave') {
-        label.textContent = 'Tap to send "I love you" across the floor';
-        btn.addEventListener('click', () => {
-          spawnLovePingBurst(6);
-          isPausedForInteraction = false;
-          interactivePrompt.classList.add('hidden');
-          scheduleNextBeat(3400);
-        });
+      // Rising rockets & big colorful bursts
+      for (var i = 0; i < rockets.length; i++) {
+        var r = rockets[i];
+        ctx.strokeStyle = "rgba(" + r.col[0] + "," + r.col[1] + "," + r.col[2] + ",0.88)";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x, r.y + 24); ctx.stroke();
+      }
+      for (var j = 0; j < sparks.length; j++) {
+        var sp = sparks[j];
+        ctx.fillStyle = "rgba(" + sp.col[0] + "," + sp.col[1] + "," + sp.col[2] + "," + Math.max(0, sp.life) + ")";
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.sz * Math.max(0.4, sp.life), 0, Math.PI * 2); ctx.fill();
       }
     }
 
-    // Begin Story Button
-    document.getElementById('begin-btn').addEventListener('click', () => {
-      audio.init();
-      const ts = document.getElementById('title-screen');
-      ts.style.opacity = '0';
-      setTimeout(() => { ts.classList.add('hidden'); }, 950);
-      document.getElementById('top-hud').style.opacity = '1';
-      document.getElementById('story-overlay').style.opacity = '1';
-      document.getElementById('bottom-hud').style.opacity = '1';
-      jumpToChapter(0);
+    // Hyderabad skyline lights below
+    ctx.fillStyle = isFinale ? "#0b1022" : "#222538";
+    ctx.fillRect(0, 500, VW, 220);
+    for (var hl = 0; hl < 72; hl++) {
+      ctx.fillStyle = hl % 3 === 0 ? "rgba(255,220,145,0.75)" : "rgba(190,224,255,0.55)";
+      ctx.fillRect((hl * 57) % VW, 518 + (hl * 29) % 165, 3.8, 3.8);
+    }
+
+    // Building wall on right & cross-braced blue-grey steel stairwell
+    sketchRect(860, 140, 420, 580, 6, isFinale ? "#332e34" : "#bfac92", INK, 701, 2.2);
+    var sx = 430, sw = 420;
+    ctx.strokeStyle = isFinale ? "#52647d" : "#6c7f99"; ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.moveTo(sx, 260); ctx.lineTo(sx, VH); ctx.moveTo(sx + sw, 260); ctx.lineTo(sx + sw, VH); ctx.stroke();
+    ctx.lineWidth = 5.5;
+    [400, 560].forEach(function (by) {
+      ctx.beginPath(); ctx.moveTo(sx, by); ctx.lineTo(sx + sw, by + 150); ctx.moveTo(sx + sw, by); ctx.lineTo(sx, by + 150); ctx.stroke();
     });
+    sketchRect(sx - 10, 396, sw + 20, 20, 6, isFinale ? "#364357" : "#54657a", INK, 702, 2.2);
+    ctx.strokeStyle = (isFinale && rimFlash.a > 0.05) ? "rgba(" + rimFlash.r + "," + rimFlash.g + "," + rimFlash.b + ",0.85)" : "#7f92ab";
+    ctx.lineWidth = 3.8;
+    ctx.beginPath(); ctx.moveTo(sx, 336); ctx.lineTo(sx + sw, 336); ctx.moveTo(sx, 366); ctx.lineTo(sx + sw, 366); ctx.stroke();
 
-    // Play / Pause Toggle
-    document.getElementById('play-pause-btn').addEventListener('click', () => {
-      isPlaying = !isPlaying;
-      document.getElementById('icon-pause').classList.toggle('hidden', !isPlaying);
-      document.getElementById('icon-play').classList.toggle('hidden', isPlaying);
-      if (isPlaying && !isPausedForInteraction) {
-        const beat = CHAPTERS[chIdx].beats[beatIdx];
-        scheduleNextBeat(2600, beat && beat.openLetterAtEnd);
+    if (isFinale) drawWatchingFireworksCouple(640, 396, 1.06, rimFlash);
+    else drawHuggingCouple(640, 396, 1.06);
+  }
+
+  // CH 9 PART B: SMOOTH 60FPS REALISTIC OTTER DELIVERY CHOREOGRAPHY
+  var otterHopDone = false, otterPopDone = false;
+  function drawOtterDelivery(p) {
+    ctx.save();
+    ctx.fillStyle = "rgba(8, 12, 24, " + Math.min(0.46, p * 1.5) + ")";
+    ctx.fillRect(0, 0, VW, VH);
+
+    var ox = 640, oy = 500, waddle = 0, pawLift = 0;
+    var envX = 640, envY = 516, envScale = 1.0;
+    var flapOpen = 0, letterPull = 0, popBurst = 0, expandAmt = 0;
+
+    if (p < 0.28) {
+      // Phase 1: Waddles/hops playfully onto center stage
+      var ep = p / 0.28;
+      var ease = 1 - Math.pow(1 - ep, 3);
+      ox = -160 + (640 - (-160)) * ease;
+      oy = 510 - Math.abs(Math.sin(ep * Math.PI * 3)) * 38;
+      waddle = Math.sin(ep * Math.PI * 6);
+      envX = ox + 36; envY = oy + 16;
+      if (!otterHopDone && ep > 0.08) {
+        playChime(392.00, 0); playChime(493.88, 0.12); playChime(587.33, 0.24);
+        otterHopDone = true;
+      }
+    } else if (p < 0.48) {
+      // Phase 2: Sits up proudly, blinks, holds envelope up with speech bubble
+      var pp = (p - 0.28) / 0.20;
+      pawLift = Math.min(1, pp * 2.2) * 0.55;
+      envY = 518 - pawLift * 24;
+      envScale = 1.0 + pp * 0.14;
+    } else if (p < 0.78) {
+      // Phase 3: Pops red heart wax seal, flips flap open, tugs glowing letter upward
+      var op = (p - 0.48) / 0.30;
+      pawLift = 0.55 + Math.sin(op * Math.PI) * 0.45;
+      envY = 504; envScale = 1.14;
+      if (op > 0.14) {
+        if (!otterPopDone) {
+          playChime(587.33, 0); playChime(739.99, 0.09); playChime(880.00, 0.18); playChime(1174.66, 0.28);
+          otterPopDone = true;
+        }
+        popBurst = Math.min(1, (op - 0.14) / 0.45);
+        flapOpen = Math.min(1, (op - 0.14) / 0.35);
+      }
+      if (op > 0.38) letterPull = Math.min(1, (op - 0.38) / 0.55);
+    } else {
+      // Phase 4: Expands seamlessly into the 2027 New Year Letter card
+      var xp = (p - 0.78) / 0.22;
+      oy = 500 + xp * 22; pawLift = 0.4;
+      envY = 504 + xp * 36; envScale = 1.14;
+      flapOpen = 1; letterPull = 1;
+      expandAmt = xp * xp * (3 - 2 * xp);
+    }
+
+    var blink = (p > 0.33 && p < 0.37) || (p > 0.62 && p < 0.65);
+    drawRealisticOtter(ctx, ox, oy, 1.18, { waddle: waddle, blink: blink, pawLift: pawLift });
+
+    // Speech bubble: "For you, Poornima ♥"
+    if (p >= 0.28 && p < 0.54) {
+      var ba = p < 0.34 ? (p - 0.28) / 0.06 : (p > 0.48 ? (0.54 - p) / 0.06 : 1);
+      ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, ba));
+      sketchRect(465, 304, 350, 62, 26, "#fcf7ec", INK, 840, 2.5);
+      ctx.fillStyle = INK; ctx.textAlign = "center";
+      ctx.font = "700 24px Georgia, serif";
+      ctx.fillText("For you, Poornima \u2665", 640, 343);
+      ctx.restore();
+    }
+
+    // Cream Sketchbook Envelope with Red Heart Wax Seal
+    ctx.save();
+    ctx.translate(envX, envY);
+    ctx.scale(envScale, envScale);
+    var ew = 156, eh = 102;
+    sketchRect(-ew * 0.5, -eh * 0.5, ew, eh, 8, "#f5ebd6", INK, 842, 2.2);
+
+    // Emerging glowing cream 2027 letter
+    if (letterPull > 0.01) {
+      var ly = -eh * 0.4 - letterPull * 115;
+      var lw = ew * 0.82 + expandAmt * 380;
+      var lh = eh * 0.88 + expandAmt * 320;
+      var lx = -lw * 0.5;
+      var fy = ly - expandAmt * 120;
+      var lg = ctx.createRadialGradient(0, fy + lh * 0.5, 10, 0, fy + lh * 0.5, Math.max(lw, lh) * 0.7);
+      lg.addColorStop(0, "rgba(255,232,174,0.55)"); lg.addColorStop(1, "rgba(255,232,174,0)");
+      ctx.fillStyle = lg; ctx.fillRect(lx - 60, fy - 60, lw + 120, lh + 120);
+      sketchRect(lx, fy, lw, lh, 10, "#fbf6ea", INK, 844, 2.2);
+    }
+
+    // Front bottom V-fold
+    ctx.fillStyle = "#efe2c6"; ctx.strokeStyle = INK; ctx.lineWidth = 2.0;
+    ctx.beginPath(); ctx.moveTo(-ew * 0.5, eh * 0.5); ctx.lineTo(0, 4); ctx.lineTo(ew * 0.5, eh * 0.5); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Flipping flap
+    var flapTipY = 12 - flapOpen * 116;
+    ctx.fillStyle = flapOpen > 0.5 ? "#e8d7b5" : "#f7eedb";
+    ctx.beginPath(); ctx.moveTo(-ew * 0.5, -eh * 0.5); ctx.lineTo(0, flapTipY); ctx.lineTo(ew * 0.5, -eh * 0.5); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Red heart wax seal
+    if (flapOpen < 0.15) {
+      sketchCircle(0, 8, 15, 15, "#d64558", INK, 846, 2.0);
+      ctx.fillStyle = "#fff5f7"; ctx.font = "700 14px Georgia, serif"; ctx.textAlign = "center";
+      ctx.fillText("\u2665", 0, 13);
+    }
+
+    // Burst of golden sparkles, confetti dots & floating hearts
+    if (popBurst > 0 && popBurst < 1) {
+      ctx.save(); ctx.globalAlpha = 1 - popBurst;
+      for (var k = 0; k < 14; k++) {
+        var ang = (k / 14) * Math.PI * 2;
+        var dist = 24 + popBurst * 115;
+        ctx.fillStyle = k % 3 === 0 ? "#ff6b8b" : (k % 3 === 1 ? "#ffd166" : "#7ee8fa");
+        ctx.font = "700 16px Georgia, serif"; ctx.textAlign = "center";
+        ctx.fillText(k % 2 === 0 ? "\u2665" : "\u2726", Math.cos(ang) * dist, 6 + Math.sin(ang) * dist - popBurst * 24);
+      }
+      ctx.restore();
+    }
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 7. PLAYBACK STATE MACHINE & MASTER 60FPS LOOP
+  // =========================================================================
+  function getBeatAt(sec) {
+    for (var i = 0; i < timeline.length; i++) {
+      if (sec < timeline[i].end) return timeline[i];
+    }
+    return timeline[timeline.length - 1];
+  }
+
+  function syncUI(beat, localP) {
+    var idx = timeline.indexOf(beat);
+    if (idx !== state.lastBeatIdx) {
+      chBadge.textContent = beat.badge;
+      subtitleText.textContent = beat.text;
+      state.lastBeatIdx = idx;
+    }
+    beatFill.style.width = (localP * 100).toFixed(1) + "%";
+    var pctStr = Math.min(100, (state.filmTime / totalDur) * 100).toFixed(2) + "%";
+    scrubFill.style.width = pctStr;
+    if (scrubThumb) scrubThumb.style.left = pctStr;
+    timeLabel.textContent = fmtTime(state.filmTime) + " / " + fmtTime(totalDur);
+  }
+
+  var lastNow = 0;
+  function animate(now) {
+    requestAnimationFrame(animate);
+    if (!lastNow) lastNow = now;
+    var dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+    lastNow = now;
+    state.wallTime += dt;
+    boilFrame = Math.floor(state.wallTime * 6); // Authentic 6 fps sketchbook line boil
+
+    if (state.started && state.playing) {
+      state.filmTime = Math.min(totalDur, state.filmTime + dt);
+      if (state.filmTime >= totalDur - 0.08 && !state.letterShown && !state.letterDismissed) {
+        state.letterShown = true;
+        letterOverlay.classList.add("visible");
+        resetKissOtter();
+      }
+    }
+
+    var beat = getBeatAt(state.filmTime);
+    var localP = Math.max(0, Math.min(1, (state.filmTime - beat.start) / beat.dur));
+    if (beat.ci === 8) updateFireworks(dt);
+    if (letterOverlay.classList.contains("visible")) {
+      renderPeekingOtter();
+      updateAndRenderKissOtter(dt);
+    }
+    syncUI(beat, localP);
+
+    // Render active chapter
+    ctx.clearRect(0, 0, VW, VH);
+    try {
+      if (!state.started || beat.ci === 0) drawScene1(localP, beat.bi);
+      else if (beat.ci === 1) drawScene2(localP, beat.bi);
+      else if (beat.ci === 2) drawCourtyard(false, false);
+      else if (beat.ci === 3) drawScene4(localP, beat.bi);
+      else if (beat.ci === 4) drawCourtyard(true, true);
+      else if (beat.ci === 5) drawBenchLane(localP, beat.bi, false);
+      else if (beat.ci === 6) drawScene7();
+      else if (beat.ci === 7) {
+        if (beat.bi === 0) drawBenchLane(localP, 0, true);
+        else drawStairwell(false);
       } else {
-        clearTimeout(beatTimer);
+        drawStairwell(true);
+        if (beat.isOtter) drawOtterDelivery(localP);
       }
-    });
-
-    // Audio Toggle
-    document.getElementById('audio-btn').addEventListener('click', () => {
-      const nextState = !audio.enabled;
-      audio.setEnabled(nextState);
-      document.getElementById('icon-audio-on').classList.toggle('hidden', !nextState);
-      document.getElementById('icon-audio-off').classList.toggle('hidden', nextState);
-    });
-
-    // Optional Voice Narration Toggle (Off by default)
-    document.getElementById('voice-btn').addEventListener('click', () => {
-      voiceEnabled = !voiceEnabled;
-      const vb = document.getElementById('voice-btn');
-      vb.classList.toggle('text-rose-300', voiceEnabled);
-      vb.classList.toggle('text-slate-300', !voiceEnabled);
-      if (!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
-    });
-
-    // Letter Modal Controls
-    document.getElementById('hide-letter-btn').addEventListener('click', () => {
-      letterModal.classList.add('hidden');
-      showLetterBtn.classList.remove('hidden');
-    });
-    showLetterBtn.addEventListener('click', () => {
-      showLetterBtn.classList.add('hidden');
-      letterModal.classList.remove('hidden');
-    });
-    document.getElementById('replay-story-btn').addEventListener('click', () => {
-      isPlaying = true;
-      document.getElementById('icon-pause').classList.remove('hidden');
-      document.getElementById('icon-play').classList.add('hidden');
-      jumpToChapter(0);
-    });
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    // =========================================================================
-    // 8. MAIN 60FPS ANIMATION LOOP
-    // =========================================================================
-    const clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const t = clock.getElapsedTime();
-      sceneElapsed += dt;
-
-      // Smooth cinematic camera glide along chapter trajectory + subtle thumb parallax
-      const glideT = Math.min(1, sceneElapsed / 14);
-      const desiredPos = new THREE.Vector3().lerpVectors(camPosStart, camPosEnd, glideT);
-      desiredPos.x += parallaxX;
-      desiredPos.y += parallaxY;
-
-      camera.position.lerp(desiredPos, 0.045);
-      currentLook.lerp(camLookTarget, 0.05);
-      camera.lookAt(currentLook);
-
-      const activeId = CHAPTERS[chIdx].id;
-      if (sceneAnimators[activeId]) sceneAnimators[activeId](t);
-
-      renderer.render(scene, camera);
+    } catch (err) {
+      fillPaperBg();
     }
+  }
 
-    window.onload = function () {
-      animate();
-    };
-  </script>
+  // Controls
+  playBtn.addEventListener("click", function () {
+    initAudio();
+    state.started = true;
+    state.playing = true;
+    pauseBtn.textContent = "❚❚";
+    titleOverlay.classList.add("hidden");
+  });
+
+  pauseBtn.addEventListener("click", function () {
+    if (!state.started) { playBtn.click(); return; }
+    state.playing = !state.playing;
+    pauseBtn.textContent = state.playing ? "❚❚" : "▶";
+  });
+
+  muteBtn.addEventListener("click", function () {
+    audio.muted = !audio.muted;
+    muteBtn.textContent = audio.muted ? "♪ Off" : "♪ On";
+    try {
+      if (audio.master && audio.ctx) audio.master.gain.setTargetAtTime(audio.muted ? 0 : 0.45, audio.ctx.currentTime, 0.08);
+    } catch (e) {}
+  });
+
+  // One-tap Fullscreen & automatic landscape hint on Android/Pixel Chrome
+  var canFullscreen = !!(cinemaShell && (cinemaShell.requestFullscreen || cinemaShell.webkitRequestFullscreen));
+  if (!canFullscreen && fsBtn) {
+    fsBtn.style.display = "none";
+  } else if (fsBtn) {
+    fsBtn.addEventListener("click", function () {
+      try {
+        var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!fsEl) {
+          var req = cinemaShell.requestFullscreen ? cinemaShell.requestFullscreen() : cinemaShell.webkitRequestFullscreen();
+          if (req && typeof req.then === "function") {
+            req.then(function () {
+              try {
+                if (screen.orientation && screen.orientation.lock) {
+                  screen.orientation.lock("landscape").catch(function () {});
+                }
+              } catch (e) {}
+            }).catch(function () {});
+          }
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        }
+      } catch (e) {}
+    });
+  }
+
+  // Smooth touch & pointer timeline scrubbing
+  var isScrubbing = false;
+  function seekFromClientX(clientX) {
+    var rect = scrubTrack.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    var ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    state.filmTime = ratio * totalDur;
+    state.lastBeatIdx = -1;
+    lastBusChatCount = 0;
+    otterHopDone = false; otterPopDone = false;
+    state.letterShown = false; state.letterDismissed = false;
+    letterOverlay.classList.remove("visible");
+    readLetterFab.classList.remove("visible");
+    if (!state.started) playBtn.click();
+  }
+
+  scrubTrack.addEventListener("pointerdown", function (e) {
+    isScrubbing = true;
+    try { scrubTrack.setPointerCapture(e.pointerId); } catch (err) {}
+    seekFromClientX(e.clientX);
+  });
+  scrubTrack.addEventListener("pointermove", function (e) {
+    if (!isScrubbing) return;
+    seekFromClientX(e.clientX);
+  });
+  scrubTrack.addEventListener("pointerup", function () { isScrubbing = false; });
+  scrubTrack.addEventListener("pointercancel", function () { isScrubbing = false; });
+
+  // Pause cleanly if Poornima locks her phone or switches apps
+  var wasPlayingBeforeHide = false;
+  document.addEventListener("visibilitychange", function () {
+    try {
+      if (document.hidden) {
+        wasPlayingBeforeHide = state.playing;
+        if (state.playing) {
+          state.playing = false;
+          pauseBtn.textContent = "▶";
+        }
+        if (audio.ctx && audio.ctx.state === "running") audio.ctx.suspend();
+      } else {
+        if (audio.ctx && audio.ctx.state === "suspended" && !audio.muted) audio.ctx.resume();
+        if (wasPlayingBeforeHide && state.started) {
+          state.playing = true;
+          pauseBtn.textContent = "❚❚";
+        }
+      }
+    } catch (e) {}
+  });
+
+  watchFwBtn.addEventListener("click", function () {
+    letterOverlay.classList.remove("visible");
+    readLetterFab.classList.add("visible");
+    state.letterDismissed = true;
+  });
+
+  readLetterFab.addEventListener("click", function () {
+    readLetterFab.classList.remove("visible");
+    letterOverlay.classList.add("visible");
+    resetKissOtter();
+  });
+
+  replayOtterBtn.addEventListener("click", function () {
+    var otterBeat = timeline[timeline.length - 1];
+    state.filmTime = otterBeat.start + 0.02;
+    state.lastBeatIdx = -1;
+    otterHopDone = false; otterPopDone = false;
+    state.letterShown = false; state.letterDismissed = false;
+    letterOverlay.classList.remove("visible");
+    readLetterFab.classList.remove("visible");
+    state.playing = true;
+    pauseBtn.textContent = "❚❚";
+  });
+
+  replayBtn.addEventListener("click", function () {
+    state.filmTime = 0;
+    state.lastBeatIdx = -1;
+    lastBusChatCount = 0;
+    otterHopDone = false; otterPopDone = false;
+    state.letterShown = false; state.letterDismissed = false;
+    letterOverlay.classList.remove("visible");
+    readLetterFab.classList.remove("visible");
+    state.playing = true;
+    pauseBtn.textContent = "❚❚";
+  });
+
+  requestAnimationFrame(animate);
+})();
+</script>
 </body>
 </html>
